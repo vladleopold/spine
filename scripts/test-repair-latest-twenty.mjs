@@ -407,6 +407,15 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     'the 15-minute quick sweep must not recursively trigger a full archive scan');
   assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event.schedule == '*/15 * * * *' && 'quick' || 'archive' }}"),
     '15-minute repair sweeps must not queue behind the long-running full-archive sweep');
+  const quickPushTrigger="github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json')";
+  assert.ok(workflowSource.includes(quickPushTrigger),
+    'an explicit latest-50 marker push must enter the independent quick queue');
+  assert.ok(workflowSource.includes("cancel-hosted-batches:") &&
+    workflowSource.includes("!("+quickPushTrigger+")"),
+    'a quick marker push must not cancel an active full-archive batch');
+  const dispatchBlock=workflowSource.slice(workflowSource.indexOf('  dispatch-next-batch:'));
+  assert.ok(dispatchBlock.includes("!("+quickPushTrigger+")"),
+    'a quick marker push must not recursively enqueue a full-archive batch');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'scheduled quick and full sweeps must be explicitly distinguished');
   assert.ok(workflowSource.includes("cron: '17 3 * * *'"),
