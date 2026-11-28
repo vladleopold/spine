@@ -262,6 +262,19 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   assert.doesNotMatch(repairSource,/record\.dispatchStatus==="rendered"/,
     "a missing dispatchStatus must never downgrade an independently verified existing preview");
   assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v19-unity-textasset-json-url"/);
+
+  const failedRenderBranch=repairSource.slice(
+    repairSource.indexOf("if(!complete) {"),
+    repairSource.indexOf("const destination=",repairSource.indexOf("if(!complete) {"))
+  );
+  assert.ok(failedRenderBranch.includes("existingMediaOk(entryInfo)") &&
+    failedRenderBranch.includes("await liveMediaOk(entryInfo)") &&
+    failedRenderBranch.includes("await originalMediaFilesOk(entryInfo)") &&
+    failedRenderBranch.includes("existingPreviewAnimationName(record)") &&
+    failedRenderBranch.includes("summary.ready++"),
+    "a failed replacement render must retain an independently verified previous preview");
+  assert.doesNotMatch(failedRenderBranch,/record\\.webmStatus==="ready"/,
+    "verified previous media must not be hidden just because its metadata status was already downgraded");
   assert.match(workflowSource,/--allow-visible-track-fallback/);
   assert.match(workflowSource,/ALLOW_VISIBLE_TRACK_FALLBACK: "true"/);
   const missingSelectionBranch=repairSource.match(
