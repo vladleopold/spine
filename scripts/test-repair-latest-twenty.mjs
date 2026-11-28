@@ -364,6 +364,8 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   assert.ok(workflowSource.includes('actions/runs?per_page=100') &&
     !workflowSource.includes('gh api --paginate'),
     'legacy batch cancellation must inspect only the latest 100 runs without unbounded pagination');
+  assert.ok(workflowSource.includes('select(.event == "workflow_dispatch")'),
+    'archive cancellation must never cancel the independent 15-minute schedule or explicit quick-push sweep');
   assert.ok(workflowSource.includes('jq -r --arg current_run "$GITHUB_RUN_ID"') &&
     !workflowSource.includes('env.GITHUB_RUN_ID') &&
     workflowSource.includes('select(.head_branch == "main")'),
