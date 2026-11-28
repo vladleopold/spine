@@ -339,9 +339,9 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   // The scheduled full-archive recovery must render only on the dedicated Ubuntu worker.
   assert.match(workflowSource,/render:\s+name: validate-latest50-[\s\S]*?runs-on: ubuntu-24\.04/,
     'actual Spine rendering must use public GitHub-hosted Ubuntu runners');
-  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}") &&
-    !workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event_name }}"),
-    'scheduled and dispatched archive batches must share one serialized queue');
+  const quickPushTrigger="github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json')";
+  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || ("+quickPushTrigger+")) && 'quick' || 'archive' }}"),
+    'the 15-minute schedule and explicit latest-preview marker must share the quick queue, separate from archive batches');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'the quick sweep must never cancel a running full-archive sweep');
   assert.ok(workflowSource.includes('cancel-hosted-batches:') &&
@@ -405,8 +405,17 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     'the newest archive batch must be checked automatically every 15 minutes');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'the 15-minute quick sweep must not recursively trigger a full archive scan');
-  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event.schedule == '*/15 * * * *' && 'quick' || 'archive' }}"),
-    '15-minute repair sweeps must not queue behind the long-running full-archive sweep');
+  const quickQueueGroup = "group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || (github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json'))) && 'quick' || 'archive' }}";
+  assert.ok(workflowSource.includes(quickQueueGroup),
+    '15-minute sweeps and explicit latest-preview marker pushes must use the independent quick queue');
+  assert.ok(workflowSource.includes(quickPushTrigger),
+    'an explicit latest-50 marker push must enter the independent quick queue');
+  assert.ok(workflowSource.includes("cancel-hosted-batches:") &&
+    workflowSource.includes("!("+quickPushTrigger+")"),
+    'a quick marker push must not cancel an active full-archive batch');
+  const dispatchBlock=workflowSource.slice(workflowSource.indexOf('  dispatch-next-batch:'));
+  assert.ok(dispatchBlock.includes("!("+quickPushTrigger+")"),
+    'a quick marker push must not recursively enqueue a full-archive batch');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'scheduled quick and full sweeps must be explicitly distinguished');
   assert.ok(workflowSource.includes("cron: '17 3 * * *'"),
@@ -415,9 +424,9 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     'scheduled archive recovery must continue through verified batches');
   assert.ok(workflowSource.includes('.github/workflows/repair-latest-twenty-previews.yml'),
     'merging an automation change must start the initial archive recovery sweep');
-  assert.ok(workflowSource.includes('group: spine-preview-latest-twenty-${{ github.ref }}') &&
+  assert.ok(workflowSource.includes(quickQueueGroup) &&
     !workflowSource.includes('group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event_name }}'),
-    'scheduled and dispatched batches must share one concurrency group');
+    'quick preview repairs and archive batches must use stable, distinct concurrency groups');
   assert.ok(workflowSource.includes('cancel-in-progress: false'),
     'an active verified archive sweep must not be cancelled by its next batch');
 
