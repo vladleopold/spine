@@ -339,7 +339,8 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   // The scheduled full-archive recovery must render only on the dedicated Ubuntu worker.
   assert.match(workflowSource,/render:\s+name: validate-latest50-[\s\S]*?runs-on: ubuntu-24\.04/,
     'actual Spine rendering must use public GitHub-hosted Ubuntu runners');
-  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || (github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json'))) && 'quick' || 'archive' }}"),
+  const quickPushTrigger="github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json')";
+  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || ("+quickPushTrigger+")) && 'quick' || 'archive' }}"),
     'the 15-minute schedule and explicit latest-preview marker must share the quick queue, separate from archive batches');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'the quick sweep must never cancel a running full-archive sweep');
@@ -406,7 +407,6 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     'the 15-minute quick sweep must not recursively trigger a full archive scan');
   assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event.schedule == '*/15 * * * *' && 'quick' || 'archive' }}"),
     '15-minute repair sweeps must not queue behind the long-running full-archive sweep');
-  const quickPushTrigger="github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json')";
   assert.ok(workflowSource.includes(quickPushTrigger),
     'an explicit latest-50 marker push must enter the independent quick queue');
   assert.ok(workflowSource.includes("cancel-hosted-batches:") &&
