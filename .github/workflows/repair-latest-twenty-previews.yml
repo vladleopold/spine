@@ -237,6 +237,9 @@ jobs:
               select((.id | tostring) != $current_run) |
               select(.path == ".github/workflows/repair-latest-twenty-previews.yml") |
               select(.head_branch == "main") |
+              # Only legacy/manual archive batches are cancellable here.
+              # Quick cron and marker-push runs share a separate queue and must survive.
+              select(.event == "workflow_dispatch") |
               select(.status == "queued" or .status == "in_progress") | .id' |
           while IFS= read -r run_id; do
             [ -n "$run_id" ] || continue
