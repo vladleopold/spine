@@ -371,7 +371,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     verifyJobBlock.includes("needs.publish.result == 'success'"),
     'the production audit must run when publication succeeded even if one render matrix item failed');
   const dispatchJobBlock=workflowSource.slice(workflowSource.indexOf('  dispatch-next-batch:'));
-  assert.ok(dispatchJobBlock.includes("if: ${{ always() &&") &&
+  assert.ok(dispatchJobBlock.includes("if: always() &&") &&
     dispatchJobBlock.includes("needs.publish.result == 'success'") &&
     !dispatchJobBlock.includes("needs.verify-production.result == 'success'") &&
     !dispatchJobBlock.includes("needs.render.result == 'success'"),
