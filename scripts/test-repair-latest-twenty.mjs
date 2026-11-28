@@ -370,6 +370,8 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     !workflowSource.includes('env.GITHUB_RUN_ID') &&
     workflowSource.includes('select(.head_branch == "main")'),
     'the cancellation filter must explicitly exclude this run and only cancel older main-branch batches');
+  assert.ok(workflowSource.includes("if: always() && github.ref == 'refs/heads/main' && needs.inventory.result == 'success' && needs.runtime-package-smoke.result == 'success' && (needs.cancel-hosted-batches.result == 'success' || needs.cancel-hosted-batches.result == 'skipped')"),
+    'the render matrix must still run on quick sweeps when the cancellation job is intentionally skipped');
   assert.ok(workflowSource.includes('needs: [inventory, runtime-package-smoke, cancel-hosted-batches]'),
     'real rendering must wait until legacy hosted batches have been cancelled');
   assert.ok(workflowSource.includes('cancel-in-progress: false'),
