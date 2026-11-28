@@ -261,7 +261,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     "previously accepted media can be restored from exact six-file proof even when optional dispatch metadata is absent");
   assert.doesNotMatch(repairSource,/record\.dispatchStatus==="rendered"/,
     "a missing dispatchStatus must never downgrade an independently verified existing preview");
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v19-unity-textasset-json-url"/);
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v20-dom-canvas-capture"/);
 
   const failedRenderBranch=repairSource.slice(
     repairSource.indexOf("if(!complete) {"),
