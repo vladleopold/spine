@@ -547,12 +547,16 @@ if(action==="matrix"){
       // media while this older job was rendering. Do not downgrade an
       // independently valid six-file source simply because this attempt failed.
       // Local source and frame-density gates remain mandatory.
-      if(record.webmStatus==="ready" && record.webmPreview && record.webpPoster &&
-         existingMediaOk(entryInfo)) {
+      const retainedAnimation=existingPreviewAnimationName(record);
+      const exactSelectionMatches=item.animation==="__SPINE_AUTO__" || retainedAnimation===selectedAnimation;
+      if(record.webmPreview && record.webpPoster && exactSelectionMatches &&
+         existingMediaOk(entryInfo) && await liveMediaOk(entryInfo) &&
+         await originalMediaFilesOk(entryInfo)) {
         try{
           refreshStoredPostersAndTimestamp(record,entryInfo,base);
-          Object.assign(record,acceptPreviewRender(record,{},new Date().toISOString()));
-          record.lastPreviewRetryError="Concurrent retry had no accepted media; verified original WebM retained";
+          Object.assign(record,acceptPreviewRender(record,
+            retainedAnimation?{previewAnimation:retainedAnimation}:{},new Date().toISOString()));
+          record.lastPreviewRetryError="Replacement render failed; exact previously accepted preview retained";
           summary.ready++;
         }catch{
           record.webmStatus="failed";
