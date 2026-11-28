@@ -339,9 +339,8 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   // The scheduled full-archive recovery must render only on the dedicated Ubuntu worker.
   assert.match(workflowSource,/render:\s+name: validate-latest50-[\s\S]*?runs-on: ubuntu-24\.04/,
     'actual Spine rendering must use public GitHub-hosted Ubuntu runners');
-  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}") &&
-    !workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event_name }}"),
-    'scheduled and dispatched archive batches must share one serialized queue');
+  assert.ok(workflowSource.includes("group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || (github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json'))) && 'quick' || 'archive' }}"),
+    'the 15-minute schedule and explicit latest-preview marker must share the quick queue, separate from archive batches');
   assert.ok(workflowSource.includes("github.event.schedule != '*/15 * * * *'"),
     'the quick sweep must never cancel a running full-archive sweep');
   assert.ok(workflowSource.includes('cancel-hosted-batches:') &&
@@ -372,7 +371,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     verifyJobBlock.includes("needs.publish.result == 'success'"),
     'the production audit must run when publication succeeded even if one render matrix item failed');
   const dispatchJobBlock=workflowSource.slice(workflowSource.indexOf('  dispatch-next-batch:'));
-  assert.ok(dispatchJobBlock.includes("if: always() &&") &&
+  assert.ok(dispatchJobBlock.includes("if: ${{ always() &&") &&
     dispatchJobBlock.includes("needs.publish.result == 'success'") &&
     !dispatchJobBlock.includes("needs.verify-production.result == 'success'") &&
     !dispatchJobBlock.includes("needs.render.result == 'success'"),
