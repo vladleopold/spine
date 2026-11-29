@@ -1136,69 +1136,7 @@ try {
     canvasWidth = canvasSize[0] || videoWidth;
     canvasHeight = canvasSize[1] || videoHeight;
     let framePeak = await page.evaluate(() => (typeof window.__framePeak === 'function' ? window.__framePeak() : -1));
-    if (args.allowVisibleTrackFallback) {
-      const scoreAnimation = name => {
-        let score = 0;
-        if (/idle|loop|walk|run|move|attack|play|breathe|talk|hit/i.test(name)) score += 20;
-        if (/background|bkg|camera|intro|outro|transition|popup|overlay/i.test(name)) score -= 30;
-        return score;
-      };
-      const alternatives = runtimeAnimations
-        .filter(name => typeof name === 'string' && name && name !== targetAnimation)
-        .sort((a, b) => scoreAnimation(b) - scoreAnimation(a) ||
-          runtimeAnimations.indexOf(a) - runtimeAnimations.indexOf(b));
-      const candidates = [targetAnimation, ...alternatives.slice(0, 7)];
-      let acceptedAnimation = '';
-      for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-        const candidate = candidates[candidateIndex];
-        const candidateInfo = await page.evaluate(name => {
-          const p = window.__exportPlayer;
-          if (!p || !p.animationState) return null;
-          const data = p.skeleton && p.skeleton.data || p.skeletonData;
-          const animation = data && typeof data.findAnimation === 'function'
-            ? data.findAnimation(name)
-            : (data && data.animations || []).find(item => item && item.name === name);
-          try {
-            window.__setPlayerAnimation(p, name);
-            window.__selectedAnimation = name;
-            window.__animDuration = animation && Number(animation.duration) || 0;
-            return { duration: window.__animDuration };
-          } catch { return null; }
-        }, candidate);
-        if (!candidateInfo) continue;
-        // A short fixed probe falsely rejects slow idle/breathing loops whose
-        // visible pose changes later in their source timeline. Sample a bounded
-        // duration-aware window; never accept a static poster as moving video.
-        const probeWindowMs = Math.min(5000, Math.max(1800,
-          Math.round((Number(candidateInfo.duration) || 2) * 1000)));
-        const probeIntervalMs = Math.max(600, Math.floor(probeWindowMs / 3));
-        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
-        let candidatePeak = await page.evaluate(() =>
-          typeof window.__framePeak === 'function' ? window.__framePeak() : -1).catch(() => -1);
-        if (candidatePeak < FRAME_PEAK_MIN && await hasVisibleCompositedCanvas())
-          candidatePeak = FRAME_PEAK_MIN;
-        const signatureA = await compositedCanvasSignature();
-        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
-        const signatureB = await compositedCanvasSignature();
-        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
-        const signatureC = await compositedCanvasSignature();
-        const changing = Boolean(signatureA && signatureB && signatureC &&
-          (signatureA !== signatureB || signatureB !== signatureC));
-        if (candidatePeak >= FRAME_PEAK_MIN && changing) {
-          targetAnimation = candidate;
-          animDuration = Number(candidateInfo.duration) || 0;
-          effectiveDuration = animDuration > 0
-            ? animDuration
-            : readJsonAnimationDuration(skeletonFilePath, targetAnimation);
-          framePeak = candidatePeak;
-          acceptedAnimation = candidate;
-          console.error(candidateIndex === 0
-            ? 'REQUESTED_TRACK_VISIBLE_AND_MOVING=1'
-            : 'SOURCE_TRACK_FALLBACK_VISIBLE_AND_MOVING=1');
-          break;
-        }
-      }
-      if (!acceptedAnimation) {
+    const emitRuntimeDiagnostics = async () => {
         const runtimeDiagnostics = await page.evaluate(() => {
           const p = window.__exportPlayer;
           const skeleton = p && p.skeleton;
@@ -1308,6 +1246,71 @@ try {
         const runtimeDiagnosticClass = classifyRuntimeDiagnostics(runtimeDiagnostics);
         console.error('SPINE_RUNTIME_DIAGNOSTIC_CLASS=' + runtimeDiagnosticClass);
         console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeDiagnostics)));
+    };
+    if (args.allowVisibleTrackFallback) {
+      const scoreAnimation = name => {
+        let score = 0;
+        if (/idle|loop|walk|run|move|attack|play|breathe|talk|hit/i.test(name)) score += 20;
+        if (/background|bkg|camera|intro|outro|transition|popup|overlay/i.test(name)) score -= 30;
+        return score;
+      };
+      const alternatives = runtimeAnimations
+        .filter(name => typeof name === 'string' && name && name !== targetAnimation)
+        .sort((a, b) => scoreAnimation(b) - scoreAnimation(a) ||
+          runtimeAnimations.indexOf(a) - runtimeAnimations.indexOf(b));
+      const candidates = [targetAnimation, ...alternatives.slice(0, 7)];
+      let acceptedAnimation = '';
+      for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
+        const candidate = candidates[candidateIndex];
+        const candidateInfo = await page.evaluate(name => {
+          const p = window.__exportPlayer;
+          if (!p || !p.animationState) return null;
+          const data = p.skeleton && p.skeleton.data || p.skeletonData;
+          const animation = data && typeof data.findAnimation === 'function'
+            ? data.findAnimation(name)
+            : (data && data.animations || []).find(item => item && item.name === name);
+          try {
+            window.__setPlayerAnimation(p, name);
+            window.__selectedAnimation = name;
+            window.__animDuration = animation && Number(animation.duration) || 0;
+            return { duration: window.__animDuration };
+          } catch { return null; }
+        }, candidate);
+        if (!candidateInfo) continue;
+        // A short fixed probe falsely rejects slow idle/breathing loops whose
+        // visible pose changes later in their source timeline. Sample a bounded
+        // duration-aware window; never accept a static poster as moving video.
+        const probeWindowMs = Math.min(5000, Math.max(1800,
+          Math.round((Number(candidateInfo.duration) || 2) * 1000)));
+        const probeIntervalMs = Math.max(600, Math.floor(probeWindowMs / 3));
+        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
+        let candidatePeak = await page.evaluate(() =>
+          typeof window.__framePeak === 'function' ? window.__framePeak() : -1).catch(() => -1);
+        if (candidatePeak < FRAME_PEAK_MIN && await hasVisibleCompositedCanvas())
+          candidatePeak = FRAME_PEAK_MIN;
+        const signatureA = await compositedCanvasSignature();
+        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
+        const signatureB = await compositedCanvasSignature();
+        await new Promise(resolve => setTimeout(resolve, probeIntervalMs));
+        const signatureC = await compositedCanvasSignature();
+        const changing = Boolean(signatureA && signatureB && signatureC &&
+          (signatureA !== signatureB || signatureB !== signatureC));
+        if (candidatePeak >= FRAME_PEAK_MIN && changing) {
+          targetAnimation = candidate;
+          animDuration = Number(candidateInfo.duration) || 0;
+          effectiveDuration = animDuration > 0
+            ? animDuration
+            : readJsonAnimationDuration(skeletonFilePath, targetAnimation);
+          framePeak = candidatePeak;
+          acceptedAnimation = candidate;
+          console.error(candidateIndex === 0
+            ? 'REQUESTED_TRACK_VISIBLE_AND_MOVING=1'
+            : 'SOURCE_TRACK_FALLBACK_VISIBLE_AND_MOVING=1');
+          break;
+        }
+      }
+      if (!acceptedAnimation) {
+        await emitRuntimeDiagnostics();
         lastCaptureError = 'No source animation produced visible changing frames';
         console.error('NO_VISIBLE_MOVING_SOURCE_TRACK');
         continue;
@@ -1316,6 +1319,11 @@ try {
     if(framePeak<FRAME_PEAK_MIN && await hasVisibleCompositedCanvas()) {
       framePeak=FRAME_PEAK_MIN;
       console.error('VISIBLE_COMPOSITED_SPINE_CANVAS');
+    }
+    if (!args.allowVisibleTrackFallback && framePeak < FRAME_PEAK_MIN) {
+      // Diagnose the exact requested animation/default skin even when track
+      // substitution is disabled; do not switch animations or skins.
+      await emitRuntimeDiagnostics();
     }
     // Some genuine animations start with hidden/faded attachments. A single
     // frame at ~1s is not enough to declare the SAME animation invisible.
