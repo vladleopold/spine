@@ -1,10 +1,8 @@
 name: Recover YanShi_003_fanji licensed Spine export
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/recover-yanshi-003-fanji.yml'
+  # This one-upload recovery requires a licensed Editor; config commits must not
+  # launch an export that cannot run without the encrypted license settings.
   workflow_dispatch:
 
 permissions:
@@ -27,7 +25,7 @@ jobs:
       REQUESTED_UPLOAD_ID: YanShi_003_fanji-2026-11-27T02-08-50-459Z
     steps:
       - name: Checkout exporter scripts and tests only
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -71,7 +69,7 @@ jobs:
 
       - name: Checkout the selected project and images only
         if: steps.pick.outputs.found == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: vladleopold/spine
           ref: main
