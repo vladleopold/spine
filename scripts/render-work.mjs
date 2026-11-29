@@ -230,7 +230,7 @@ try{
    ?'blocked-invisible-default-skin'
    :result.distinctError==='ANIMATION_SELECTION'
     ?'blocked-invalid-default-animation'
-    :['SOURCE_GRAPH_MISSING','ATLAS_TEXTURE_LOAD'].includes(result.distinctError)
+    :['SOURCE_GRAPH_MISSING','ATLAS_TEXTURE_LOAD','ATLAS_REGION_MISSING'].includes(result.distinctError)
      ?'blocked-incomplete-source'
      :['SKELETON_RUNTIME_VERSION','UNSUPPORTED_SPINE_EXPORT_VERSION'].includes(result.distinctError)
       ?'blocked-unsupported-runtime':'';
