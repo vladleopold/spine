@@ -28,7 +28,7 @@ export function githubRateLimitRetryAfterMs(response, now = Date.now()) {
   if (retryAfter > 0) return retryAfter;
   const reset = Number(responseHeader(response, 'x-ratelimit-reset'));
   if (Number.isFinite(reset) && reset > 0) return Math.max(0, Math.ceil(reset * 1000 - now));
-  return 1000;
+  return 60_000;
 }
 
 /** GitHub uses 429 for rate limits and 403 for both rate limits and permissions. */
