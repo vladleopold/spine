@@ -12,6 +12,9 @@ on:
       - 'scripts/lib/spine-skeleton-document.mjs'
       - 'scripts/test-spine-version-detect.mjs'
       - 'scripts/lib/spine-player-source-support.mjs'
+      - 'scripts/lib/spine-runtime-diagnostics.mjs'
+      - 'scripts/spine-export-webm.mjs'
+      - 'tests/spine-runtime-diagnostics.test.mjs'
       - '.github/workflows/render-timeout-tests.yml'
   push:
     branches: [main]
@@ -54,6 +57,8 @@ jobs:
           node --check scripts/spine-version-detect.mjs
           node --check scripts/lib/spine-skeleton-document.mjs
           node --check scripts/test-spine-version-detect.mjs
+      - name: Test Spine runtime diagnostics for region and mesh attachments
+        run: node --test tests/spine-runtime-diagnostics.test.mjs
       - name: Test child process timeout and exit handling
         run: node --test scripts/test-render-command-timeout.mjs
       - name: Test large download request timeout and streaming
