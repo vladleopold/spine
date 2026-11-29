@@ -1,42 +1,60 @@
 #!/usr/bin/env node
-// Runs a disposable, real Spine 4.3 licensed-export acceptance test from inside
-// the storage repository. All Git writes use the scoped GitHub Actions token.
-// Licensed Editor credentials stay inside the existing exporter workflow.
+// Licensed Spine acceptance. Source project files remain on the ephemeral runner;
+// only validated public runtime outputs are published temporarily for player E2E.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
+import { runLicensedSpineExport } from './spine-editor-export.mjs';
 import {
   fetchWithGitHubRetry,
   isGitHubRateLimitResponse,
   githubRateLimitRetryAfterMs,
 } from './github-api-retry.mjs';
+import { inspectSpineAtlasIntegrity } from './lib/spine-atlas-integrity.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY || '';
 assert.equal(repo, 'vladleopold/spine', 'acceptance is restricted to its storage repository');
 const token = String(process.env.GITHUB_TOKEN || '');
 assert.ok(token, 'GitHub Actions token is unavailable');
+const license = String(process.env.SPINE_LICENSE || '').trim();
+const cli = String(process.env.SPINE_CLI || '');
+assert.ok(license, 'SPINE_LICENSE is not configured');
+assert.ok(cli && fs.existsSync(cli), 'Licensed Spine Editor CLI is unavailable');
+
 const fixtureRoot = path.resolve(String(process.env.SPINE_FIXTURE_DIR || ''));
-assert.ok(fs.existsSync(path.join(fixtureRoot, 'spineboy-ess.spine')), 'official Spineboy fixture is missing');
-const site = process.env.SPINE_SITE_ORIGIN || 'https://spine-link.vercel.app';
+const site = String(process.env.SPINE_SITE_ORIGIN || 'https://spine-link.vercel.app').replace(/\/+$/, '');
 const apiRoot = 'https://api.github.com/repos/' + repo;
 const id = 'licensed-actions-e2e-' + new Date().toISOString().replace(/[:.]/g, '-') +
   '-' + crypto.randomBytes(5).toString('hex');
 const sourceFile = 'spineboy-ess.spine';
+const project = path.join(fixtureRoot, sourceFile);
 const imageDir = path.join(fixtureRoot, 'images');
-const imageFiles = fs.readdirSync(imageDir).filter(name => /\.(png|jpe?g|webp)$/i.test(name)).sort();
+assert.ok(fs.statSync(project).isFile(), 'official Spineboy source project is missing');
+assert.ok(fs.statSync(imageDir).isDirectory(), 'official Spineboy images directory is missing');
+
+const imageFiles = fs.readdirSync(imageDir)
+  .filter(name => /\.(png|jpe?g|webp)$/i.test(name))
+  .sort();
 assert.ok(imageFiles.length >= 30, 'expected the complete official Spineboy image folder');
 const inputFiles = [
-  { relative: sourceFile, local: path.join(fixtureRoot, sourceFile) },
-  { relative: 'license.txt', local: path.join(fixtureRoot, 'license.txt') },
+  { relative: sourceFile, local: project },
   ...imageFiles.map(name => ({ relative: 'images/' + name, local: path.join(imageDir, name) })),
 ];
-for (const item of inputFiles) assert.ok(fs.statSync(item.local).isFile(), 'missing fixture file: ' + item.relative);
+for (const item of inputFiles) {
+  assert.ok(fs.statSync(item.local).isFile(), 'missing local fixture file: ' + item.relative);
+}
 
+const sourceChecksums = new Map(
+  inputFiles.map(item => [item.relative, sha256(fs.readFileSync(item.local))]),
+);
+const outputDir = path.join(
+  process.env.RUNNER_TEMP || path.dirname(fixtureRoot),
+  id + '-runtime-export',
+);
 const maxRateLimitWaitMs = 30 * 60 * 1000;
 const retryDeadline = Date.now() + maxRateLimitWaitMs;
-const delayMs = 20_000;
 let collection = '';
 let uploadPath = '';
 let indexed = false;
@@ -45,12 +63,24 @@ let cleaned = false;
 function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
+
 function decodeBlob(blob) {
   if (blob?.encoding !== 'base64' || typeof blob.content !== 'string') {
     throw new Error('GitHub returned an unsupported Git blob encoding');
   }
   return Buffer.from(blob.content.replace(/\s/g, ''), 'base64');
 }
+
+async function assertOriginalSourcesUnchanged() {
+  for (const item of inputFiles) {
+    const actual = sha256(fs.readFileSync(item.local));
+    assert.equal(actual, sourceChecksums.get(item.relative),
+      'Spine Editor modified the original source file: ' + item.relative);
+  }
+  console.log('PASS: original .spine source and ' + imageFiles.length +
+    ' source images remained local and byte-for-byte unchanged');
+}
+
 async function github(pathname, init = {}) {
   const url = apiRoot + pathname;
   const method = String(init.method || 'GET').toUpperCase();
@@ -70,7 +100,8 @@ async function github(pathname, init = {}) {
       const waitMs = githubRateLimitRetryAfterMs(response);
       const remaining = retryDeadline - Date.now();
       if (waitMs > 0 && waitMs <= remaining) {
-        console.warn('GitHub Actions API rate limit; waiting ' + Math.ceil(waitMs / 1000) + 's before ' + method + ' ' + pathname);
+        console.warn('GitHub Actions API rate limit; waiting ' +
+          Math.ceil(waitMs / 1000) + 's before ' + method + ' ' + pathname);
         try { await response.body?.cancel?.(); } catch {}
         await delay(waitMs + 500);
         continue;
@@ -109,7 +140,8 @@ async function latestRootState(preferredCollection = '') {
   }
   for (const folder of selectedFolders) {
     const tree = await github('/git/trees/' + folder.sha);
-    const indexEntry = (tree.tree || []).find(entry => entry.type === 'blob' && entry.path === 'index.json');
+    const indexEntry = (tree.tree || []).find(entry =>
+      entry.type === 'blob' && entry.path === 'index.json');
     if (!indexEntry) continue;
     const blob = await github('/git/blobs/' + indexEntry.sha);
     const items = JSON.parse(decodeBlob(blob).toString('utf8'));
@@ -119,7 +151,6 @@ async function latestRootState(preferredCollection = '') {
       rootTreeSha,
       collection: folder.path,
       collectionTreeSha: folder.sha,
-      indexBlobSha: indexEntry.sha,
       items,
     };
   }
@@ -158,40 +189,96 @@ async function commitTreeUpdate(state, treeEntries, message) {
   }
 }
 
-async function registerTemporaryProject() {
-  const blobs = [];
-  for (const item of inputFiles) {
-    const bytes = fs.readFileSync(item.local);
-    const sha = await createBlob(bytes);
-    blobs.push({ ...item, sha, bytes });
+function collectRuntimeOutput() {
+  const names = fs.readdirSync(outputDir, { withFileTypes: true })
+    .filter(item => item.isFile() &&
+      /\.(json|atlas|png|jpe?g|webp)$/i.test(item.name) &&
+      item.name !== 'source-proof.json')
+    .map(item => item.name)
+    .sort();
+  const skeletonName = names.find(name => /\.json$/i.test(name));
+  const atlasName = names.find(name => /\.atlas(?:\.txt)?$/i.test(name));
+  const textureNames = names.filter(name => /\.(png|jpe?g|webp)$/i.test(name));
+  assert.ok(skeletonName, 'licensed Editor produced no JSON skeleton');
+  assert.ok(atlasName, 'licensed Editor produced no atlas');
+  assert.ok(textureNames.length, 'licensed Editor produced no packed texture pages');
+  return {
+    files: names.map(name => ({ name, bytes: fs.readFileSync(path.join(outputDir, name)) })),
+    skeletonName,
+    atlasName,
+    textureNames,
+  };
+}
+
+function verifyRuntimeExport(runtime) {
+  const skeleton = JSON.parse(
+    fs.readFileSync(path.join(outputDir, runtime.skeletonName), 'utf8'),
+  );
+  assert.match(String(skeleton?.skeleton?.spine || ''), /^4\.3\./,
+    'runtime export is not Spine 4.3');
+  const animations = Object.keys(skeleton.animations || {});
+  assert.ok(animations.length, 'runtime export has no playable animations');
+
+  const atlas = fs.readFileSync(path.join(outputDir, runtime.atlasName), 'utf8');
+  const pages = [...atlas.matchAll(/^([^\r\n]+\.(?:png|jpe?g|webp))\s*$/gmi)]
+    .map(match => match[1].trim());
+  assert.ok(pages.length, 'exported atlas has no texture-page entries');
+  const exportedTextureNames = new Set(runtime.textureNames);
+  for (const page of pages) {
+    assert.ok(exportedTextureNames.has(page),
+      'atlas texture page missing from exported runtime output: ' + page);
   }
+
+  const integrity = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.ok(integrity.ok,
+    'exported atlas is incomplete: ' + integrity.missingCount + ' attachment region(s) missing');
+  console.log('PASS: genuine Spine 4.3 JSON, atlas, ' + runtime.textureNames.length +
+    ' texture page(s), ' + animations.length + ' animation(s), atlas integrity');
+  return { skeleton, animations };
+}
+
+async function publishRuntimePreview(runtime, verified) {
+  const runtimeBlobs = [];
+  for (const file of runtime.files) {
+    // Only JSON/atlas/packed runtime texture outputs are passed to GitHub.
+    // The original .spine source and images/ directory are never uploaded.
+    runtimeBlobs.push({
+      name: file.name,
+      sha: await createBlob(file.bytes),
+    });
+  }
+
   for (let attempt = 0; attempt < 7; attempt++) {
     const state = await latestRootState(collection);
     collection = state.collection;
     uploadPath = collection + '/' + id;
+
+    const skeletonPath = 'export/' + runtime.skeletonName;
+    const atlasPath = 'export/' + runtime.atlasName;
+    const textures = runtime.textureNames.map(name => 'export/' + name);
+    const files = runtime.files.map(file => 'export/' + file.name);
     const entry = {
       id,
       title: 'Temporary licensed Spine 4.3 acceptance',
       uploadedAt: new Date().toISOString(),
       previewPath: uploadPath,
-      sourceKind: 'spine-project',
-      projectFile: sourceFile,
-      imagesRoot: 'images',
-      conversionStatus: 'pending',
+      sourceKind: 'licensed-e2e-runtime',
+      conversionStatus: 'ready',
       hiddenFromPublicLibrary: true,
-      files: inputFiles.map(item => item.relative),
-      skeleton: '',
-      atlas: '',
-      textures: [],
-      animations: [],
-      defaultAnimation: '',
-      uploadedFilesCount: inputFiles.length,
+      files,
+      skeleton: skeletonPath,
+      atlas: atlasPath,
+      textures,
+      animations: verified.animations,
+      defaultAnimation: verified.animations.find(name => /^run$/i.test(name)) ||
+        verified.animations.find(name => /walk|run|idle/i.test(name)) || verified.animations[0],
+      uploadedFilesCount: runtime.files.length,
     };
     const nextItems = state.items.filter(item => item?.id !== id);
     nextItems.push(entry);
     const indexBlobSha = await createBlob(Buffer.from(JSON.stringify(nextItems, null, 2)));
-    const treeEntries = blobs.map(item => ({
-      path: uploadPath + '/' + item.relative,
+    const treeEntries = runtimeBlobs.map(item => ({
+      path: uploadPath + '/export/' + item.name,
       mode: '100644',
       type: 'blob',
       sha: item.sha,
@@ -202,106 +289,25 @@ async function registerTemporaryProject() {
       type: 'blob',
       sha: indexBlobSha,
     });
-    // Set this before the ref update: a transport error can occur after GitHub
-    // commits main, in which case finally must still attempt a lookup and cleanup.
+
     indexed = true;
     const committed = await commitTreeUpdate(
       state,
       treeEntries,
-      'Licensed Spine Actions acceptance: register ' + id,
+      'Licensed Spine acceptance: publish runtime-only fixture ' + id,
     );
     if (committed) {
-      console.log('TEMPORARY_PROJECT_REGISTERED id=' + id + ' collection=' + collection +
-        ' source_files=' + inputFiles.length);
-      await verifyCommittedOriginalSources();
-      return;
+      console.log('TEMPORARY_RUNTIME_PREVIEW_PUBLISHED id=' + id +
+        ' collection=' + collection + ' runtime_files=' + runtime.files.length);
+      return entry;
     }
   }
-  throw new Error('Could not register temporary project after concurrent main-branch updates');
-}
-
-async function verifyCommittedOriginalSources() {
-  const state = await latestRootState(collection);
-  const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
-  if (folderTree.truncated) throw new Error('Storage library tree was truncated after upload');
-  const files = new Map((folderTree.tree || []).map(entry => [entry.path, entry]));
-  const firstTexture = inputFiles.find(item => item.relative.startsWith('images/'));
-  for (const relative of [sourceFile, firstTexture.relative]) {
-    const node = files.get(id + '/' + relative);
-    assert.ok(node?.type === 'blob' && node.sha, 'uploaded source file not committed: ' + relative);
-    const stored = await github('/git/blobs/' + node.sha);
-    const expected = fs.readFileSync(inputFiles.find(item => item.relative === relative).local);
-    assert.equal(sha256(decodeBlob(stored)), sha256(expected),
-      'source bytes changed in committed storage: ' + relative);
-  }
-  console.log('PASS: committed .spine project and source texture preserved byte-for-byte');
-}
-
-async function readCurrentProjectAndTree() {
-  const state = await latestRootState(collection);
-  const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
-  if (folderTree.truncated) throw new Error('Storage library tree was truncated during acceptance');
-  const byPath = new Map((folderTree.tree || []).map(entry => [entry.path, entry]));
-  const entry = state.items.find(item => item?.id === id);
-  return { state, entry, byPath };
-}
-
-async function readStoredBlob(byPath, relativePath) {
-  const node = byPath.get(id + '/' + relativePath);
-  assert.ok(node?.type === 'blob' && node.sha, 'missing stored acceptance asset: ' + relativePath);
-  return decodeBlob(await github('/git/blobs/' + node.sha));
-}
-
-async function waitForLicensedExport() {
-  const deadline = Date.now() + 27 * 60 * 1000;
-  while (Date.now() < deadline) {
-    const current = await readCurrentProjectAndTree();
-    assert.ok(current.entry, 'temporary project entry disappeared before export completed');
-    const status = String(current.entry.conversionStatus || 'missing');
-    console.log('LICENSED_EXPORT_STATUS=' + status);
-    if (status === 'ready') return current;
-    if (status === 'needs-editor') {
-      throw new Error('LICENSED_EXPORT_BLOCKED: the existing exporter recorded needs-editor');
-    }
-    if (status === 'failed') {
-      throw new Error('LICENSED_EXPORT_FAILED: ' + String(current.entry.conversionError || 'unknown').slice(0, 180));
-    }
-    await delay(delayMs);
-  }
-  throw new Error('LICENSED_EXPORT_TIMEOUT: no ready export within 27 minutes');
-}
-
-async function verifyRuntimeExport(current) {
-  const entry = current.entry;
-  assert.match(String(entry.skeleton || ''), /^export\/.+\.(?:json|skel)$/i);
-  assert.match(String(entry.atlas || ''), /^export\/.+\.atlas(?:\.txt)?$/i);
-  assert.ok(Array.isArray(entry.textures) && entry.textures.length, 'export has no texture pages');
-  assert.ok(Array.isArray(entry.animations) && entry.animations.length, 'export has no animation names');
-
-  const skeletonBytes = await readStoredBlob(current.byPath, entry.skeleton);
-  assert.ok(entry.skeleton.endsWith('.json'), 'acceptance requires a JSON runtime export');
-  const skeleton = JSON.parse(skeletonBytes.toString('utf8'));
-  assert.match(String(skeleton?.skeleton?.spine || ''), /^4\.3\./, 'runtime export is not Spine 4.3');
-  assert.ok(Object.keys(skeleton.animations || {}).length, 'runtime export has no playable animations');
-
-  const atlas = (await readStoredBlob(current.byPath, entry.atlas)).toString('utf8');
-  const pages = [...atlas.matchAll(/^([^\r\n]+\.(?:png|jpe?g|webp))\s*$/gmi)].map(match => match[1].trim());
-  assert.ok(pages.length, 'exported atlas has no texture-page entries');
-  const exportedTextureNames = new Set(entry.textures.map(value => String(value).split('/').at(-1)));
-  for (const page of pages) {
-    assert.ok(exportedTextureNames.has(page), 'atlas texture page missing from entry: ' + page);
-  }
-  for (const texture of entry.textures) {
-    await readStoredBlob(current.byPath, texture);
-  }
-  console.log('PASS: genuine Spine 4.3 JSON, atlas, texture pages and animations stored');
-  return { entry, skeleton };
+  throw new Error('Could not publish temporary runtime fixture after concurrent main-branch updates');
 }
 
 async function verifyPublicPlayer(entry) {
   const { chromium } = await import('playwright');
-  const animation = entry.animations.find(name => /^run$/i.test(name)) ||
-    entry.animations.find(name => /walk|run|idle/i.test(name)) || entry.animations[0];
+  const animation = entry.defaultAnimation;
   const browser = await chromium.launch({
     headless: true,
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
@@ -323,10 +329,13 @@ async function verifyPublicPlayer(entry) {
         const pageUrl = site + '/p/' + encodeURIComponent(id) +
           '?animation=' + encodeURIComponent(animation) + '&acceptance=' + Date.now();
         let response;
-        for (let attempt = 0; attempt < 5; attempt++) {
-          response = await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+        for (let attempt = 0; attempt < 8; attempt++) {
+          response = await page.goto(pageUrl, {
+            waitUntil: 'domcontentloaded',
+            timeout: 90_000,
+          });
           if (response?.status() === 200) break;
-          await delay(15_000);
+          await delay(10_000);
         }
         assert.equal(response?.status(), 200, 'permanent /p/:id route did not resolve');
         const canvas = page.locator('#player canvas').first();
@@ -347,8 +356,8 @@ async function verifyPublicPlayer(entry) {
           }
           previous = current;
         }
-        assert.ok(changed, 'Chromium Spine canvas did not change frames at ' + viewport.width +
-          'px. Browser errors: ' + errors.slice(0, 4).join(' | '));
+        assert.ok(changed, 'Chromium Spine canvas did not change frames at ' +
+          viewport.width + 'px. Browser errors: ' + errors.slice(0, 4).join(' | '));
         console.log('PASS: animated Spine canvas at ' + viewport.width + 'x' + viewport.height);
       } finally {
         await context.close();
@@ -361,14 +370,15 @@ async function verifyPublicPlayer(entry) {
 
 async function cleanupTemporaryProject() {
   const targetCollection = collection;
-  assert.ok(targetCollection, 'temporary project storage collection was not recorded');
+  assert.ok(targetCollection, 'temporary preview storage collection was not recorded');
   for (let attempt = 0; attempt < 7; attempt++) {
     const state = await latestRootState(targetCollection);
     const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
     if (folderTree.truncated) throw new Error('Cleanup refused: library tree is truncated');
     const entryPresent = state.items.some(item => item?.id === id);
     const deleteEntries = (folderTree.tree || [])
-      .filter(item => item.type === 'blob' && (item.path === id || item.path.startsWith(id + '/')))
+      .filter(item => item.type === 'blob' &&
+        (item.path === id || item.path.startsWith(id + '/')))
       .map(item => ({
         path: state.collection + '/' + item.path,
         mode: '100644',
@@ -390,32 +400,55 @@ async function cleanupTemporaryProject() {
     const committed = await commitTreeUpdate(
       state,
       deleteEntries,
-      'Licensed Spine Actions acceptance: remove ' + id,
+      'Licensed Spine acceptance: remove runtime-only fixture ' + id,
     );
-    if (committed) {
-      cleaned = true;
-      console.log('PASS: temporary project index entry and uploaded/exported files removed');
-      return;
-    }
+    if (!committed) continue;
+
+    const verified = await latestRootState(targetCollection);
+    const remainingTree = await github('/git/trees/' + verified.collectionTreeSha + '?recursive=1');
+    assert.ok(!verified.items.some(item => item?.id === id),
+      'temporary runtime preview index entry remains after cleanup');
+    assert.ok(!(remainingTree.tree || []).some(item =>
+      item.type === 'blob' && (item.path === id || item.path.startsWith(id + '/'))),
+    'temporary runtime preview files remain after cleanup');
+    cleaned = true;
+    console.log('PASS: temporary runtime preview has been removed from the public branch');
+    return;
   }
   throw new Error('Cleanup could not update main after concurrent branch changes');
 }
 
 async function main() {
   console.log('START_LICENSED_ACCEPTANCE id=' + id + ' fixture_images=' + imageFiles.length);
-  await registerTemporaryProject();
-  const dispatch = await github('/dispatches', {
-    method: 'POST',
-    body: JSON.stringify({
-      event_type: 'spine-project-export',
-      client_payload: { uploadId: id },
-    }),
+  const exportResult = runLicensedSpineExport({
+    cli,
+    project,
+    output: outputDir,
+    images: imageDir,
+    workspaceRoot: path.resolve(fixtureRoot, '..'),
+    license,
+    timeoutMs: 15 * 60 * 1000,
+    env: {
+      LIBGL_ALWAYS_SOFTWARE: '1',
+      GALLIUM_DRIVER: 'llvmpipe',
+    },
   });
-  assert.equal(dispatch, null);
-  console.log('PASS: dispatched the existing licensed public Spine Editor workflow');
-  const current = await waitForLicensedExport();
-  const runtime = await verifyRuntimeExport(current);
-  await verifyPublicPlayer(runtime.entry);
+  // Do not write or print Editor stdout/stderr. They can contain license metadata.
+  const safeOutput = (String(exportResult.stdout || '') + '\n' + String(exportResult.stderr || ''))
+    .replaceAll(license, '[REDACTED]')
+    .replace(/Licensed to:.*$/gmi, 'Licensed to: [REDACTED]')
+    .slice(-1600);
+  if (exportResult.remappedPaths.length) {
+    console.log('PASS: legacy image references were safely rebound inside the runner workspace (' +
+      exportResult.remappedPaths.length + ')');
+  }
+  assert.ok(!safeOutput.includes(license), 'license redaction failed');
+  await assertOriginalSourcesUnchanged();
+
+  const runtime = collectRuntimeOutput();
+  const verified = verifyRuntimeExport(runtime);
+  const entry = await publishRuntimePreview(runtime, verified);
+  await verifyPublicPlayer(entry);
   console.log('ACCEPTANCE=PASS id=' + id + ' collection=' + collection);
 }
 
@@ -429,12 +462,13 @@ try {
     try {
       await cleanupTemporaryProject();
     } catch (cleanupError) {
-      console.error('CLEANUP_FAILED: temporary project could not be removed from the library shard (' +
+      console.error('CLEANUP_FAILED: temporary runtime preview could not be removed from the library shard (' +
         String(cleanupError?.message || cleanupError).slice(0, 180) + ')');
       acceptanceError = acceptanceError
         ? new AggregateError([acceptanceError, cleanupError], 'Acceptance failed and cleanup was not confirmed')
         : cleanupError;
     }
   }
+  fs.rmSync(outputDir, { recursive: true, force: true });
 }
 if (acceptanceError) throw acceptanceError;
