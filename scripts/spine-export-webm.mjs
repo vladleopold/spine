@@ -1298,6 +1298,8 @@ try {
           };
         }).catch(error => ({ diagnosticError: String(error && error.message || error) }));
         await page.waitForTimeout(250);
+        const runtimeDiagnosticClass = classifyRuntimeDiagnostics(runtimeDiagnostics);
+        console.error('SPINE_RUNTIME_DIAGNOSTIC_CLASS=' + runtimeDiagnosticClass);
         console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeDiagnostics)));
         lastCaptureError = 'No source animation produced visible changing frames';
         console.error('NO_VISIBLE_MOVING_SOURCE_TRACK');
