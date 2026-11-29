@@ -1,0 +1,139 @@
+name: Recover YanShi_003_fanji licensed Spine export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/recover-yanshi-003-fanji.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spine-link-yanshi-003-fanji-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Spine Editor 4.3.26 export for one explicit upload
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      STORAGE_GITHUB_TOKEN: ${{ github.token }}
+      SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
+      SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
+      SPINE_SITE_ORIGIN: https://spine-link.vercel.app
+      REQUESTED_UPLOAD_ID: YanShi_003_fanji-2026-11-27T02-08-50-459Z
+    steps:
+      - name: Checkout exporter scripts and tests only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/
+            tests/
+          sparse-checkout-cone-mode: true
+
+      - name: Validate the queue and licensed export contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          node --check scripts/spine-link-project-queue.mjs
+          node --check scripts/spine-link-project-cloud-export.mjs
+          node --check scripts/spine-editor-export.mjs
+          node --check scripts/github-api-retry.mjs
+          node --test \
+            tests/spine-link-project-queue.test.mjs \
+            tests/spine-editor-export.test.mjs \
+            tests/github-api-retry.test.mjs \
+            tests/spine-link-project-cloud-export.test.mjs
+
+      - name: Require encrypted licensed Editor configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SPINE_LICENSE" || {
+            echo "::error::SPINE_LICENSE is not configured in this repository; no export was attempted."
+            exit 1
+          }
+          test -n "$SPINE_LINUX_URL" || {
+            echo "::error::SPINE_LINUX_URL is not configured in this repository; no export was attempted."
+            exit 1
+          }
+          echo "Both encrypted Editor settings are available. Secret values are not displayed."
+
+      - name: Select only the requested upload from the storage index
+        id: pick
+        run: node scripts/spine-link-project-queue.mjs
+
+      - name: Checkout the selected project and images only
+        if: steps.pick.outputs.found == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine
+          ref: main
+          token: ${{ github.token }}
+          path: storage
+          persist-credentials: false
+          sparse-checkout: ${{ steps.pick.outputs.uploadPath }}
+          sparse-checkout-cone-mode: true
+
+      - name: Verify exact source project and uploaded images
+        if: steps.pick.outputs.found == 'true'
+        shell: bash
+        env:
+          UPLOAD_PATH: ${{ steps.pick.outputs.uploadPath }}
+          PROJECT_FILE: ${{ steps.pick.outputs.projectFile }}
+        run: |
+          set -euo pipefail
+          test -s "storage/$UPLOAD_PATH/$PROJECT_FILE"
+          test -d "storage/$UPLOAD_PATH/images"
+          test "$(find "storage/$UPLOAD_PATH/images" -maxdepth 1 -type f | wc -l)" -gt 0
+          sha256sum "storage/$UPLOAD_PATH/$PROJECT_FILE"
+
+      - name: Install Spine Editor 4.3.26 and Linux display dependencies
+        if: steps.pick.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils \
+            libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
+          curl --fail --location --silent --show-error --max-time 600 --retry 2 \
+            -A 'Mozilla/5.0 (X11; Linux x86_64)' "$SPINE_LINUX_URL" \
+            -o "$RUNNER_TEMP/spine-linux.gz"
+          gzip -t "$RUNNER_TEMP/spine-linux.gz"
+          mkdir -p "$RUNNER_TEMP/spine"
+          gzip -dc "$RUNNER_TEMP/spine-linux.gz" | tar -xf - -C "$RUNNER_TEMP/spine"
+          SPINE_CLI="$RUNNER_TEMP/spine/Spine/Spine.sh"
+          test -x "$SPINE_CLI"
+          echo "SPINE_CLI=$SPINE_CLI" >> "$GITHUB_ENV"
+
+      - name: Export real runtime JSON, atlas and texture pages with licensed Editor
+        if: steps.pick.outputs.found == 'true'
+        shell: bash
+        env:
+          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}/storage
+          SPINE_UPLOAD_ID: ${{ steps.pick.outputs.uploadId }}
+          SPINE_UPLOAD_PATH: ${{ steps.pick.outputs.uploadPath }}
+          SPINE_PROJECT_FILE: ${{ steps.pick.outputs.projectFile }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s '-screen 0 1600x1000x24' \
+            node scripts/spine-link-project-cloud-export.mjs
+
+      - name: Deactivate licensed Editor on ephemeral runner
+        if: ${{ always() && steps.pick.outputs.found == 'true' }}
+        shell: bash
+        run: |
+          if [ -n "${SPINE_CLI:-}" ] && [ -x "$SPINE_CLI" ]; then
+            timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
+          fi
+
+      - name: Report idempotent no-work result
+        if: steps.pick.outputs.found != 'true'
+        run: echo "Requested upload is already complete or unavailable; no files were changed."
