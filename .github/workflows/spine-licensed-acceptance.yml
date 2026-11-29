@@ -55,6 +55,7 @@ jobs:
 
   acceptance:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    environment: Production
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:

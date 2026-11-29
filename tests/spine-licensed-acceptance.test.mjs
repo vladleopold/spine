@@ -5,6 +5,11 @@ import fs from 'node:fs';
 const workflow = fs.readFileSync('.github/workflows/spine-licensed-acceptance.yml', 'utf8');
 const harness = fs.readFileSync('scripts/spine-licensed-acceptance.mjs', 'utf8');
 
+test('privileged acceptance is attached to the protected Production environment', () => {
+  const job = workflow.slice(workflow.indexOf('  acceptance:'));
+  assert.match(job, /^    environment: Production$/m);
+});
+
 test('acceptance workflow keeps the fixture and licensed editor on an ephemeral public runner', () => {
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.match(workflow, /GITHUB_TOKEN:.*github\.token/);
