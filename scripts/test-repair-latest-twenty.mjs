@@ -39,6 +39,13 @@ assert.match(repairSource,/const sourcePaths=latest\.map\(entry=>[\s\S]*?normali
 assert.ok(!repairSource.includes('const sourcePaths=latest.filter(entry=>'),
   'optional legacy index.files metadata must not hide existing source bundles from sparse checkout');
 const liveAudit=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'verify-latest-twenty-live.mjs'),'utf8');
+assert.doesNotMatch(liveAudit,/async function exactMediaFilesExist/,
+  'production verification must not assume all six media assets are stored in the preview root; animation previews are nested');
+assert.doesNotMatch(liveAudit,/if\(!await exactMediaFilesExist\(work\)\)/,
+  'the root-only GitHub Contents listing must not reject valid nested animation media before byte verification');
+assert.match(liveAudit,/checkMedia\(record\[key\],type,prefix\)/,
+  'each exact public media URL must be verified by fetching and validating its actual bytes');
+
 assert.match(liveAudit,/publishedSha=String\(process\.env\.PUBLISHED_SHA\|\|''\)/);
 assert.match(liveAudit,/raw\.githubusercontent\.com\/['"]\+repo\+['"]\/['"]\+publishedSha/);
 assert.match(workflowSource,/published_sha: \$\{\{ steps\.publish\.outputs\.published_sha \}\}/);
