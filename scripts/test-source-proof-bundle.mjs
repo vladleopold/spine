@@ -28,6 +28,12 @@ try{
   assert.equal(found.previewPath,previewPath);
   assert.equal(found.proofPath,id+'/source-proof.json');
   assert.deepEqual(found.files.map(file=>file.relativePath),['ari/Ari.json']);
+  proof.files[0].name='ari\\\\Ari.json';
+  fs.writeFileSync(proofPath,JSON.stringify(proof));
+  const windowsPath=resolveSourceProofBundle(root,entry);
+  assert.equal(windowsPath.complete,true,'single Windows separators normalize safely');
+  proof.files[0].name='ari/Ari.json';
+  fs.writeFileSync(proofPath,JSON.stringify(proof));
 
   // The proof is evidence, not permission to trust absent or altered bytes.
   fs.writeFileSync(filePath,Buffer.from('short'));
