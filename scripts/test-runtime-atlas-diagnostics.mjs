@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {classifyRuntimeDiagnostics,summarizeRendererLog} from './renderer-failure-class.mjs';
 
 // Reproduce the observed slot-35 state: skeleton parsed, player ready,
@@ -31,13 +32,13 @@ const summarized=summarizeRendererLog([
   'PLAYER_READY=1',
   'SPINE_RUNTIME_DIAGNOSTIC_CLASS=ATLAS_TEXTURE_LOAD',
   'Capture failed: No source animation produced visible changing frames',
-].join('\\n'));
+].join(String.fromCharCode(10)));
 assert.equal(summarized.reason,'ATLAS_TEXTURE_LOAD');
 assert.equal(summarized.distinctError,'ATLAS_TEXTURE_LOAD',
   'atlas load failure must take precedence over the downstream no-visible-pixels symptom');
 
-const exporterSource=(await import('node:fs')).readFileSync(new URL('./spine-export-webm.mjs',import.meta.url),'utf8');
-assert.match(exporterSource,/classifyRuntimeDiagnostics\\(runtimeDiagnostics\\)/);
-assert.match(exporterSource,/SPINE_RUNTIME_DIAGNOSTIC_CLASS=/);
+const exporterSource=fs.readFileSync(new URL('./spine-export-webm.mjs',import.meta.url),'utf8');
+assert.ok(exporterSource.includes('classifyRuntimeDiagnostics(runtimeDiagnostics)'));
+assert.ok(exporterSource.includes('SPINE_RUNTIME_DIAGNOSTIC_CLASS='));
 
 console.log('PASS runtime atlas diagnostics distinguish page-load failure from invisible animation');
