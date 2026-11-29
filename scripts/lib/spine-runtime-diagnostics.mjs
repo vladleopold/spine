@@ -33,7 +33,6 @@ export function computeSpineAttachmentWorldVertices(attachment, slot) {
 
 export function summarizeSpineRuntimeSkeleton(skeleton) {
   const bones = Array.isArray(skeleton && skeleton.bones) ? skeleton.bones : [];
-  const slots = Array.isArray(skeleton && skeleton.slots) ? skeleton.slots : [];
   return {
     boneCount: bones.length,
     bones: bones.map(bone => ({
@@ -42,11 +41,6 @@ export function summarizeSpineRuntimeSkeleton(skeleton) {
       y: Number.isFinite(bone && bone.worldY) ? bone.worldY : null,
       scaleX: Number.isFinite(bone && bone.worldScaleX) ? bone.worldScaleX : null,
       scaleY: Number.isFinite(bone && bone.worldScaleY) ? bone.worldScaleY : null,
-    })),
-    attachedSlots: slots.filter(slot => slot && slot.attachment).map(slot => ({
-      slot: slot.data && slot.data.name || '',
-      attachment: slot.attachment && slot.attachment.name || '',
-      worldVertices: computeSpineAttachmentWorldVertices(slot.attachment, slot),
     })),
   };
 }
