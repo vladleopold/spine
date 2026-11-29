@@ -55,17 +55,20 @@ const publicWorkflow = fs.readFileSync(
   'utf8',
 );
 
-test('public storage repo validates exporter code while production dispatches to protected private runner', () => {
+test('public storage repo exports only requested projects through the exact-workflow OIDC relay', () => {
   assert.ok(publicWorkflow.includes('name: Spine-Link project export code validation'));
   assert.ok(publicWorkflow.includes('runs-on: ubuntu-24.04'));
-  assert.ok(!publicWorkflow.includes('repository_dispatch:'));
-  assert.ok(!publicWorkflow.includes('licensed-project-export:'));
+  assert.ok(publicWorkflow.includes('repository_dispatch:'));
+  assert.ok(publicWorkflow.includes('licensed_export:'));
+  assert.ok(publicWorkflow.includes('id-token: write'));
+  assert.ok(publicWorkflow.includes('contents: write'));
   assert.ok(!publicWorkflow.includes('SPINE_LICENSE:'));
   assert.ok(!publicWorkflow.includes('SPINE_LINUX_URL:'));
-  assert.ok(publicWorkflow.includes('scripts/spine-link-project-cloud-export.mjs'),
-    'public storage may still validate the licensed exporter source');
-  assert.ok(publicWorkflow.includes('scripts/test-spine-link-public-export-workflow.mjs'),
-    'public storage validation must cover this workflow contract');
+  assert.ok(!publicWorkflow.includes('STORAGE_GITHUB_TOKEN:'));
+  assert.ok(publicWorkflow.includes('scripts/spine-link-project-credentials.mjs'));
+  assert.ok(publicWorkflow.includes('scripts/spine-link-project-cloud-export.mjs'));
+  assert.ok(publicWorkflow.includes('tests/spine-license-relay.test.mjs'));
+  assert.ok(publicWorkflow.includes('tests/github-actions-oidc.test.mjs'));
 });
 
 test('missing licensed Editor is recorded but must fail the workflow instead of appearing successful', () => {
