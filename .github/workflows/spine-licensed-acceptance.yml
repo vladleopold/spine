@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${SPINE_LICENSE:-}" || -z "${SPINE_LINUX_URL:-}" ]]; then
-            echo "::error::SPINE_LICENSE or SPINE_LINUX_URL is not configured in repository Actions secrets."
+            echo "::error::Licensed Spine Editor secrets are not configured in repository Actions settings."
             exit 78
           fi
           sudo apt-get update -qq
