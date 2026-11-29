@@ -121,7 +121,15 @@ assert.equal(curveSourceBuffer.toString('utf8'), curveSourceText,
 
 const modernCurveSource = JSON.stringify({
   skeleton: { spine: '4.3.0' },
-  animations: { Idle: { bones: { root: { rotate: [{ time: 0, angle: 0, curve: [0.25, 0, 0.75, 1] }] } } },
+  animations: {
+    Idle: {
+      bones: {
+        root: {
+          rotate: [{ time: 0, angle: 0, curve: [0.25, 0, 0.75, 1] }],
+        },
+      },
+    },
+  },
 });
 const modernCurveResult = normalizeSpine38CurveArrays(modernCurveSource, '4.3.0');
 assert.equal(modernCurveResult.normalizedCount, 0);
