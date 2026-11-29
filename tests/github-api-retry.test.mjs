@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchWithGitHubRetry } from '../scripts/github-api-retry.mjs';
+import { fetchWithGitHubRetry, githubRateLimitRetryAfterMs } from '../scripts/github-api-retry.mjs';
 
 const response = (status) => ({ status, ok: status >= 200 && status < 300 });
 
@@ -125,4 +125,18 @@ test('does not retry ambiguous server failures for Contents API writes or dispat
     assert.equal(result.status, 503);
     assert.equal(calls, 1);
   }
+});
+
+test('uses a conservative retry window when a secondary limit omits Retry-After', async () => {
+  const limited = rateLimitResponse(429, {}, 'secondary rate limit');
+  assert.equal(githubRateLimitRetryAfterMs(limited), 60_000);
+  let calls = 0;
+  const result = await fetchWithGitHubRetry(async () => {
+    calls++;
+    return limited;
+  }, 'https://api.github.com/repos/o/r/contents/index.json', {}, {
+    maxAttempts: 3, delayMs: 0, maxWaitMs: 8_000, sleep: async () => {},
+  });
+  assert.equal(result.status, 429);
+  assert.equal(calls, 1, 'do not hammer GitHub when the suggested cooldown exceeds the serverless budget');
 });
