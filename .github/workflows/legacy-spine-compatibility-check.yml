@@ -8,6 +8,20 @@ on:
       - "scripts/spine-version-detect.mjs"
       - "scripts/lib/spine-skeleton-document.mjs"
       - "scripts/lib/spine-player-source-support.mjs"
+      - "scripts/test-latest50-source-triad-audit.mjs"
+      - "reports/latest50-source-triad-audit-46279669755.md"
+      - "library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/diagnostics/source-image-manifest.json"
+      - "ari-2026-11-25T03-22-30-920Z/source-proof.json"
+      - "ari-2026-11-25T03-22-30-920Z/ari/Ari.json"
+      - "ari-2026-11-25T03-22-30-920Z/ari/Ari.atlas"
+      - "ari-2026-11-25T03-22-30-920Z/ari/Ari.png"
+      - "ranger-2026-11-25T03-20-33-422Z/source-proof.json"
+      - "ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.json"
+      - "ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.atlas"
+      - "ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.png"
+      - "library_02/Arackulele-2026-11-26T10-40-27-344Z/Arackulele.spine"
+      - "library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/YanShi_003_fanji.spine"
+      - "library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/images/YanShi_003_fanji.png"
       - "library_02/index.json"
       - "library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.skel"
       - "library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.atlas.txt"
@@ -37,6 +51,20 @@ jobs:
             /scripts/lib/spine-skeleton-document.mjs
             /scripts/lib/spine-player-source-support.mjs
             /scripts/test-legacy-spine-compatibility.mjs
+            /scripts/test-latest50-source-triad-audit.mjs
+            /reports/latest50-source-triad-audit-46279669755.md
+            /library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/diagnostics/source-image-manifest.json
+            /library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/YanShi_003_fanji.spine
+            /library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/images/YanShi_003_fanji.png
+            /library_02/Arackulele-2026-11-26T10-40-27-344Z/Arackulele.spine
+            /ari-2026-11-25T03-22-30-920Z/source-proof.json
+            /ari-2026-11-25T03-22-30-920Z/ari/Ari.json
+            /ari-2026-11-25T03-22-30-920Z/ari/Ari.atlas
+            /ari-2026-11-25T03-22-30-920Z/ari/Ari.png
+            /ranger-2026-11-25T03-20-33-422Z/source-proof.json
+            /ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.json
+            /ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.atlas
+            /ranger-2026-11-25T03-20-33-422Z/ranger/Ranger.png
             /library_02/index.json
             /library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.skel
             /library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.atlas.txt
@@ -52,3 +80,5 @@ jobs:
           node-version: "22"
       - name: Verify all three legacy source bundles independently
         run: node scripts/test-legacy-spine-compatibility.mjs
+      - name: Audit all four latest50 source manifests and missing paths
+        run: node scripts/test-latest50-source-triad-audit.mjs
