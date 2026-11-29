@@ -40,5 +40,8 @@ assert.equal(summarized.distinctError,'ATLAS_TEXTURE_LOAD',
 const exporterSource=fs.readFileSync(new URL('./spine-export-webm.mjs',import.meta.url),'utf8');
 assert.ok(exporterSource.includes('classifyRuntimeDiagnostics(runtimeDiagnostics)'));
 assert.ok(exporterSource.includes('SPINE_RUNTIME_DIAGNOSTIC_CLASS='));
+assert.ok(exporterSource.includes('if (!args.allowVisibleTrackFallback && framePeak < FRAME_PEAK_MIN)'),
+  'diagnostics must run for the exact requested animation when fallback is disabled');
+assert.ok(exporterSource.includes('await emitRuntimeDiagnostics();'));
 
 console.log('PASS runtime atlas diagnostics distinguish page-load failure from invisible animation');
