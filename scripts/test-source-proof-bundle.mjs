@@ -54,6 +54,13 @@ try{
   assert.equal(wrongEntry.complete,false);
   assert.equal(wrongEntry.reason,'SOURCE_PROOF_ENTRY_MISMATCH');
 
+  const exporter=fs.readFileSync(new URL('./spine-export-webm.mjs',import.meta.url),'utf8');
+  const prepare=fs.readFileSync(new URL('./prepare-render.mjs',import.meta.url),'utf8');
+  assert.ok(exporter.includes('resolveSourceProofBundle(repoRoot, entry)'),
+    'the renderer must use the proof-verified bundle as its source root');
+  assert.ok(prepare.includes('source-proof.json'),
+    'the render checkout must include the proof directory before resolving the bundle');
+
   console.log('PASS source-proof bundle discovery: isolated path, SHA-256, entry binding, traversal rejection');
 }finally{
   fs.rmSync(root,{recursive:true,force:true});
