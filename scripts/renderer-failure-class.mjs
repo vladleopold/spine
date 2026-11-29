@@ -120,6 +120,11 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     boneDiagnostics:bones.slice(0,64).map((bone,index)=>({
       index:numeric(bone?.index??index),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
       matrixFinite:Boolean(bone?.matrixFinite),transformMode:numeric(bone?.transformMode),
+      transformModePresent:Boolean(bone?.transformModePresent),
+      transformModeType:["number","string","undefined","object"].includes(bone?.transformModeType)?bone.transformModeType:"unknown",
+      transformModeMatchesNormal:Boolean(bone?.transformModeMatchesNormal),
+      normalEnumValue:numeric(bone?.normalEnumValue),
+      mathCosDeg0:numeric(bone?.mathCosDeg0),mathSinDeg0:numeric(bone?.mathSinDeg0),
       parentIndex:numeric(bone?.parentIndex),parentMatrixFinite:Boolean(bone?.parentMatrixFinite),
       localX:numeric(bone?.localX),localY:numeric(bone?.localY),
       worldX:numeric(bone?.worldX),worldY:numeric(bone?.worldY),
