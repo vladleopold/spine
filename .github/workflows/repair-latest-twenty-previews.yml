@@ -87,7 +87,9 @@ permissions:
 concurrency:
   # One queue for scheduled and dispatched batches; never cancel a live sweep.
   # Keep the frequent newest-50 reconciliation independent from the daily full-archive queue.
-  group: spine-preview-latest-twenty-${{ github.ref }}-${{ (github.event.schedule == '*/15 * * * *' || (github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json'))) && 'quick' || 'archive' }}
+  # Every push is either the latest-50 trigger marker or an automation edit; keep it out of the archive queue.
+  # The complete archive remains on the daily schedule and manual workflow_dispatch path.
+  group: spine-preview-latest-twenty-${{ github.ref }}-${{ github.event.schedule == '*/15 * * * *' && 'quick' || github.event_name == 'push' && 'quick' || 'archive' }}
   cancel-in-progress: false
 jobs:
   inventory:
@@ -224,7 +226,7 @@ jobs:
           retention-days: 1
   cancel-hosted-batches:
     # The frequent quick sweep must never cancel the active full-archive recovery.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.schedule != '*/15 * * * *' && !(github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json'))
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'push' && github.event.schedule != '*/15 * * * *'
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -606,7 +608,7 @@ jobs:
     needs: [inventory, render, publish, verify-production]
     # The 15-minute cadence only checks the newest 50. The daily cadence and
     # manual full sweeps continue sequentially until the complete archive ends.
-    if: always() && github.ref == 'refs/heads/main' && github.event.schedule != '*/15 * * * *' && !(github.event_name == 'push' && contains(github.event.head_commit.modified, 'scripts/repair-latest-70-trigger.json')) && needs.publish.result == 'success' && fromJSON(needs.inventory.outputs.nextOffset) < fromJSON(needs.inventory.outputs.totalCount)
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'push' && github.event.schedule != '*/15 * * * *' && needs.publish.result == 'success' && fromJSON(needs.inventory.outputs.nextOffset) < fromJSON(needs.inventory.outputs.totalCount)
     runs-on: ubuntu-24.04
     permissions:
       actions: write
