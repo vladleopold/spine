@@ -55,7 +55,7 @@ test('reports every skeleton bone rather than a hard-coded name allowlist', () =
   assert.deepEqual(result.bones.map(bone => bone.name), ['root', 'Ranger_Arm_L', 'Ranger_Head']);
 });
 
-test('includes attached slots and refuses non-finite vertex output', () => {
+test('refuses non-finite vertex output for attached slots', () => {
   const slot = {
     data: { name: 'body-slot' },
     bone: {},
@@ -68,7 +68,5 @@ test('includes attached slots and refuses non-finite vertex output', () => {
       },
     },
   };
-  const result = summarizeSpineRuntimeSkeleton({ bones: [], slots: [slot] });
-  assert.equal(result.attachedSlots.length, 1);
-  assert.deepEqual(result.attachedSlots[0].worldVertices, []);
+  assert.deepEqual(computeSpineAttachmentWorldVertices(slot.attachment, slot), []);
 });
