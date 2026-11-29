@@ -320,7 +320,7 @@
     "sourceKind": "spine-project",
     "projectFile": "spineboy-ess.spine",
     "imagesRoot": "images",
-    "conversionStatus": "pending",
+    "conversionStatus": "needs-editor",
     "hiddenFromPublicLibrary": true,
     "files": [
       "spineboy-ess.spine",
@@ -371,6 +371,7 @@
     "textures": [],
     "animations": [],
     "defaultAnimation": "",
-    "uploadedFilesCount": 42
+    "uploadedFilesCount": 42,
+    "conversionError": "Licensed Spine Editor 4.3.26 cloud exporter is not configured"
   }
 ]
