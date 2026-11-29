@@ -53,8 +53,31 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     defaultSkinPresent:Boolean(diagnostics.defaultSkin),
     skinCount:list(diagnostics.skinNames).length,
     activeSkinPresent:Boolean(diagnostics.activeSkin),
-    attachedSlotCount:slots.length,
-    attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
+    attachedSlotCount:slots.filter(slot=>Boolean(slot?.attachment)).length,
+    attachedSlotWithWorldVerticesCount:slots.filter(slot=>Boolean(slot?.attachment)&&list(slot?.worldVertices).length>=4).length,
+    slotDiagnostics:slots.map(slot=>{
+      const vertices=list(slot?.worldVertices).map(Number);
+      const finite=vertices.length>=4&&vertices.every(Number.isFinite);
+      const xs=finite?vertices.filter((_,index)=>index%2===0):[];
+      const ys=finite?vertices.filter((_,index)=>index%2===1):[];
+      const rawType=String(slot?.attachmentType||'').toLowerCase();
+      const attachmentType=rawType.includes('region')?'region':rawType.includes('mesh')?'mesh':
+        rawType.includes('clipping')?'clipping':rawType.includes('bounding')?'bounding-box':
+        rawType.includes('path')?'path':rawType.includes('point')?'point':'other';
+      return {
+        index:Number.isInteger(Number(slot?.slotIndex))?Number(slot.slotIndex):-1,
+        hasAttachment:Boolean(slot?.attachment),
+        attachmentType:slot?.attachment?attachmentType:null,
+        worldVertexCount:vertices.length,
+        worldBounds:finite?{minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys)}:null,
+        slotAlpha:numeric(slot?.slotColor?.a),
+        attachmentAlpha:numeric(slot?.attachmentColor?.a),
+        regionWidth:numeric(slot?.regionSize?.width),
+        regionHeight:numeric(slot?.regionSize?.height),
+        pageTextureLoaded:Boolean(slot?.pageTextureLoaded),
+        glTextureCreated:Boolean(slot?.glTextureCreated),
+      };
+    }),
     bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
     boneCount:list(diagnostics.bones).length,
     atlasPageCount:pages.length,
