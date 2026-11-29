@@ -41,3 +41,45 @@ export function normalizeSpineJsonForLegacy38Runtime(source, version) {
   data.skins = entries.map(([key, value]) => legacy38SkinRecord(key, value));
   return JSON.stringify(data);
 }
+
+/**
+ * Convert Spine 3.8 JSON Bezier curves from the legacy four-element array
+ * into the scalar curve/c2/c3/c4 fields consumed by the bundled 3.8 player.
+ * The source buffer/object is never mutated.
+ */
+export function normalizeSpine38CurveArrays(input, skeletonVersion = '') {
+  const sourceText = Buffer.isBuffer(input) ? input.toString('utf8') : String(input);
+  const parsed = JSON.parse(sourceText);
+  const version = String(skeletonVersion || parsed?.skeleton?.spine || '');
+  if (!/^3\\.8(?:\\.|-|$)/.test(version)) {
+    return { json: sourceText, normalizedCount: 0 };
+  }
+
+  let normalizedCount = 0;
+  const visit = (value) => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+
+    if (Array.isArray(value.curve) && value.curve.length === 4 &&
+        value.curve.every((part) => typeof part === 'number' && Number.isFinite(part))) {
+      const [cx1, cy1, cx2, cy2] = value.curve;
+      value.curve = cx1;
+      value.c2 = cy1;
+      value.c3 = cx2;
+      value.c4 = cy2;
+      normalizedCount += 1;
+    }
+
+    for (const child of Object.values(value)) visit(child);
+  };
+
+  if (parsed.animations && typeof parsed.animations === 'object') visit(parsed.animations);
+  return {
+    json: normalizedCount > 0 ? JSON.stringify(parsed) : sourceText,
+    normalizedCount,
+  };
+}
+
