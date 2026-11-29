@@ -63,15 +63,15 @@ assert.ok(!matrix.includes('animation:'));
 assert.ok(!matrix.includes('id:'));
 assert.ok(!workflow.includes('matrix.animation'));
 assert.ok(!workflow.includes('matrix.id'));
-const firstSparseCheckout = workflow.match(/sparse-checkout:\\s*\\|\\n([\\s\\S]*?)\\n\\s*- uses:/)?.[1] || '';
-const firstLibraryPaths = firstSparseCheckout.split('\\n')
+const firstSparseCheckout = workflow.match(/sparse-checkout:\s*\|\n([\s\S]*?)\n\s*- uses:/)?.[1] || '';
+const firstLibraryPaths = firstSparseCheckout.split('\n')
   .map((line) => line.trim())
   .filter((line) => line.startsWith('/library_02/'));
 assert.deepEqual([...new Set(firstLibraryPaths)].sort(), ['/library_02/index.json']);
 
 const slot35Job = workflow.split('slot35-atlas-diagnostics:')[1] || '';
-const slot35SparseCheckout = slot35Job.match(/sparse-checkout:\\s*\\|\\n([\\s\\S]*?)\\n\\s*- uses:/)?.[1] || '';
-const slot35LibraryPaths = slot35SparseCheckout.split('\\n')
+const slot35SparseCheckout = slot35Job.match(/sparse-checkout:\s*\|\n([\s\S]*?)\n\s*- uses:/)?.[1] || '';
+const slot35LibraryPaths = slot35SparseCheckout.split('\n')
   .map((line) => line.trim())
   .filter((line) => line.startsWith('/') && line.endsWith('/'));
 assert.deepEqual([...new Set(slot35LibraryPaths)].sort(), [
