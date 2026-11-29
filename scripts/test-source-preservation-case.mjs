@@ -67,8 +67,10 @@ const libraryPaths = workflow.split('\n')
   .map((line) => line.trim())
   .filter((line) => line.startsWith('/library_02/'));
 assert.deepEqual([...new Set(libraryPaths)].sort(), [
+  '/ari-2026-11-25T03-22-30-920Z/',
   '/library_02/Ranger-2026-11-23T21-19-55-600Z/',
   '/library_02/index.json',
+  '/ranger-2026-11-25T03-20-33-422Z/',
 ]);
 assert.ok(workflow.includes('scripts/resolve-source-preservation-case.mjs'));
 assert.ok(workflow.includes('scripts/test-source-preservation-case.mjs'));
