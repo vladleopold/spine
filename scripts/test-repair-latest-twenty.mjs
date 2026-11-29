@@ -262,7 +262,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     "previously accepted media can be restored from exact six-file proof even when optional dispatch metadata is absent");
   assert.doesNotMatch(repairSource,/record\.dispatchStatus==="rendered"/,
     "a missing dispatchStatus must never downgrade an independently verified existing preview");
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v20-dom-canvas-capture"/);
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v21-compositor-canvas-screenshot"/);
 
   const failedRenderBranch=repairSource.slice(
     repairSource.indexOf("if(!complete) {"),
@@ -413,9 +413,13 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
       `${name} sparse checkout must include the workflow source inspected by the regression test`);
   }
 
+  const pushTriggerBlock = workflowSource.split('  push:')[1]?.split('  pull_request:')[0] || '';
+  assert.ok(pushTriggerBlock.includes('- scripts/spine-export-webm.mjs'),
+    'a changed renderer must immediately enqueue the automated latest-preview recovery sweep');
+
   assert.ok(workflowSource.includes('scripts/repair-latest-70-trigger.json'),
     'the explicit repair marker must remain a supported recovery trigger');
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v20-dom-canvas-capture"/,
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v21-compositor-canvas-screenshot"/,
     'a runtime compatibility change must invalidate previous blocked-preview decisions');
 
   assert.ok(workflowSource.includes("cron: '*/15 * * * *'"),
