@@ -1311,6 +1311,10 @@ try {
               curves: timeline.curves ? Array.from(timeline.curves).slice(0, 16) : [],
               curveSample: typeof timeline.getCurvePercent === 'function'
                 ? timeline.getCurvePercent(0, 0) : null,
+              framesFinite: !timeline.frames || Array.from(timeline.frames).every(Number.isFinite),
+              curvesFinite: !timeline.curves || Array.from(timeline.curves).every(Number.isFinite),
+              curveSampleFinite: typeof timeline.getCurvePercent !== 'function' ||
+                Number.isFinite(timeline.getCurvePercent(0, 0)),
             }))
           : [],
         defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
