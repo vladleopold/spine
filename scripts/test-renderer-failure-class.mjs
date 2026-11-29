@@ -209,6 +209,7 @@ assert.doesNotMatch(exporter,/SPINE_SCREENSHOT_JPEG_BASE64|diagnosticScreenshot/
   "private preview pixels must never be embedded in public GitHub Actions logs");
 assert.ok(exporter.includes("window.__lookupRuntimeAtlas"), "atlas diagnostics must support the runtime-specific AssetManager lookup API");
 assert.ok(exporter.includes("window.__applyDeclaredBoundsViewport"), "invalid runtime viewports must fall back to declared source bounds");
+assert.ok(exporter.includes("SPINE_RUNTIME_READY_DIAGNOSTICS="), "successful player startup must emit sanitized atlas and viewport diagnostics");
 assert.ok(exporter.includes("declaredBounds: window.__declaredSkeletonBounds"), "runtime diagnostics must preserve the source bounds separately from runtime-computed bounds");
 assert.ok(exporter.includes("sanitizeRuntimeDiagnostics(runtimeDiagnostics)"),
   "runtime diagnostics must be reduced to safe counts and dimensions before logging");
