@@ -119,7 +119,9 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     nonFiniteBoneCount:bones.filter(bone=>bone?.finite===false).length,
     boneDiagnostics:bones.slice(0,64).map((bone,index)=>({
       index:numeric(bone?.index??index),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
-      matrixFinite:Boolean(bone?.matrixFinite),transformMode:numeric(bone?.transformMode),
+      matrixFinite:Boolean(bone?.matrixFinite),rotationFinite:Boolean(bone?.rotationFinite),
+      shearXFinite:Boolean(bone?.shearXFinite),shearYFinite:Boolean(bone?.shearYFinite),
+      localTransformFinite:Boolean(bone?.localTransformFinite),transformMode:numeric(bone?.transformMode),
       transformModePresent:Boolean(bone?.transformModePresent),
       transformModeType:["number","string","undefined","object"].includes(bone?.transformModeType)?bone.transformModeType:"unknown",
       transformModeMatchesNormal:Boolean(bone?.transformModeMatchesNormal),
@@ -137,6 +139,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     trackState:diagnostics.trackState?{
       alpha:numeric(diagnostics.trackState.alpha),mixBlend:numeric(diagnostics.trackState.mixBlend),
       animationLast:numeric(diagnostics.trackState.animationLast),
+      animationTime:numeric(diagnostics.trackState.animationTime),
       animationStart:numeric(diagnostics.trackState.animationStart),
       animationEnd:numeric(diagnostics.trackState.animationEnd),
       timeScale:numeric(diagnostics.trackState.timeScale),
@@ -151,6 +154,8 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
       slotIndex:numeric(timeline?.slotIndex),
       frameCount:numeric(timeline?.frameCount),
       frames:list(timeline?.frames).slice(0,16).map(numeric),
+      curves:list(timeline?.curves).slice(0,16).map(numeric),
+      curveSample:numeric(timeline?.curveSample),
     })),
     animationDuration:numeric(diagnostics.animationDuration),
     timelineCount:numeric(diagnostics.timelineCount),
