@@ -1197,6 +1197,11 @@ try {
               matrixC: bone.c,
               matrixD: bone.d,
               matrixFinite: [bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
+              rotationFinite: Number.isFinite(bone.rotation),
+              shearXFinite: Number.isFinite(bone.shearX),
+              shearYFinite: Number.isFinite(bone.shearY),
+              localTransformFinite: [bone.x, bone.y, bone.rotation, bone.shearX, bone.shearY,
+                bone.scaleX, bone.scaleY].every(Number.isFinite),
               finite: [bone.worldX, bone.worldY, bone.rotation, bone.shearX, bone.shearY,
                 bone.scaleX, bone.scaleY, bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
             }))
@@ -1289,6 +1294,7 @@ try {
           alpha: track.alpha,
           mixBlend: track.mixBlend,
           animationLast: track.animationLast,
+          animationTime: track.getAnimationTime ? track.getAnimationTime() : track.animationTime,
           animationStart: track.animationStart,
           animationEnd: track.animationEnd,
           timeScale: track.timeScale,
@@ -1302,6 +1308,9 @@ try {
               slotIndex: timeline.slotIndex,
               frameCount: timeline.getFrameCount ? timeline.getFrameCount() : (timeline.frames && timeline.frames.length || 0),
               frames: timeline.frames ? Array.from(timeline.frames).slice(0, 16) : [],
+              curves: timeline.curves ? Array.from(timeline.curves).slice(0, 16) : [],
+              curveSample: typeof timeline.getCurvePercent === 'function'
+                ? timeline.getCurvePercent(0, 0) : null,
             }))
           : [],
         defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
