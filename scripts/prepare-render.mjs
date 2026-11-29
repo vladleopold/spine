@@ -21,7 +21,7 @@ const sourceProofPath=proofCandidates.map(value=>String(value||'').replace(/\\/g
   .find(value=>value&&!value.startsWith('/')&&!value.split('/').includes('..'))||'';
 const sourceProofDirectory=sourceProofPath?path.posix.dirname(sourceProofPath):'';
 const privateValues=new Set([
-  uploadId,found.basePath,work,config.origin,config.owner,config.repo,config.branch,
+  uploadId,found.basePath,work,sourceProofPath,sourceProofDirectory,config.origin,config.owner,config.repo,config.branch,
   ...collectSensitiveExportValues(found.entry),
 ]);
 for(const value of privateValues) {
