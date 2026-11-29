@@ -20,7 +20,13 @@ try{
   fs.writeFileSync(atlasPath,atlas);
   const complete=inspectAtlasSourceBundle(root,
     ['hero.skel','hero.atlas','hero.png','hero-two.png']);
-  assert.equal(complete.complete,true);\n  assert.equal(complete.reason,'COMPLETE');\n  assert.equal(complete.selectedSkeleton,'hero.skel');\n  assert.equal(complete.selectedAtlas,'hero.atlas');\n  assert.deepEqual(complete.expectedAtlasPages.map(page=>page.name),['hero.png','hero-two.png']);\n  assert.deepEqual(complete.missingPaths,[]);\n  assert.equal(complete.foundTextures.length,2);
+  assert.equal(complete.complete,true);
+  assert.equal(complete.reason,'COMPLETE');
+  assert.equal(complete.selectedSkeleton,'hero.skel');
+  assert.equal(complete.selectedAtlas,'hero.atlas');
+  assert.deepEqual(complete.expectedAtlasPages.map(page=>page.name),['hero.png','hero-two.png']);
+  assert.deepEqual(complete.missingPaths,[]);
+  assert.equal(complete.foundTextures.length,2);
   const missing=inspectAtlasSourceBundle(root,['hero.skel','hero.atlas','hero.png']);
   assert.equal(missing.complete,false);
   assert.equal(missing.reason,'ATLAS_PAGE_SOURCE_MISSING');
