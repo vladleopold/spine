@@ -59,21 +59,16 @@ function newestEntries() {
 function inspectSourceTree(entry,record){
   const rootPath=path.resolve(root,entry.previewPath);
   if(!rootPath.startsWith(root+path.sep))return {complete:false,reason:'UNSAFE_PREVIEW_PATH'};
-  let bestReason='MISSING_SOURCE_TRIAD',foundTriad=false;
   const priority=['UNSUPPORTED_SPINE_EXPORT_3_8_75','UNSUPPORTED_SPINE_3_7_BINARY_SKELETON','ATLAS_PAGE_SOURCE_MISSING',
     'ATLAS_SOURCE_UNREADABLE','ATLAS_PAGE_INVENTORY_UNKNOWN','MISSING_SOURCE_TRIAD'];
+  let bestDiagnostic=null;
   function walk(directory,depth=0){
     if(depth>6)return null;
     let items=[];
     try{items=fs.readdirSync(directory,{withFileTypes:true});}catch{return null;}
     const files=items.filter(item=>item.isFile()).map(item=>item.name);
-    const triad=files.some(name=>/\.(json|skel)$/i.test(name))&&
-      files.some(name=>/\.atlas(?:\.txt|\.docx)?$/i.test(name))&&
-      files.some(name=>/\.(png|jpe?g|webp|dds)$/i.test(name));
-    if(triad){
-      foundTriad=true;
-      // Resolve the exact skeleton selected for this work. A valid same-work
-      // JSON sibling wins; a 3.7 binary-only source is blocked before render.
+    const hasSourceCandidate=files.some(name=>/\.(json|skel|atlas(?:\.txt|\.docx)?|png|jpe?g|webp|dds)$/i.test(name));
+    if(hasSourceCandidate){
       const requested=String(record?.skeleton||record?.skeletonFile||'');
       let selectedSkeleton='';
       try{
@@ -86,11 +81,15 @@ function inspectSourceTree(entry,record){
       if(selectedSkeleton){
         const version=detectSkeletonVersion(path.join(directory,selectedSkeleton));
         const blocker=spinePlayerSourceBlocker(version,selectedSkeleton);
-        if(blocker)return {complete:false,reason:blocker.code,authoritative:true};
+        if(blocker)return {complete:false,reason:blocker.code,authoritative:true,
+          selectedSkeleton,selectedAtlas:null,expectedAtlasPages:[],foundTextures:[],missingPaths:[],
+          missingComponents:[],version};
       }
       const result=inspectAtlasSourceBundle(directory,files);
-      if(result.complete)return {complete:true,reason:'COMPLETE'};
-      if(priority.indexOf(result.reason)<priority.indexOf(bestReason))bestReason=result.reason;
+      const diagnostic={...result,directory:path.relative(root,directory)};
+      if(result.complete)return diagnostic;
+      if(!bestDiagnostic || priority.indexOf(result.reason)<priority.indexOf(bestDiagnostic.reason))
+        bestDiagnostic=diagnostic;
     }
     for(const item of items){
       if(item.isDirectory()&&!item.name.endsWith('.__chunks')){
@@ -104,7 +103,9 @@ function inspectSourceTree(entry,record){
     const result=walk(rootPath);
     if(result?.complete||result?.authoritative)return result;
   }catch{}
-  return {complete:false,reason:foundTriad?bestReason:'MISSING_SOURCE_TRIAD'};
+  return bestDiagnostic||{complete:false,reason:'MISSING_SOURCE_TRIAD',
+    selectedSkeleton:null,selectedAtlas:null,expectedAtlasPages:[],foundTextures:[],
+    missingPaths:[],missingComponents:['skeleton','atlas','texture'],version:'unknown'};
 }
 function sourceIssue(entry,record){
   return inspectSourceTree(entry,record).reason;
@@ -371,6 +372,7 @@ if(action==="matrix"){
       ready,posterRefreshFailed,
       needsRender:ready && (posterRefreshFailed || !(existingMediaOk(e) && await liveMediaOk(e) && await originalMediaFilesOk(e))),
       animation,
+      sourceDiagnostics:sourceCheck,
       blockedReason:incompatible?"INCOMPATIBLE_SOURCE_VERSION":
         !sourceReady?sourceCheck.reason:!animation?"MISSING_SOURCE_ANIMATION":
         blockedSameSelection?(record.webmStatus==="blocked-static-animation"?"STATIC_ANIMATION":"INVISIBLE_DEFAULT_SKIN"):""};
@@ -381,7 +383,8 @@ if(action==="matrix"){
   // GitHub Actions rejects an empty matrix. Keep one no-op entry when every
   // available clip has already been rendered and independently accepted.
   fs.writeFileSync(path.join(root,"repair-manifest.json"),JSON.stringify(matrix));
-  console.log("matrix="+JSON.stringify(required.length?required:[matrix[0]]));
+  const renderMatrix=(required.length?required:[matrix[0]]).map(({sourceDiagnostics,...item})=>item);
+  console.log("matrix="+JSON.stringify(renderMatrix));
   console.log("renderCount="+required.length);
   console.log("offset="+repairOffset);
   console.log("totalCount="+allEntries.length);
