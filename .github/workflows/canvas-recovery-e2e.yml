@@ -187,3 +187,87 @@ jobs:
             exit 1
           fi
           echo "SOURCE_PRESERVATION_PASS"
+
+  slot35-atlas-diagnostics:
+    # This is a private, temporary render diagnostic on the PR checkout only.
+    # It never publishes or mutates the archive.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /library_02/index.json
+            /library_02/Ranger-2026-11-23T21-19-55-600Z/
+            /public/vendor-spine-player-3.8.js
+            /public/vendor-spine-player-3.8.css
+            /package.json
+            /package-lock.json
+            /.github/workflows/canvas-recovery-e2e.yml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Chromium and FFmpeg for isolated renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright@1.59.1
+          npx playwright install chromium
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+      - name: Fingerprint exact slot-35 source
+        id: slot35_source
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="library_02/Ranger-2026-11-23T21-19-55-600Z"
+          test -d "$SOURCE_DIR"
+          test -s "$SOURCE_DIR/Ranger.json"
+          test -s "$SOURCE_DIR/Ranger.atlas"
+          test -s "$SOURCE_DIR/Ranger.png"
+          find "$SOURCE_DIR" -type f -print0 | LC_ALL=C sort -z > "$RUNNER_TEMP/slot35-files.before"
+          xargs -0 -r sha256sum < "$RUNNER_TEMP/slot35-files.before" > "$RUNNER_TEMP/slot35-hashes.before"
+          test -s "$RUNNER_TEMP/slot35-hashes.before"
+          echo "SOURCE_DIR=$SOURCE_DIR" >> "$GITHUB_ENV"
+          echo "SLOT35_SOURCE_BASELINE_CAPTURED"
+      - name: Render only IdleAnim with the default skin and classify atlas-page loading
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/spine-export-webm.mjs \
+            --upload-id="Ranger-2026-11-23T21-19-55-600Z" \
+            --animation="IdleAnim" \
+            --repo-path="$GITHUB_WORKSPACE" \
+            --output="$RUNNER_TEMP/slot35.webm" > "$RUNNER_TEMP/slot35-render.log" 2>&1
+          render_code=$?
+          set -e
+          node scripts/renderer-failure-class.mjs "$RUNNER_TEMP/slot35-render.log"
+          if (( render_code == 0 )); then
+            test -s "$RUNNER_TEMP/slot35.webm"
+            echo "SLOT35_RENDERED_WITH_DEFAULT_SKIN"
+          else
+            node --input-type=module - "$RUNNER_TEMP/slot35-render.log" <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const log=fs.readFileSync(process.argv[2],'utf8');
+          assert.match(log,/SPINE_RUNTIME_DIAGNOSTIC_CLASS=ATLAS_TEXTURE_LOAD/,
+            'slot 35 must report the observed atlas page loading failure, not only NO_VISIBLE_PIXEL');
+          console.log('SLOT35_ATLAS_PAGE_LOAD_FAILURE_CLASSIFIED');
+          NODE
+          fi
+      - name: Verify slot-35 source is byte-identical after rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "$SOURCE_DIR" -type f -print0 | LC_ALL=C sort -z > "$RUNNER_TEMP/slot35-files.after"
+          cmp -s "$RUNNER_TEMP/slot35-files.before" "$RUNNER_TEMP/slot35-files.after"
+          sha256sum -c "$RUNNER_TEMP/slot35-hashes.before" >/dev/null
+          test -z "$(git status --porcelain -- "$SOURCE_DIR")"
+          echo "SLOT35_MUTATED_SOURCE=0"
