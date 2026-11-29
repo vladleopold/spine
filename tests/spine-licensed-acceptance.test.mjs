@@ -8,8 +8,8 @@ const harness = fs.readFileSync('scripts/spine-licensed-acceptance.mjs', 'utf8')
 test('acceptance workflow uses a public Ubuntu runner and automatic repository token', () => {
   assert.ok(workflow.includes('runs-on: ubuntu-24.04'));
   assert.ok(workflow.includes('GITHUB_TOKEN: ${{ github.token }}'));
-  assert.ok(workflow.includes('permissions:\\n  contents: read'));
-  assert.ok(workflow.includes('permissions:\\n      contents: write'));
+  assert.match(workflow, /^permissions:\\s*\\n  contents: read/m);
+  assert.match(workflow, /^    permissions:\\s*\\n      contents: write/m);
   assert.ok(workflow.includes("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"));
   assert.ok(workflow.includes('workflow_dispatch:'));
   assert.ok(workflow.includes('branches: [main]'));
@@ -42,10 +42,10 @@ test('dispatches the existing licensed exporter using the in-repository Actions 
 
 test('waits for actual licensed export artifacts and validates Spine 4.3 output', () => {
   assert.match(harness, /conversionStatus\s*===\s*'ready'/);
-  assert.ok(harness.includes('exported.skeleton'));
-  assert.ok(harness.includes('exported.atlas'));
-  assert.ok(harness.includes('exported.textures'));
-  assert.ok(harness.includes('skeleton.spine'));
+  assert.ok(harness.includes('entry.skeleton'));
+  assert.ok(harness.includes('entry.atlas'));
+  assert.ok(harness.includes('entry.textures'));
+  assert.ok(harness.includes('skeleton?.skeleton?.spine'));
   assert.ok(harness.includes('source bytes changed'));
 });
 
