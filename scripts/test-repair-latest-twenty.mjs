@@ -388,6 +388,9 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
   assert.ok(verifyJobBlock.includes("if: always()") &&
     verifyJobBlock.includes("needs.publish.result == 'success'"),
     'the production audit must run when publication succeeded even if one render matrix item failed');
+  assert.ok(verifyJobBlock.includes('/scripts/lib/public-preview-target.mjs'),
+    'the production audit sparse checkout must include the exact preview target helper imported by its hydrated page regression test');
+
   const dispatchJobBlock=workflowSource.slice(workflowSource.indexOf('  dispatch-next-batch:'));
   assert.ok(dispatchJobBlock.includes("if: always() &&") &&
     dispatchJobBlock.includes("needs.publish.result == 'success'") &&
