@@ -51,7 +51,7 @@ export function normalizeSpine38CurveArrays(input, skeletonVersion = '') {
   const sourceText = Buffer.isBuffer(input) ? input.toString('utf8') : String(input);
   const parsed = JSON.parse(sourceText);
   const version = String(skeletonVersion || parsed?.skeleton?.spine || '');
-  if (!/^3\\.8(?:\\.|-|$)/.test(version)) {
+  if (!/^3\.8(?:\.|-|$)/.test(version)) {
     return { json: sourceText, normalizedCount: 0 };
   }
 
