@@ -15,7 +15,7 @@ import { spinePlayerConfigKeys } from './lib/spine-player-config.mjs';
 import {prepareBinaryJsonSkeletonAliases} from './lib/spine-binary-json-alias.mjs';
 import {resolveSpineRuntimeSkeletonUrl} from './lib/spine-runtime-skeleton-url.mjs';
 import {resolveSpinePlayerCanvas} from './lib/spine-player-canvas.mjs';
-import { summarizeSpineRuntimeSkeleton } from './lib/spine-runtime-diagnostics.mjs';
+import { computeSpineAttachmentWorldVertices, summarizeSpineRuntimeSkeleton } from './lib/spine-runtime-diagnostics.mjs';
 import {reconcileSpineJsonAttachmentPaths} from './lib/spine-json-atlas-paths.mjs';
 import { choosePreviewAnimation, resolvePreviewAnimation } from './preview-animation-choice.mjs';
 import { orderedPreviewSkinCandidates, sourcePreviewSkinNames } from './preview-skin-choice.mjs';
@@ -1239,6 +1239,37 @@ try {
             defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+            attachedSlots: skeleton && Array.isArray(skeleton.slots)
+              ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => ({
+                  slot: slot.data && slot.data.name || '',
+                  attachment: slot.attachment && slot.attachment.name || '',
+                  region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
+                  attachmentSize: slot.attachment ? { width: slot.attachment.width || 0, height: slot.attachment.height || 0 } : null,
+                  regionSize: slot.attachment && slot.attachment.region ? {
+                    width: slot.attachment.region.width || 0,
+                    height: slot.attachment.region.height || 0,
+                    originalWidth: slot.attachment.region.originalWidth || 0,
+                    originalHeight: slot.attachment.region.originalHeight || 0,
+                    u: slot.attachment.region.u || 0,
+                    v: slot.attachment.region.v || 0,
+                    u2: slot.attachment.region.u2 || 0,
+                    v2: slot.attachment.region.v2 || 0,
+                  } : null,
+                  page: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.name || '',
+                  image: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.texture && slot.attachment.region.page.texture._image
+                    ? {
+                        width: slot.attachment.region.page.texture._image.naturalWidth || slot.attachment.region.page.texture._image.width || 0,
+                        height: slot.attachment.region.page.texture._image.naturalHeight || slot.attachment.region.page.texture._image.height || 0,
+                      }
+                    : null,
+                  slotColor: slot.color ? { r: slot.color.r, g: slot.color.g, b: slot.color.b, a: slot.color.a } : null,
+                  attachmentColor: slot.attachment && slot.attachment.color
+                    ? { r: slot.attachment.color.r, g: slot.attachment.color.g, b: slot.attachment.color.b, a: slot.attachment.color.a }
+                    : null,
+                  worldVertices: computeSpineAttachmentWorldVertices(slot.attachment, slot),
+                  bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
+                }))
+              : [],
             ...summarizeSpineRuntimeSkeleton(skeleton),
             atlasPages,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
