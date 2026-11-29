@@ -384,9 +384,9 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
     return { status: 'skipped', reason: 'not-a-pending-spine-project' };
   }
   if (!SAFE_ID_REGEX.test(id) ||
-      !/^library(?:_\\d+)?\\/[a-zA-Z0-9._-]{1,220}$/.test(uploadPath) ||
+      !/^library(?:_\d+)?\/[a-zA-Z0-9._-]{1,220}$/.test(uploadPath) ||
       !uploadPath.endsWith('/' + id) ||
-      !/^[^/\\\\\\x00-\\x1f\\x7f]+\\.spine$/i.test(projectFile)) {
+      !/^[^/\\\x00-\x1f\x7f]+\.spine$/i.test(projectFile)) {
     throw badRequest('Invalid Spine project export metadata');
   }
   const response = await githubStorageFetch(
