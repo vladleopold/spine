@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSign, generateKeyPairSync, webcrypto } from 'node:crypto';
+import { createSign, generateKeyPairSync } from 'node:crypto';
 
 const EXPECTED = {
   audience: 'spine-link-export-credentials',
@@ -55,7 +55,6 @@ function portalResponse() {
 }
 
 async function callWorker({ claims = {}, token = tokenFor(claims), portal = portalResponse() } = {}) {
-  globalThis.crypto = webcrypto;
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url) => {
@@ -127,7 +126,6 @@ test('rejects a Linux download URL hosted outside Esoteric Software', async () =
 
 test('rejects requests without a bearer token', async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.crypto = webcrypto;
   const { default: worker } = await import('../workers/spine-license-relay/worker.js');
   try {
     const response = await worker.fetch(new Request('https://relay.example/credentials', { method: 'POST' }), {
