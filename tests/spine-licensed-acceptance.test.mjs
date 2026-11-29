@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const workflow = fs.readFileSync('.github/workflows/spine-licensed-acceptance.yml', 'utf8');
+const harness = fs.readFileSync('scripts/spine-licensed-acceptance.mjs', 'utf8');
+
+test('acceptance workflow uses a public Ubuntu runner and automatic repository token', () => {
+  assert.ok(workflow.includes('runs-on: ubuntu-24.04'));
+  assert.ok(workflow.includes('GITHUB_TOKEN: ${{ github.token }}'));
+  assert.ok(workflow.includes('contents: write'));
+  assert.ok(workflow.includes('workflow_dispatch:'));
+  assert.ok(workflow.includes('branches: [main]'));
+});
+
+test('acceptance writes directly to this repository instead of calling the Vercel upload API', () => {
+  assert.ok(harness.includes('process.env.GITHUB_TOKEN'));
+  assert.ok(harness.includes('https://api.github.com/repos/'));
+  assert.ok(harness.includes('/git/blobs'));
+  assert.ok(harness.includes('/git/trees'));
+  assert.ok(harness.includes('/git/commits'));
+  assert.ok(harness.includes('/git/refs/heads/main'));
+  assert.doesNotMatch(harness, /api\/github-upload|multipart-upload-chunk|reassemble-file/);
+});
+
+test('queue entry is compatible with the trusted licensed exporter and remains hidden', () => {
+  assert.match(harness, /sourceKind:\s*'spine-project'/);
+  assert.match(harness, /conversionStatus:\s*'pending'/);
+  assert.match(harness, /hiddenFromPublicLibrary:\s*true/);
+  assert.match(harness, /previewPath:/);
+  assert.match(harness, /projectFile:/);
+  assert.doesNotMatch(harness, /testOnly:\s*true/);
+});
+
+test('dispatches the existing licensed exporter using the in-repository Actions token', () => {
+  assert.ok(harness.includes('/dispatches'));
+  assert.match(harness, /event_type:\s*'spine-project-export'/);
+  assert.match(harness, /client_payload:\s*\{\s*uploadId/);
+});
+
+test('waits for actual licensed export artifacts and validates Spine 4.3 output', () => {
+  assert.match(harness, /conversionStatus\s*===\s*'ready'/);
+  assert.ok(harness.includes('exported.skeleton'));
+  assert.ok(harness.includes('exported.atlas'));
+  assert.ok(harness.includes('exported.textures'));
+  assert.ok(harness.includes('skeleton.spine'));
+  assert.ok(harness.includes('source bytes changed'));
+});
+
+test('checks real desktop and mobile Chromium canvas motion', () => {
+  assert.match(harness, /width:\s*1280,\s*height:\s*800/);
+  assert.match(harness, /width:\s*390,\s*height:\s*844/);
+  assert.ok(harness.includes('canvas.screenshot'));
+  assert.ok(harness.includes('Chromium Spine canvas did not change frames'));
+});
+
+test('cleanup removes the temporary index entry and every file even after a failure', () => {
+  assert.ok(harness.includes('finally'));
+  assert.ok(harness.includes('cleanupTemporaryProject'));
+  assert.ok(harness.includes('sha: null'));
+  assert.ok(harness.includes('hiddenFromPublicLibrary: true'));
+});
+
+test('credentials never enter the test harness or workflow diagnostics', () => {
+  assert.doesNotMatch(harness, /SPINE_LICENSE|SPINE_LINUX_URL/);
+  assert.doesNotMatch(harness, /console\.(?:log|warn|error)\([^\n]*(?:GITHUB_TOKEN|process\.env\.GITHUB_TOKEN)/);
+  assert.doesNotMatch(workflow, /\$\{\{\s*secrets\.SPINE_LICENSE/);
+  assert.doesNotMatch(workflow, /\$\{\{\s*secrets\.SPINE_LINUX_URL/);
+});
