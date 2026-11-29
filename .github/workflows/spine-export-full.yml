@@ -114,6 +114,7 @@ jobs:
       - name: Run numeric matrix and no-fallback regressions
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
         run: |
           node --check scripts/lib/spine-export-matrix.mjs
           node --check scripts/lib/export-log-redaction.mjs
@@ -130,17 +131,27 @@ jobs:
           node scripts/test-spine-export-matrix.mjs
           node scripts/test-preview-log-privacy.mjs
           node scripts/test-public-ubuntu-workflows.mjs
+          node --test scripts/test-library01-preview-index.mjs
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            git fetch --no-tags --depth=1 origin "$PR_BASE_SHA"
-            if git diff --quiet "$PR_BASE_SHA" HEAD -- library_01/index.json scripts/build-library01-preview-index.mjs library_01/preview-index; then
-              echo "SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PR"
+            INDEX_BASE_SHA="$PR_BASE_SHA"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            INDEX_BASE_SHA="$PUSH_BASE_SHA"
+          else
+            echo "::error::Unsupported event for preview-index validation: $GITHUB_EVENT_NAME"
+            exit 1
+          fi
+          if [[ -z "$INDEX_BASE_SHA" || "$INDEX_BASE_SHA" =~ ^0+$ ]]; then
+            echo "::error::Cannot determine the previous commit for preview-index validation."
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "$INDEX_BASE_SHA"
+          if git diff --quiet "$INDEX_BASE_SHA" HEAD -- library_01/index.json scripts/build-library01-preview-index.mjs library_01/preview-index; then
+            if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+              echo "SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH"
             else
-              node --test scripts/test-library01-preview-index.mjs
-              node scripts/build-library01-preview-index.mjs
-              git diff --exit-code -- library_01/preview-index
+              echo "SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PR"
             fi
           else
-            node --test scripts/test-library01-preview-index.mjs
             node scripts/build-library01-preview-index.mjs
             git diff --exit-code -- library_01/preview-index
           fi
