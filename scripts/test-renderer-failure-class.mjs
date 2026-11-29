@@ -319,7 +319,7 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
     attachmentAlpha: 1,
   }],
   bones: [
-    { name: "BodyBone", active: true, finite: true, matrixFinite: true, transformMode: 0, parentIndex: 0, parentMatrixFinite: true, matrixA: 1, matrixB: 0, matrixC: 0, matrixD: 1, localX: -23.45, localY: 438.26, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
+    { name: "BodyBone", active: true, finite: true, matrixFinite: true, transformMode: 0, transformModePresent: true, transformModeType: "number", transformModeMatchesNormal: true, normalEnumValue: 0, mathCosDeg0: 1, mathSinDeg0: 0, parentIndex: 0, parentMatrixFinite: true, matrixA: 1, matrixB: 0, matrixC: 0, matrixD: 1, localX: -23.45, localY: 438.26, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
     { name: "HeadBone", active: false, finite: false, worldX: Number.NaN, worldY: 0, scaleX: 1, scaleY: 1 },
     { name: "RootBone", active: true, finite: true, worldX: 0, worldY: 0, scaleX: 1, scaleY: 1 },
   ],
@@ -399,6 +399,12 @@ assert.equal(slot35Diagnostics.boneDiagnostics[0].rotation, 94.46);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].dataRotation, 94.46);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].matrixFinite, true);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].transformMode, 0);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModePresent, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModeType, "number");
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModeMatchesNormal, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].normalEnumValue, 0);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].mathCosDeg0, 1);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].mathSinDeg0, 0);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].parentMatrixFinite, true);
 assert.equal(slot35Diagnostics.trackState.alpha, 1);
 assert.equal(slot35Diagnostics.timelineDiagnostics[0].type, "RotateTimeline");
