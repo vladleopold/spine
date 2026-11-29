@@ -858,7 +858,7 @@ async function putGitHubContent(settings, path, contentBase64, message, sha, ori
 
 async function deleteGitHubContent(settings, path, message, sha) {
   const encodedPath = encodeURIComponent(path).replace(/%2F/g, '/');
-  const response = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}`, {
+  const response = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}`, {
     method: 'DELETE',
     headers: {
       ...githubHeaders(settings.token),
