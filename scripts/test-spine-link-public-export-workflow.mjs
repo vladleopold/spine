@@ -45,14 +45,17 @@ test('full export pushes detached-checkout commits with an explicit main refspec
   assert.doesNotMatch(fullExportWorkflow, /git push origin main/);
 });
 
-test('licensed export cannot silently pass when editor secrets are missing', () => {
+test('missing licensed Editor is persisted as needs-editor after queue selection', () => {
   const preflight = workflow.indexOf('name: Require licensed Spine Editor credentials');
   const queue = workflow.indexOf('name: Select authorized project from public storage queue');
-  assert.ok(preflight >= 0, 'credential preflight step must exist');
-  assert.ok(queue > preflight, 'credential preflight must run before queue selection');
-  assert.match(workflow, /SPINE_LICENSE/);
-  assert.match(workflow, /SPINE_LINUX_URL/);
-  assert.match(workflow, /Licensed Spine Editor credentials are missing/);
+  const install = workflow.indexOf('name: Install licensed Spine 4.3.26 Linux Editor');
+  const exportStep = workflow.indexOf('name: Export actual Spine JSON, atlas and texture pages');
+  assert.equal(preflight, -1, 'a fail-fast preflight must not bypass conversion status persistence');
+  assert.ok(queue >= 0, 'queue selection must remain enabled');
+  assert.ok(install > queue, 'Editor install follows selected project');
+  assert.ok(exportStep > install, 'exporter must run after the optional Editor install');
+  assert.ok(workflow.includes('conversion will be recorded as needs-editor'));
+  assert.ok(workflow.includes('node scripts/spine-link-project-cloud-export.mjs'));
 });
 
 test('empty queue is explicitly reported as no-work, not confused with an export', () => {
