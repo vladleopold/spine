@@ -73,7 +73,48 @@ async function indexFromHead(headSha) {
   }
   return {items,idx};
 }
+function normalizeSourceImagePath(value = '') {
+  return String(value || '')
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^\.\//, '')
+    .replace(/\.(?:png|jpe?g|webp|dds)$/i, '')
+    .toLowerCase();
+}
+function collectSourceImageReferences(skeleton) {
+  const skins = Array.isArray(skeleton?.skins)
+    ? skeleton.skins
+    : Object.entries(skeleton?.skins || {}).map(([name, skin]) => ({name, ...skin}));
+  const references = [];
+  for (const skin of skins) {
+    const slots = skin?.attachments;
+    if (!slots || typeof slots !== 'object' || Array.isArray(slots)) continue;
+    for (const [slotName, attachments] of Object.entries(slots)) {
+      if (!attachments || typeof attachments !== 'object' || Array.isArray(attachments)) continue;
+      for (const [attachmentName, attachment] of Object.entries(attachments)) {
+        if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment)) continue;
+        const imagePath = String(attachment.path || attachmentName).trim().replace(/\\/g, '/');
+        if (!imagePath || /[\x00-\x1f\x7f]/.test(imagePath)) continue;
+        const reference = {
+          path: imagePath.slice(0, 500),
+          skin: String(skin?.name || 'default').slice(0, 180),
+          slot: String(slotName).slice(0, 180),
+          attachment: String(attachmentName).slice(0, 180),
+          type: String(attachment.type || 'region').slice(0, 40),
+        };
+        for (const key of ['width', 'height', 'x', 'y', 'rotation', 'scaleX', 'scaleY']) {
+          if (attachment[key] === null || attachment[key] === undefined) continue;
+          const number = Number(attachment[key]);
+          if (Number.isFinite(number)) reference[key] = number;
+        }
+        references.push(reference);
+      }
+    }
+  }
+  return references;
+}
 let status = 'ready', errorMessage = '';
+let sourceImageManifest = null;
 let exported = [];
 const projectExists = await fs.stat(project).then(s => s.isFile()).catch(() => false);
 const imagesExist = await fs.stat(images).then(s => s.isDirectory()).catch(() => false);
@@ -101,6 +142,50 @@ if (!projectExists || !imagesExist) {
 
     if (missingImagePaths.length) {
       console.log('Spine Editor reported ' + missingImagePaths.length + ' missing source image files; individual paths redacted.');
+      const outputEntries = await fs.readdir(output, {withFileTypes: true});
+      const jsonEntry = outputEntries.find(item => item.isFile() && /\.json$/i.test(item.name));
+      let skeleton = null;
+      if (jsonEntry) {
+        try {
+          skeleton = JSON.parse(await fs.readFile(path.join(output, jsonEntry.name), 'utf8'));
+        } catch {
+          // Keep the path-only diagnostic when the Editor did not produce valid JSON.
+        }
+      }
+      const allReferences = skeleton ? collectSourceImageReferences(skeleton) : [];
+      const missingKeys = new Set(missingImagePaths.map(normalizeSourceImagePath));
+      const references = allReferences.filter(reference =>
+        missingKeys.has(normalizeSourceImagePath(reference.path)),
+      );
+      const matchedKeys = new Set(references.map(reference => normalizeSourceImagePath(reference.path)));
+      const uploadedImages = [];
+      for (const item of await fs.readdir(images, {withFileTypes: true})) {
+        if (!item.isFile() || !/\.(?:png|jpe?g|webp|dds)$/i.test(item.name)) continue;
+        const stat = await fs.stat(path.join(images, item.name));
+        uploadedImages.push({name: item.name, bytes: stat.size});
+      }
+      sourceImageManifest = {
+        kind: 'spine-source-image-manifest',
+        schemaVersion: 1,
+        uploadId,
+        projectFile,
+        generatedAt: new Date().toISOString(),
+        editorVersion: String(skeleton?.skeleton?.spine || '4.3.26'),
+        missingImagePathCount: missingImagePaths.length,
+        missingImagePaths,
+        references,
+        unmatchedMissingPaths: missingImagePaths.filter(imagePath =>
+          !matchedKeys.has(normalizeSourceImagePath(imagePath)),
+        ),
+        sourceSummary: skeleton ? {
+          boneCount: Array.isArray(skeleton.bones) ? skeleton.bones.length : 0,
+          slotCount: Array.isArray(skeleton.slots) ? skeleton.slots.length : 0,
+          skinCount: Array.isArray(skeleton.skins) ? skeleton.skins.length : Object.keys(skeleton.skins || {}).length,
+          attachmentReferenceCount: allReferences.length,
+          animationNames: Object.keys(skeleton.animations || {}),
+        } : null,
+        uploadedImages,
+      };
       status = 'failed';
       errorMessage = 'Runtime validation failed: ' + missingImagePaths.length + ' source image files are missing';
       exported = [];
@@ -166,6 +251,16 @@ if (!projectExists || !imagesExist) {
 }
 console.log('Spine project conversion status:', status, 'files:', exported.length);
 const writes = [];
+if (sourceImageManifest) {
+  const diagnosticPath = uploadPath + '/diagnostics/source-image-manifest.json';
+  const body = Buffer.from(JSON.stringify(sourceImageManifest, null, 2), 'utf8');
+  const blob = await api('POST', '/git/blobs', {
+    content: body.toString('base64'),
+    encoding: 'base64',
+  });
+  writes.push({path: diagnosticPath, mode: '100644', type: 'blob', sha: blob.sha});
+  console.log('Stored source-image requirements manifest; paths are excluded from runtime assets.');
+}
 if (status === 'ready') {
   for (const name of exported) {
     const buffer = await fs.readFile(path.join(output, name));
