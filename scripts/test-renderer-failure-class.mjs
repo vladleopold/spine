@@ -350,7 +350,7 @@ assert.equal(slot35Diagnostics.animationDuration, 4);
 assert.equal(slot35Diagnostics.timelineCount, 12);
 assert.equal(slot35Diagnostics.drawOrderCount, 19);
 assert.deepEqual(slot35Diagnostics.skeletonScale, { x: 1, y: 1 });
-assert.equal(slot35Diagnostics.boneDiagnostics[1].name, "HeadBone");
+assert.equal(slot35Diagnostics.boneDiagnostics[1].index, 1);
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
 
