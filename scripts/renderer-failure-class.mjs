@@ -50,6 +50,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const pages=list(diagnostics.atlasPages);
   const bones=list(diagnostics.bones);
   const viewport=diagnostics.viewport;
+  const safeName=value=>typeof value==="string"?value.slice(0,64):"";
   const viewportValid=Boolean(viewport&&
     Number.isFinite(Number(viewport.x))&&Number.isFinite(Number(viewport.y))&&
     numeric(viewport.width)>0&&numeric(viewport.height)>0);
@@ -75,10 +76,41 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
     activeAttachedSlotCount:slots.filter(slot=>Boolean(slot?.boneActive)).length,
     renderableAttachmentCount:slots.filter(slot=>Boolean(slot?.isRegionAttachment||slot?.isMeshAttachment)).length,
+    nonFiniteWorldVertexCount:slots.reduce((total,slot)=>total+list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,0),
+    worldVertexErrorCount:slots.filter(slot=>Boolean(slot?.worldVertexError)).length,
+    zeroAlphaSlotCount:slots.filter(slot=>Number.isFinite(Number(slot?.slotAlpha))&&Number(slot.slotAlpha)<=0).length,
+    zeroAlphaAttachmentCount:slots.filter(slot=>Number.isFinite(Number(slot?.attachmentAlpha))&&Number(slot.attachmentAlpha)<=0).length,
+    attachmentDiagnostics:slots.slice(0,64).map(slot=>({
+      slot:safeName(slot?.slot),attachment:safeName(slot?.attachment),
+      attachmentType:safeName(slot?.attachmentType),bone:safeName(slot?.bone),
+      boneActive:Boolean(slot?.boneActive),
+      isRegionAttachment:Boolean(slot?.isRegionAttachment),
+      isMeshAttachment:Boolean(slot?.isMeshAttachment),
+      worldVertexCount:list(slot?.worldVertices).length,
+      nonFiniteWorldVertexCount:list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,
+      worldVertexError:Boolean(slot?.worldVertexError),
+      regionPresent:Boolean(slot?.regionPresent),
+      regionPageTexture:Boolean(slot?.regionPageTexture),
+      slotAlpha:numeric(slot?.slotAlpha),
+      attachmentAlpha:numeric(slot?.attachmentAlpha),
+    })),
     bounds:safeBounds(diagnostics.bounds)||{x:0,y:0,width:0,height:0},
+    boundsFinite:Boolean(diagnostics.boundsFinite),
     declaredBounds:safeBounds(diagnostics.declaredBounds),
     boneCount:bones.length,
     activeBoneCount:bones.filter(bone=>Boolean(bone?.active)).length,
+    nonFiniteBoneCount:bones.filter(bone=>bone?.finite===false).length,
+    boneDiagnostics:bones.slice(0,64).map(bone=>({
+      name:safeName(bone?.name),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
+      worldX:numeric(bone?.worldX),worldY:numeric(bone?.worldY),
+      scaleX:numeric(bone?.scaleX),scaleY:numeric(bone?.scaleY),
+    })),
+    animationDuration:numeric(diagnostics.animationDuration),
+    timelineCount:numeric(diagnostics.timelineCount),
+    drawOrderCount:numeric(diagnostics.drawOrderCount),
+    skeletonScale:diagnostics.skeletonScale?{
+      x:numeric(diagnostics.skeletonScale.x),y:numeric(diagnostics.skeletonScale.y),
+    }:null,
     atlasLookupMethod,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
