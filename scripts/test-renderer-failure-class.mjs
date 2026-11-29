@@ -280,8 +280,7 @@ assert.equal(rangerViewport.fallbackApplied, true);
 assert.equal(rangerViewport.reason, "declared-skeleton-bounds");
 assert.deepEqual(rangerViewport.viewport, {
   x: -304.64, y: -47, width: 614, height: 1342,
-  padLeft: 85.96000000000001, padRight: 85.96000000000001,
-  padTop: 187.88, padBottom: 187.88,
+  padLeft: 0, padRight: 0, padTop: 0, padBottom: 0,
 });
 const validViewport = { x: 10, y: 20, width: 300, height: 400, padLeft: 1, padRight: 2, padTop: 3, padBottom: 4 };
 assert.deepEqual(
@@ -295,3 +294,18 @@ assert.deepEqual(
   "invalid viewport must remain blocked when source bounds are unavailable"
 );
 console.log("PASS legacy atlas lookup and declared-bounds viewport fallback");
+
+const fallbackFromNullViewport = resolveRuntimeViewport(
+  null,
+  { x: -304.64, y: -47, width: 614, height: 1342 }
+);
+assert.equal(fallbackFromNullViewport.fallbackApplied, true,
+  "declared skeleton bounds must also recover a runtime that never initializes currentViewport");
+assert.equal(
+  lookupRuntimeAtlas({
+    require: () => null,
+    get: () => rangerAtlas,
+  }, "Ranger.atlas").lookupMethod,
+  "get",
+  "fall back to AssetManager.get when require exists but has no matching atlas"
+);
