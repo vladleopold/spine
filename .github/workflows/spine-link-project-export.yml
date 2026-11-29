@@ -1,17 +1,22 @@
 name: Spine-Link project export code validation
 
-# The public spine repository is the source-asset store and code-validation
-# repository only. Licensed Editor execution is dispatched to the protected
-# repository selected by SPINE_LICENSED_EXPORT_REPO (3Spine-core).
+# Runtime export uses this public storage repository's scoped GitHub token.
+# The Spine license is released only to this exact workflow through Cloudflare
+# after GitHub OIDC validation; no long-lived credential is stored in Actions.
 on:
   pull_request:
     paths:
       - '.github/workflows/spine-link-project-export.yml'
       - 'scripts/spine-link-project-queue.mjs'
       - 'scripts/spine-link-project-cloud-export.mjs'
+      - 'scripts/spine-link-project-credentials.mjs'
       - 'scripts/spine-editor-export.mjs'
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
+      - 'lib/github-actions-oidc.js'
+      - 'workers/spine-license-relay/worker.js'
+      - 'tests/github-actions-oidc.test.mjs'
+      - 'tests/spine-license-relay.test.mjs'
       - 'tests/github-api-retry.test.mjs'
       - 'api/github-upload.js'
       - 'api/github-preview.js'
@@ -28,9 +33,14 @@ on:
       - '.github/workflows/spine-link-project-export.yml'
       - 'scripts/spine-link-project-queue.mjs'
       - 'scripts/spine-link-project-cloud-export.mjs'
+      - 'scripts/spine-link-project-credentials.mjs'
       - 'scripts/spine-editor-export.mjs'
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
+      - 'lib/github-actions-oidc.js'
+      - 'workers/spine-license-relay/worker.js'
+      - 'tests/github-actions-oidc.test.mjs'
+      - 'tests/spine-license-relay.test.mjs'
       - 'tests/github-api-retry.test.mjs'
       - 'api/github-upload.js'
       - 'tests/spine-link-upload-contract.test.mjs'
@@ -39,16 +49,20 @@ on:
       - 'scripts/test-spine-link-public-export-workflow.mjs'
       - 'tests/spine-link-project-queue.test.mjs'
       - 'tests/spine-editor-export.test.mjs'
+  repository_dispatch:
+    types:
+      - spine-project-export
 
 permissions:
   contents: read
 
 concurrency:
-  group: spine-link-project-export-validation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: spine-link-project-export-validation-${{ github.event.pull_request.number || github.event.client_payload.uploadId || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'repository_dispatch' }}
 
 jobs:
   validate:
+    if: github.event_name != 'repository_dispatch'
     name: Validate public project exporter
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -60,6 +74,8 @@ jobs:
           sparse-checkout: |
             /scripts/
             /tests/
+            /lib/github-actions-oidc.js
+            /workers/spine-license-relay/worker.js
             /api/github-upload.js
             /api/github-preview.js
             /vercel.json
@@ -68,13 +84,101 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Run queue, Editor safety and public workflow tests
+      - name: Run queue, Editor safety, OIDC relay and public workflow tests
         run: |
           set -euo pipefail
           node --check scripts/spine-link-project-queue.mjs
           node --check scripts/spine-link-project-cloud-export.mjs
+          node --check scripts/spine-link-project-credentials.mjs
           node --check scripts/spine-editor-export.mjs
           node --check scripts/github-api-retry.mjs
+          node --check lib/github-actions-oidc.js
+          node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs
+          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
 
+  licensed_export:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'spine-project-export'
+    name: Run licensed Spine Editor on public Ubuntu 24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    concurrency:
+      group: spine-link-licensed-editor-single-seat
+      cancel-in-progress: false
+    steps:
+      - name: Checkout exact stored project and exporter
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /${{ github.event.client_payload.indexPath }}
+            /${{ github.event.client_payload.uploadPath }}/
+            /scripts/
+            /lib/github-actions-oidc.js
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install isolated Linux graphics dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/tmp/spine-xvfb.log 2>&1 &
+          for _ in {1..30}; do
+            if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          xdpyinfo -display :99 >/dev/null
+          echo 'DISPLAY=:99' >> "$GITHUB_ENV"
+
+      - name: Obtain license through exact-workflow OIDC relay
+        id: credentials
+        continue-on-error: true
+        run: node scripts/spine-link-project-credentials.mjs
+
+      - name: Download and install official licensed Spine Linux Editor
+        id: editor_install
+        if: steps.credentials.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --max-time 600 --retry 2 -A 'Mozilla/5.0 (X11; Linux x86_64)' "$SPINE_LINUX_URL" -o "$RUNNER_TEMP/spine-linux.gz"
+          gzip -t "$RUNNER_TEMP/spine-linux.gz"
+          mkdir -p "$RUNNER_TEMP/installed"
+          gzip -dc "$RUNNER_TEMP/spine-linux.gz" | tar -xf - -C "$RUNNER_TEMP/installed"
+          CLI="$RUNNER_TEMP/installed/Spine/Spine.sh"
+          test -x "$CLI"
+          echo "SPINE_CLI=$CLI" >> "$GITHUB_ENV"
+          echo 'LICENSED_SPINE_EDITOR_READY'
+
+      - name: Convert exact .spine project and publish verified runtime files
+        id: export
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}
+          SPINE_UPLOAD_ID: ${{ github.event.client_payload.uploadId }}
+          SPINE_UPLOAD_PATH: ${{ github.event.client_payload.uploadPath }}
+          SPINE_PROJECT_FILE: ${{ github.event.client_payload.projectFile }}
+          SPINE_SITE_ORIGIN: ${{ github.event.client_payload.origin }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: node scripts/spine-link-project-cloud-export.mjs
+
+      - name: Deactivate licensed Spine Editor
+        if: always()
+        shell: bash
+        run: |
+          if [[ -x "${SPINE_CLI:-}" ]]; then
+            timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
+          fi
