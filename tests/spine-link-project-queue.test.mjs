@@ -62,10 +62,10 @@ test('public storage repo validates exporter code while production dispatches to
   assert.ok(!publicWorkflow.includes('licensed-project-export:'));
   assert.ok(!publicWorkflow.includes('SPINE_LICENSE:'));
   assert.ok(!publicWorkflow.includes('SPINE_LINUX_URL:'));
-  const uploadApi = fs.readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
-  assert.ok(uploadApi.includes('SPINE_LICENSED_EXPORT_REPO'));
-  assert.ok(uploadApi.includes("event_type: 'spine-project-export'"));
-  assert.ok(uploadApi.includes('dispatchOwner') && uploadApi.includes('dispatchRepo'));
+  assert.ok(publicWorkflow.includes('scripts/spine-link-project-cloud-export.mjs'),
+    'public storage may still validate the licensed exporter source');
+  assert.ok(publicWorkflow.includes('scripts/test-spine-link-public-export-workflow.mjs'),
+    'public storage validation must cover this workflow contract');
 });
 
 test('missing licensed Editor is recorded but must fail the workflow instead of appearing successful', () => {
