@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
+import { normalizeSpineJsonForLegacy38Runtime, normalizeSpine38CurveArrays } from './lib/spine-json-runtime-compat.mjs';
 
 const source = {
   skeleton: { spine: '3.8.75' },
@@ -76,5 +76,56 @@ assert.throws(
   /Invalid Spine 3.8 skin map entry/,
   'invalid skin-map values must fail closed rather than produce a partial skeleton',
 );
+
+
+const curveSource = {
+  skeleton: { spine: '3.8.11-beta' },
+  animations: {
+    IdleAnim: {
+      bones: {
+        BodyBone: {
+          rotate: [
+            { time: 0, angle: 0, curve: [0.25, 0, 0.75, 1] },
+            { time: 2, angle: -0.05, curve: 'stepped' },
+          ],
+          translate: [{ time: 0, x: 0, y: 0, curve: [0, 0, 1, 1] }],
+        },
+      },
+      slots: {
+        EyeSlot: { color: [{ time: 0, color: 'ffffffff', curve: [0.2, 0.1, 0.8, 0.9] }] },
+      },
+      ik: {
+        ArmIK: { mix: [{ time: 0, mix: 1, curve: [0.1, 0, 0.9, 1] }] },
+      },
+    },
+  },
+};
+const curveSourceText = JSON.stringify(curveSource);
+const curveSourceBuffer = Buffer.from(curveSourceText);
+const curveResult = normalizeSpine38CurveArrays(curveSourceBuffer, '3.8.11-beta');
+const normalizedCurves = JSON.parse(curveResult.json);
+assert.equal(curveResult.normalizedCount, 4,
+  'all legacy Spine 3.8 curve arrays across bone, slot and constraint timelines must be normalized');
+assert.deepEqual(normalizedCurves.animations.IdleAnim.bones.BodyBone.rotate[0], {
+  time: 0, angle: 0, curve: 0.25, c2: 0, c3: 0.75, c4: 1,
+});
+assert.equal(normalizedCurves.animations.IdleAnim.bones.BodyBone.rotate[1].curve, 'stepped',
+  'stepped curves must remain unchanged');
+assert.deepEqual(normalizedCurves.animations.IdleAnim.bones.BodyBone.translate[0], {
+  time: 0, x: 0, y: 0, curve: 0, c2: 0, c3: 1, c4: 1,
+});
+assert.equal(normalizedCurves.animations.IdleAnim.slots.EyeSlot.color[0].c2, 0.1);
+assert.equal(normalizedCurves.animations.IdleAnim.ik.ArmIK.mix[0].c4, 1);
+assert.equal(curveSourceBuffer.toString('utf8'), curveSourceText,
+  'curve normalization must not mutate the uploaded source buffer');
+
+const modernCurveSource = JSON.stringify({
+  skeleton: { spine: '4.3.0' },
+  animations: { Idle: { bones: { root: { rotate: [{ time: 0, angle: 0, curve: [0.25, 0, 0.75, 1] }] } } },
+});
+const modernCurveResult = normalizeSpine38CurveArrays(modernCurveSource, '4.3.0');
+assert.equal(modernCurveResult.normalizedCount, 0);
+assert.equal(modernCurveResult.json, modernCurveSource,
+  'non-3.8 runtimes must receive curve data unchanged');
 
 console.log('SPINE_JSON_RUNTIME_COMPAT_TESTS_PASSED');
