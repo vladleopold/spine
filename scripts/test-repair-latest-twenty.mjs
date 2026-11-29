@@ -51,7 +51,8 @@ assert.match(liveAudit,/renderableCandidates=snapshot\.filter\(work=>work\.ready
 assert.match(liveAudit,/let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0/);
   assert.match(liveAudit,/verifiedPages!==claimedReady/);
 assert.match(liveAudit,/const expectedMedia=claimedReady\*fields\.length/);
-assert.match(liveAudit,/expectedMedia,pagesVerified:verifiedPages,mutatedSource/);
+assert.match(liveAudit,/expectedMedia,pagesVerified:verifiedPages,pageAudit,mutatedSource/,
+  'public page failures must be emitted as explicit aggregate diagnostic classes');
 assert.match(liveAudit,/if\(mutatedSource\|\|verifiedMedia!==expectedMedia\|\|verifiedPages!==claimedReady\|\|ready\+blocked\+failed!==snapshot\.length\)process\.exitCode=1/,
   'every ready media set and its published page must be independently verified without halting later archive offsets');
 assert.ok(!liveAudit.includes('if(failed||blocked||ready!==snapshot.length'),
