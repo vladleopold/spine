@@ -17,6 +17,7 @@ on:
       - .github/workflows/library01-preview-index.yml
       - .github/workflows/spine-link-project-export.yml
       - scripts/test-spine-link-public-export-workflow.mjs
+      - api/github-upload.js
       - tests/spine-link-project-queue.test.mjs
       - tests/spine-editor-export.test.mjs
       - scripts/spine-link-project-queue.mjs
@@ -52,6 +53,7 @@ on:
       - .github/workflows/recover-yanshi-003-fanji.yml
       - .github/workflows/spine-link-project-export.yml
       - scripts/test-spine-link-public-export-workflow.mjs
+      - api/github-upload.js
       - tests/spine-link-project-queue.test.mjs
       - tests/spine-editor-export.test.mjs
       - scripts/spine-link-project-queue.mjs
@@ -90,6 +92,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/
+            /api/github-upload.js
             /scripts/source-skeleton-choice.mjs
             /scripts/lib/repair-manifest-guard.mjs
             /library_02/index.json

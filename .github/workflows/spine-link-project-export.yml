@@ -32,6 +32,8 @@ on:
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
       - 'tests/github-api-retry.test.mjs'
+      - 'api/github-upload.js'
+      - 'tests/spine-link-upload-contract.test.mjs'
       - 'tests/spine-link-project-cloud-export.test.mjs'
       - 'tests/helpers/mock-github-storage-api.mjs'
       - 'scripts/test-spine-link-public-export-workflow.mjs'
