@@ -1,4 +1,4 @@
-const imageExtension = /\\.(?:png|jpe?g|webp)$/i;
+const imageExtension = /\.(?:png|jpe?g|webp)$/i;
 const nonTextureAttachmentTypes = new Set([
   'boundingbox',
   'clipping',
@@ -14,9 +14,9 @@ function object(value) {
 function normalizeRegionName(value) {
   return String(value || '')
     .trim()
-    .replace(/\\\\/g, '/')
-    .replace(/^(?:\\.\\/)+/, '')
-    .replace(/\\/+/g, '/')
+    .replace(/\\/g, '/')
+    .replace(/^(?:\.\/)+/, '')
+    .replace(/\/+/g, '/')
     .replace(imageExtension, '');
 }
 
@@ -25,7 +25,7 @@ function parseAtlas(atlasText) {
   const regions = new Set();
   let hasPage = false;
 
-  for (const rawLine of String(atlasText || '').split(/\\r?\\n/)) {
+  for (const rawLine of String(atlasText || '').split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
 
