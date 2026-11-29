@@ -63,13 +63,20 @@ assert.ok(!matrix.includes('animation:'));
 assert.ok(!matrix.includes('id:'));
 assert.ok(!workflow.includes('matrix.animation'));
 assert.ok(!workflow.includes('matrix.id'));
-const libraryPaths = workflow.split('\n')
+const firstSparseCheckout = workflow.match(/sparse-checkout:\\s*\\|\\n([\\s\\S]*?)\\n\\s*- uses:/)?.[1] || '';
+const firstLibraryPaths = firstSparseCheckout.split('\\n')
   .map((line) => line.trim())
   .filter((line) => line.startsWith('/library_02/'));
-assert.deepEqual([...new Set(libraryPaths)].sort(), [
+assert.deepEqual([...new Set(firstLibraryPaths)].sort(), ['/library_02/index.json']);
+
+const slot35Job = workflow.split('slot35-atlas-diagnostics:')[1] || '';
+const slot35SparseCheckout = slot35Job.match(/sparse-checkout:\\s*\\|\\n([\\s\\S]*?)\\n\\s*- uses:/)?.[1] || '';
+const slot35LibraryPaths = slot35SparseCheckout.split('\\n')
+  .map((line) => line.trim())
+  .filter((line) => line.startsWith('/') && line.endsWith('/'));
+assert.deepEqual([...new Set(slot35LibraryPaths)].sort(), [
   '/ari-2026-11-25T03-22-30-920Z/',
   '/library_02/Ranger-2026-11-23T21-19-55-600Z/',
-  '/library_02/index.json',
   '/ranger-2026-11-25T03-20-33-422Z/',
 ]);
 assert.ok(workflow.includes('scripts/resolve-source-preservation-case.mjs'));
