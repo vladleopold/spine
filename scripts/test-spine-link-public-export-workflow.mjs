@@ -90,3 +90,10 @@ test('unrelated exporter pushes and PRs do not fail on pre-existing preview-inde
   assert.ok(fullExportWorkflow.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH'));
   assert.match(fullExportWorkflow, /node scripts\/build-library01-preview-index\.mjs[\s\S]*?git diff --exit-code -- library_01\/preview-index/);
 });
+
+test('licensed export reads protected settings from the existing Production environment', () => {
+  const job = workflow.slice(workflow.indexOf('  licensed-project-export:'));
+  assert.match(job, /^    environment: Production$/m);
+  assert.ok(job.includes('SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}'));
+  assert.ok(job.includes('SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}'));
+});
