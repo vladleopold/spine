@@ -303,3 +303,15 @@ The four `MISSING_SOURCE_TRIAD` entries do not represent four identical missing-
 4. **ranger:** JSON, atlas, and PNG exist at the root upload path; the `library_02/` path is absent.
 
 No source file was modified or moved while preparing this audit.
+
+## 5. Legacy Spine 3.7 compatibility checks (slots 44–46)
+
+A dedicated read-only CI workflow read each actual `B507201.skel` binary header and ran the compatibility gate independently:
+
+| Slot | Project | Detected version | Binary `.skel` | Same-project JSON |
+|---:|---|---|---|---|
+| 44 | `Spine-animation-2026-11-20T10-13-08-632Z` | 3.7.93 | Blocked: `UNSUPPORTED_SPINE_3_7_BINARY_SKELETON` | Supported on native 3.7 runtime |
+| 45 | `Spine-animation-2026-11-20T10-09-22-192Z` | 3.7.93 | Blocked: `UNSUPPORTED_SPINE_3_7_BINARY_SKELETON` | Supported on native 3.7 runtime |
+| 46 | `Spine-animation-2026-11-20T10-01-52-055Z` | 3.7.93 | Blocked: `UNSUPPORTED_SPINE_3_7_BINARY_SKELETON` | Supported on native 3.7 runtime |
+
+All three binary files were byte-identical. The test verified each project record separately, confirmed that the renderer does not silently fall forward to Spine 3.8, and confirmed that a same-project JSON export remains eligible for the native 3.7 player. CI result: **PASS** for all three. No conversion, upload, publication, or production processing was performed.
