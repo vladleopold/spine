@@ -48,11 +48,12 @@ assert.match(liveAudit,/const expectedBlockedAnimation=String\(work\.animation\|
 assert.match(liveAudit,/const blockedAnimationMatches=expectedBlockedAnimation==='__SPINE_AUTO__'[\s\S]*?Boolean\(String\(record\.previewBlockedAnimation\|\|''\)\.trim\(\)\)/);
 assert.match(liveAudit,/blockedAnimationMatches[\s\S]*?previewBlockedSourceFingerprint===work\.sourceFingerprint/);
 assert.match(liveAudit,/renderableCandidates=snapshot\.filter\(work=>work\.ready===true\)\.length/);
-assert.match(liveAudit,/let ready=0,blocked=0,failed=0,verifiedMedia=0,mutatedSource=0,claimedReady=0/);
+assert.match(liveAudit,/let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0/);
+  assert.match(liveAudit,/verifiedPages!==claimedReady/);
 assert.match(liveAudit,/const expectedMedia=claimedReady\*fields\.length/);
-assert.match(liveAudit,/expectedMedia,mutatedSource/);
-assert.match(liveAudit,/if\(mutatedSource\|\|verifiedMedia!==expectedMedia\|\|ready\+blocked\+failed!==snapshot\.length\)process\.exitCode=1/,
-  'per-item render failures must not halt later archive offsets after every ready media file and source fingerprint has been verified');
+assert.match(liveAudit,/expectedMedia,pagesVerified:verifiedPages,mutatedSource/);
+assert.match(liveAudit,/if\(mutatedSource\|\|verifiedMedia!==expectedMedia\|\|verifiedPages!==claimedReady\|\|ready\+blocked\+failed!==snapshot\.length\)process\.exitCode=1/,
+  'every ready media set and its published page must be independently verified without halting later archive offsets');
 assert.ok(!liveAudit.includes('if(failed||blocked||ready!==snapshot.length'),
   'a source-blocked record must not prevent later batches from being repaired');
 const blockedAnimationMatches=(expected,actual)=>expected==='__SPINE_AUTO__'?Boolean(String(actual||'').trim()):actual===expected;
