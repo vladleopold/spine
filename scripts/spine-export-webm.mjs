@@ -1162,10 +1162,9 @@ try {
               worldVertexError = true;
             }
             return {
-              slot: slot.data && slot.data.name || '',
-              attachment: attachment.name || '',
+              slotIndex: slot.data && slot.data.index,
+              boneIndex: slot.bone && slot.bone.data && slot.bone.data.index,
               attachmentType: attachment.constructor && attachment.constructor.name || '',
-              bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
               boneActive: Boolean(slot.bone && slot.bone.active),
               isRegionAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.RegionAttachment),
               isMeshAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.MeshAttachment),
@@ -1180,7 +1179,7 @@ try {
         : [];
       const bones = skeleton && Array.isArray(skeleton.bones)
         ? skeleton.bones.map(bone => ({
-            name: bone.data && bone.data.name || '',
+            index: bone.data && bone.data.index,
             active: Boolean(bone.active),
             worldX: bone.worldX,
             worldY: bone.worldY,
