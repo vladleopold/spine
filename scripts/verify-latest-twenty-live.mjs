@@ -78,7 +78,8 @@ async function exactMediaFilesExist(work){
   }catch{return false;}
 }
 let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
-const browser=await chromium.launch({headless:true});\nconst page=await browser.newPage({viewport:{width:1365,height:900}});
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1365,height:900}});
 for(const work of snapshot){
   const index=await getIndex(work.basePath);
   const matching=index.filter(e=>e.id===work.id);
