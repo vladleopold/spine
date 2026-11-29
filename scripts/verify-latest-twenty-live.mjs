@@ -2,6 +2,7 @@
 // Independent verification against the *published* gallery, not CI metadata.
 // Only aggregated counts are emitted: never print original filenames or pixels.
 import {previewSourceFingerprint} from './repair-manifest-guard.mjs';
+import {pageContainsPublishedPreview} from './lib/spine-link-page-preview.mjs';
 const repo='vladleopold/spine';
 const publishedSha=String(process.env.PUBLISHED_SHA||'');
 if(!/^[a-f0-9]{40}$/i.test(publishedSha))throw new Error('Missing immutable published commit SHA');
@@ -75,7 +76,7 @@ async function exactMediaFilesExist(work){
       'preview.webp','preview-medium.webp','preview-low.webp'].every(x=>names.has(x));
   }catch{return false;}
 }
-let ready=0,blocked=0,failed=0,verifiedMedia=0,mutatedSource=0,claimedReady=0;
+let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
 for(const work of snapshot){
   const index=await getIndex(work.basePath);
   const matching=index.filter(e=>e.id===work.id);
@@ -150,7 +151,17 @@ for(const work of snapshot){
   const checks=await Promise.all(fields.map(async ([key,type])=>
     checkMedia(record[key],type,prefix)));
   verifiedMedia+=checks.filter(Boolean).length;
-  if(checks.every(Boolean))ready++;
+  let pageReady=false;
+  try{
+    const page=await fetch('https://spine-link.vercel.app/p/'+encodeURIComponent(work.id),{
+      signal:AbortSignal.timeout(30000),cache:'no-store',
+      headers:{'Cache-Control':'no-cache'},
+    });
+    const html=page.ok?await page.text():'';
+    pageReady=page.ok&&pageContainsPublishedPreview(html,work.previewPath);
+  }catch{}
+  if(pageReady)verifiedPages++;
+  if(checks.every(Boolean)&&pageReady)ready++;
   else if(work.ready===false)blocked++;
   else failed++;
 }
@@ -159,9 +170,9 @@ const inventoryBlocked=snapshot.length-renderableCandidates;
 const expectedMedia=claimedReady*fields.length;
 console.log('LATEST_PRODUCTION_MEDIA_AUDIT='+JSON.stringify({limit:repairLimit,
   total:snapshot.length,renderableCandidates,inventoryBlocked,ready,blocked,failed,mediaVerified:verifiedMedia,
-  expectedMedia,mutatedSource
+  expectedMedia,pagesVerified:verifiedPages,mutatedSource
 }));
 // A failed render for one item is reported, but it must not stop the next
 // archive offset. Every record marked ready must still have all production media
 // verified, and the source fingerprint / row classification must remain intact.
-if(mutatedSource||verifiedMedia!==expectedMedia||ready+blocked+failed!==snapshot.length)process.exitCode=1;
+if(mutatedSource||verifiedMedia!==expectedMedia||verifiedPages!==claimedReady||ready+blocked+failed!==snapshot.length)process.exitCode=1;

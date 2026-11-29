@@ -19,6 +19,8 @@ on:
       - .github/workflows/repair-latest-twenty-previews.yml
       - scripts/repair-latest-twenty-previews.mjs
       - scripts/verify-latest-twenty-live.mjs
+      - scripts/lib/spine-link-page-preview.mjs
+      - scripts/test-spine-link-page-preview.mjs
       - scripts/test-repair-latest-twenty.mjs
       - scripts/test-preview-ready-state.mjs
       - scripts/lib/preview-ready-state.mjs
@@ -152,6 +154,7 @@ jobs:
           node --check api/github-upload.js
           node --check scripts/repair-latest-twenty-previews.mjs
           node --check scripts/verify-latest-twenty-live.mjs
+          node scripts/test-spine-link-page-preview.mjs
           node --check scripts/verify-preview-motion.mjs
           node scripts/test-preview-motion.mjs
           node scripts/test-renderer-failure-class.mjs
@@ -584,6 +587,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/verify-latest-twenty-live.mjs
+            /scripts/lib/spine-link-page-preview.mjs
             /scripts/repair-manifest-guard.mjs
             /scripts/lib/fetch-public-index.mjs
             /scripts/mask-preview-manifest.mjs
