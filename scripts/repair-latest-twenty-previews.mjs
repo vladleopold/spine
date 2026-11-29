@@ -85,7 +85,7 @@ function inspectSourceTree(entry,record){
           selectedSkeleton,selectedAtlas:null,expectedAtlasPages:[],foundTextures:[],missingPaths:[],
           missingComponents:[],version};
       }
-      const result=inspectAtlasSourceBundle(directory,files);
+      const result=inspectAtlasSourceBundle(directory,files,selectedSkeleton);
       const diagnostic={...result,directory:path.relative(root,directory)};
       if(result.complete)return diagnostic;
       if(!bestDiagnostic || priority.indexOf(result.reason)<priority.indexOf(bestDiagnostic.reason))
