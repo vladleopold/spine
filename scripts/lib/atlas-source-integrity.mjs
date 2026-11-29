@@ -55,7 +55,7 @@ function inspectAtlasPages(atlasText, textures) {
 export function inspectAtlasSourceBundle(directory, filenames, preferredSkeleton = '') {
   const files = Array.isArray(filenames) ? filenames : [];
   const validJsonSkeleton = name => {
-    if (!/\\.json$/i.test(name)) return false;
+    if (!/\.json$/i.test(name)) return false;
     try {
       const bytes = fs.readFileSync(path.join(directory, name));
       try { return Array.isArray(JSON.parse(bytes.toString('utf8')).bones); }
@@ -69,7 +69,7 @@ export function inspectAtlasSourceBundle(directory, filenames, preferredSkeleton
   const skeleton = preferred && files.includes(preferred) &&
     (/\\.skel$/i.test(preferred) || validJsonSkeleton(preferred))
     ? preferred
-    : files.find(name => validJsonSkeleton(name)) || files.find(name => /\\.skel$/i.test(name));
+    : files.find(name => validJsonSkeleton(name)) || files.find(name => /\.skel$/i.test(name));
 
   let version = 'unknown';
   if (skeleton) {
