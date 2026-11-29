@@ -1120,82 +1120,110 @@ try {
       const p = window.__exportPlayer;
       const skeleton = p && p.skeleton;
       const data = skeleton && skeleton.data || p && p.skeletonData;
+      const spineRuntime = window.spine;
+      const collectPose = () => {
+        if (!skeleton) return null;
+        const offset = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        const size = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        try {
+          if (skeleton.getBounds) skeleton.getBounds(offset, size);
+        } catch {}
+        const attachedSlots = Array.isArray(skeleton.slots)
+          ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => {
+              const attachment = slot.attachment;
+              let worldVertices = [];
+              let worldVertexError = false;
+              try {
+                if (spineRuntime && attachment instanceof spineRuntime.RegionAttachment) {
+                  const vertices = new Float32Array(8);
+                  attachment.computeWorldVertices(slot.bone, vertices, 0, 2);
+                  worldVertices = Array.from(vertices);
+                } else if (spineRuntime && attachment instanceof spineRuntime.MeshAttachment) {
+                  const length = Math.max(0, Number(attachment.worldVerticesLength) || 0);
+                  const vertices = new Float32Array(length);
+                  attachment.computeWorldVertices(slot, 0, length, vertices, 0, 2);
+                  worldVertices = Array.from(vertices);
+                }
+              } catch {
+                worldVertexError = true;
+              }
+              return {
+                slotIndex: slot.data && slot.data.index,
+                boneIndex: slot.bone && slot.bone.data && slot.bone.data.index,
+                attachmentType: attachment.constructor && attachment.constructor.name || '',
+                boneActive: Boolean(slot.bone && slot.bone.active),
+                isRegionAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.RegionAttachment),
+                isMeshAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.MeshAttachment),
+                worldVertices,
+                worldVertexError,
+                regionPresent: Boolean(attachment.region),
+                regionPageTexture: Boolean(attachment.region && attachment.region.page && attachment.region.page.texture),
+                slotAlpha: slot.color && slot.color.a,
+                attachmentAlpha: attachment.color && attachment.color.a,
+              };
+            })
+          : [];
+        const bones = Array.isArray(skeleton.bones)
+          ? skeleton.bones.map(bone => ({
+              index: bone.data && bone.data.index,
+              active: Boolean(bone.active),
+              worldX: bone.worldX,
+              worldY: bone.worldY,
+              rotation: bone.rotation,
+              shearX: bone.shearX,
+              shearY: bone.shearY,
+              dataRotation: bone.data && bone.data.rotation,
+              dataShearX: bone.data && bone.data.shearX,
+              dataShearY: bone.data && bone.data.shearY,
+              scaleX: bone.scaleX,
+              scaleY: bone.scaleY,
+              finite: [bone.worldX, bone.worldY, bone.rotation, bone.shearX, bone.shearY,
+                bone.scaleX, bone.scaleY, bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
+            }))
+          : [];
+        const bounds = { x: offset.x, y: offset.y, width: size.x, height: size.y };
+        return {
+          bounds,
+          boundsFinite: [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite),
+          bones,
+          attachedSlots,
+          drawOrderCount: Array.isArray(skeleton.drawOrder) ? skeleton.drawOrder.length : 0,
+        };
+      };
+
+      // Snapshot the unanimated setup pose first; this separates JSON/runtime
+      // setup corruption from animation timeline or constraint corruption.
+      try {
+        if (skeleton && typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+        else if (skeleton) {
+          if (typeof skeleton.setBonesToSetupPose === 'function') skeleton.setBonesToSetupPose();
+          if (typeof skeleton.setSlotsToSetupPose === 'function') skeleton.setSlotsToSetupPose();
+        }
+        if (skeleton && typeof skeleton.updateWorldTransform === 'function') skeleton.updateWorldTransform();
+      } catch {}
+      const setupPose = collectPose();
+
       try {
         if (p && typeof window.__setPlayerAnimation === 'function') {
           window.__setPlayerAnimation(p, name);
           window.__selectedAnimation = name;
         }
-      } catch {}
-      try {
         if (p && p.animationState && skeleton) {
           p.animationState.apply(skeleton);
           skeleton.updateWorldTransform();
         }
       } catch {}
+      const animatedPose = collectPose();
       const animation = data && typeof data.findAnimation === 'function'
         ? data.findAnimation(name) : null;
       const track = p && p.animationState && p.animationState.getCurrent
         ? p.animationState.getCurrent(0) : null;
-      const offset = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
-      const size = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
-      try {
-        if (skeleton && skeleton.getBounds) skeleton.getBounds(offset, size);
-      } catch {}
-      const spineRuntime = window.spine;
-      const attachedSlots = skeleton && Array.isArray(skeleton.slots)
-        ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => {
-            const attachment = slot.attachment;
-            let worldVertices = [];
-            let worldVertexError = false;
-            try {
-              if (spineRuntime && attachment instanceof spineRuntime.RegionAttachment) {
-                const vertices = new Float32Array(8);
-                attachment.computeWorldVertices(slot.bone, vertices, 0, 2);
-                worldVertices = Array.from(vertices);
-              } else if (spineRuntime && attachment instanceof spineRuntime.MeshAttachment) {
-                const length = Math.max(0, Number(attachment.worldVerticesLength) || 0);
-                const vertices = new Float32Array(length);
-                attachment.computeWorldVertices(slot, 0, length, vertices, 0, 2);
-                worldVertices = Array.from(vertices);
-              }
-            } catch {
-              worldVertexError = true;
-            }
-            return {
-              slotIndex: slot.data && slot.data.index,
-              boneIndex: slot.bone && slot.bone.data && slot.bone.data.index,
-              attachmentType: attachment.constructor && attachment.constructor.name || '',
-              boneActive: Boolean(slot.bone && slot.bone.active),
-              isRegionAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.RegionAttachment),
-              isMeshAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.MeshAttachment),
-              worldVertices,
-              worldVertexError,
-              regionPresent: Boolean(attachment.region),
-              regionPageTexture: Boolean(attachment.region && attachment.region.page && attachment.region.page.texture),
-              slotAlpha: slot.color && slot.color.a,
-              attachmentAlpha: attachment.color && attachment.color.a,
-            };
-          })
-        : [];
-      const bones = skeleton && Array.isArray(skeleton.bones)
-        ? skeleton.bones.map(bone => ({
-            index: bone.data && bone.data.index,
-            active: Boolean(bone.active),
-            worldX: bone.worldX,
-            worldY: bone.worldY,
-            scaleX: bone.scaleX,
-            scaleY: bone.scaleY,
-            finite: [bone.worldX, bone.worldY, bone.scaleX, bone.scaleY,
-              bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
-          }))
-        : [];
       const lookup = p && p.assetManager && p.config && p.config.atlasUrl &&
         typeof window.__lookupRuntimeAtlas === 'function'
         ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
         : { atlas: null, lookupMethod: 'unavailable' };
       const pages = lookup.atlas && Array.isArray(lookup.atlas.pages)
         ? lookup.atlas.pages.map(page => ({
-            name: page.name || '',
             width: page.width || 0,
             height: page.height || 0,
             textureLoaded: Boolean(page.texture),
@@ -1206,7 +1234,6 @@ try {
             glTextureCreated: Boolean(page.texture && page.texture.texture),
           }))
         : [];
-      const bounds = { x: offset.x, y: offset.y, width: size.x, height: size.y };
       return {
         selectedAnimation: name || '',
         trackAnimation: track && track.animation && track.animation.name || '',
@@ -1214,14 +1241,14 @@ try {
         defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
         skinNames: data && Array.isArray(data.skins) ? data.skins.map(skin => skin.name) : [],
         activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
-        attachedSlots,
-        bones,
-        bounds,
-        boundsFinite: [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite),
-        declaredBounds: window.__declaredSkeletonBounds || null,
+        bounds: animatedPose && animatedPose.bounds,
+        boundsFinite: animatedPose && animatedPose.boundsFinite,
+        bones: animatedPose && animatedPose.bones || [],
+        attachedSlots: animatedPose && animatedPose.attachedSlots || [],
+        drawOrderCount: animatedPose && animatedPose.drawOrderCount || 0,
+        setupPose,
         animationDuration: animation && Number(animation.duration) || 0,
         timelineCount: animation && Array.isArray(animation.timelines) ? animation.timelines.length : 0,
-        drawOrderCount: skeleton && Array.isArray(skeleton.drawOrder) ? skeleton.drawOrder.length : 0,
         skeletonScale: skeleton ? { x: skeleton.scaleX, y: skeleton.scaleY } : null,
         atlasPages: pages,
         atlasLookupMethod: lookup.lookupMethod,
