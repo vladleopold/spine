@@ -44,8 +44,26 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
+  const objectCount=value=>Array.isArray(value)?value.length:
+    value&&typeof value==="object"?Object.keys(value).length:0;
   const slots=list(diagnostics.attachedSlots);
   const pages=list(diagnostics.atlasPages);
+  const bones=list(diagnostics.bones);
+  const viewport=diagnostics.viewport;
+  const viewportValid=Boolean(viewport&&
+    Number.isFinite(Number(viewport.x))&&Number.isFinite(Number(viewport.y))&&
+    numeric(viewport.width)>0&&numeric(viewport.height)>0);
+  const atlasLookupMethod=["get","require"].includes(diagnostics.atlasLookupMethod)
+    ? diagnostics.atlasLookupMethod : "unavailable";
+  const viewportFallbackReason=[
+    "current-viewport-valid","declared-bounds-unavailable",
+    "declared-skeleton-bounds","not-needed",
+  ].includes(diagnostics.viewportFallbackReason)
+    ? diagnostics.viewportFallbackReason : "unknown";
+  const safeBounds=value=>value?{
+    x:numeric(value.x),y:numeric(value.y),
+    width:numeric(value.width),height:numeric(value.height),
+  }:null;
   return {
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
@@ -55,14 +73,31 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     activeSkinPresent:Boolean(diagnostics.activeSkin),
     attachedSlotCount:slots.length,
     attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
-    bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
-    boneCount:list(diagnostics.bones).length,
+    activeAttachedSlotCount:slots.filter(slot=>Boolean(slot?.boneActive)).length,
+    renderableAttachmentCount:slots.filter(slot=>Boolean(slot?.isRegionAttachment||slot?.isMeshAttachment)).length,
+    bounds:safeBounds(diagnostics.bounds)||{x:0,y:0,width:0,height:0},
+    declaredBounds:safeBounds(diagnostics.declaredBounds),
+    boneCount:bones.length,
+    activeBoneCount:bones.filter(bone=>Boolean(bone?.active)).length,
+    atlasLookupMethod,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
-    assetErrorCount:list(diagnostics.assetErrors).length,
+    assetErrorCount:objectCount(diagnostics.assetErrors),
+    assetManager:diagnostics.assetManager?{
+      toLoad:numeric(diagnostics.assetManager.toLoad),
+      loaded:numeric(diagnostics.assetManager.loaded),
+      loadingComplete:typeof diagnostics.assetManager.loadingComplete==="boolean"
+        ? diagnostics.assetManager.loadingComplete : null,
+    }:null,
+    viewportFallbackApplied:Boolean(diagnostics.viewportFallbackApplied),
+    viewportFallbackReason,
     gl:diagnostics.gl?{error:numeric(diagnostics.gl.error),contextLost:Boolean(diagnostics.gl.contextLost)}:null,
     canvas:diagnostics.canvas?{width:numeric(diagnostics.canvas.width),height:numeric(diagnostics.canvas.height)}:null,
-    viewport:diagnostics.viewport?{width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height)}:null,
+    viewport:viewport?{
+      x:numeric(viewport.x),y:numeric(viewport.y),
+      width:numeric(viewport.width),height:numeric(viewport.height),
+      valid:viewportValid,
+    }:null,
   };
 }
 
