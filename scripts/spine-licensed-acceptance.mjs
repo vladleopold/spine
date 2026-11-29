@@ -419,17 +419,22 @@ async function main() {
   console.log('ACCEPTANCE=PASS id=' + id + ' collection=' + collection);
 }
 
+let acceptanceError = null;
 try {
   await main();
+} catch (error) {
+  acceptanceError = error;
 } finally {
   if (indexed && !cleaned) {
     try {
       await cleanupTemporaryProject();
-    } catch (error) {
-      console.error('CLEANUP_WARNING: temporary project remains hidden for recovery (' +
-        String(error?.message || error).slice(0, 180) + ')');
-      // The index record is created with hiddenFromPublicLibrary=true, and the
-      // exporter never changes that flag; failed cleanup cannot expose it.
+    } catch (cleanupError) {
+      console.error('CLEANUP_FAILED: temporary project could not be removed from the library shard (' +
+        String(cleanupError?.message || cleanupError).slice(0, 180) + ')');
+      acceptanceError = acceptanceError
+        ? new AggregateError([acceptanceError, cleanupError], 'Acceptance failed and cleanup was not confirmed')
+        : cleanupError;
     }
   }
 }
+if (acceptanceError) throw acceptanceError;
