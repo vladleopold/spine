@@ -26,6 +26,29 @@ export function parseMissingImagesPaths(output = '') {
     .map(match => match[1].trim()).filter(Boolean))];
 }
 
+export function parseMissingImageAttachments(output = '') {
+  const paths = new Map();
+  const prefix = 'Image for attachment ';
+  const marker = ' not found:';
+  const backslash = String.fromCharCode(92);
+  for (const rawLine of String(output).split(String.fromCharCode(10))) {
+    const line = rawLine.endsWith(String.fromCharCode(13)) ? rawLine.slice(0, -1) : rawLine;
+    const start = line.indexOf(prefix);
+    if (start < 0) continue;
+    const closingBracket = line.indexOf(']', start + prefix.length);
+    if (closingBracket < 0) continue;
+    const markerAt = line.indexOf(marker, closingBracket + 1);
+    if (markerAt < 0) continue;
+    const imagePath = line.slice(markerAt + marker.length).trim()
+      .replace(/^["']|["']$/g, '')
+      .split(backslash).join('/');
+    if (!imagePath || [...imagePath].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) continue;
+    const key = imagePath.toLowerCase();
+    if (!paths.has(key)) paths.set(key, imagePath);
+  }
+  return [...paths.values()];
+}
+
 function assertExistingAncestorInsideWorkspace(workspaceRoot, targetPath) {
   const workspace = fs.realpathSync(workspaceRoot);
   let ancestor = path.dirname(targetPath);

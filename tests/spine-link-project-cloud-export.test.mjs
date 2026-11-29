@@ -231,3 +231,79 @@ test('normalizes Windows separators and relative attachment paths before atlas c
   assert.equal(result.ok, true);
   assert.equal(result.missingCount, 0);
 });
+
+test('missing Editor source images persist a safe aggregate failure and publish no runtime assets', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-missing-source-images-'));
+  try {
+    const uploadId = 'fixture-missing-images-001';
+    const uploadPath = 'library_01/' + uploadId;
+    const storageRoot = path.join(temporaryRoot, 'storage');
+    const projectFolder = path.join(storageRoot, uploadPath);
+    fs.mkdirSync(path.join(projectFolder, 'images'), { recursive: true });
+    fs.writeFileSync(path.join(projectFolder, 'fixture.spine'), 'fixture-only Spine source');
+    fs.writeFileSync(path.join(projectFolder, 'images', 'uploaded.png'), 'uploaded texture');
+    const capturePath = path.join(temporaryRoot, 'github-api-calls.json');
+    const cliPath = path.join(temporaryRoot, 'fake-spine-editor');
+
+    fs.writeFileSync(cliPath, [
+      '#!/usr/bin/env node',
+      "const args = process.argv.slice(2);",
+      "if (args[0] === '--install') process.exit(0);",
+      "console.error('Image for attachment [region: private_region_a, skeleton: fixture, slot: fx] not found: private/fx_a');",
+      "console.error('Image for attachment [region: private_region_b, skeleton: fixture, slot: fx] not found: private/fx_b');",
+      'process.exit(0);',
+      '',
+    ].join(String.fromCharCode(10)), 'utf8');
+    fs.chmodSync(cliPath, 0o755);
+
+    const env = {
+      ...process.env,
+      STORAGE_GITHUB_TOKEN: 'test-only-token',
+      SPINE_LICENSE: 'test-only-license',
+      SPINE_CLI: cliPath,
+      SPINE_STORAGE_WORKSPACE: storageRoot,
+      SPINE_UPLOAD_ID: uploadId,
+      SPINE_UPLOAD_PATH: uploadPath,
+      SPINE_PROJECT_FILE: 'fixture.spine',
+      SPINE_SITE_ORIGIN: 'https://spine-link.vercel.app',
+      MOCK_GITHUB_CAPTURE: capturePath,
+    };
+    delete env.GITHUB_EVENT_PATH;
+
+    const result = spawnSync(process.execPath, [
+      '--import',
+      path.join(repoRoot, 'tests/helpers/mock-github-storage-api.mjs'),
+      path.join(repoRoot, 'scripts/spine-link-project-cloud-export.mjs'),
+    ], {
+      cwd: repoRoot,
+      env,
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, String(result.stdout || '') + String(result.stderr || ''));
+    assert.match(result.stdout, /Spine project conversion status: failed files: 0/);
+    assert.match(result.stdout, /2 missing source image files; individual paths redacted/);
+    assert.doesNotMatch(result.stdout, /private_region_a|private_region_b|private\/fx_a|private\/fx_b/);
+
+    const captured = JSON.parse(fs.readFileSync(capturePath, 'utf8'));
+    const blobWrites = captured.calls.filter(call =>
+      call.method === 'POST' && call.pathname.endsWith('/git/blobs'));
+    assert.equal(blobWrites.length, 1, 'only the updated library index may be written');
+    const updatedIndex = JSON.parse(
+      Buffer.from(blobWrites[0].body.content, 'base64').toString('utf8'),
+    );
+    assert.equal(updatedIndex[0].conversionStatus, 'failed');
+    assert.equal(updatedIndex[0].conversionError,
+      'Runtime validation failed: 2 source image files are missing');
+    assert.equal(updatedIndex[0].skeleton, undefined);
+    assert.equal(updatedIndex[0].atlas, undefined);
+    assert.equal(updatedIndex[0].textures, undefined);
+    assert.equal(captured.calls.some(call =>
+      call.method === 'POST' && call.pathname.endsWith('/dispatches')),
+    false, 'video rendering must not be dispatched for an incomplete export');
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});

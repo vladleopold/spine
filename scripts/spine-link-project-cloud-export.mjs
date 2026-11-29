@@ -4,7 +4,7 @@
 // A licensed, initialized Spine Editor 4.3.26 CLI is required for conversion.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { runLicensedSpineExport } from './spine-editor-export.mjs';
+import { parseMissingImageAttachments, runLicensedSpineExport } from './spine-editor-export.mjs';
 import { conversionExitCode } from './spine-link-project-status.mjs';
 import { fetchWithGitHubRetry } from './github-api-retry.mjs';
 import { inspectSpineAtlasIntegrity } from './lib/spine-atlas-integrity.mjs';
@@ -91,16 +91,24 @@ if (!projectExists || !imagesExist) {
     if (result.remappedPaths.length) {
       console.log('Rebound legacy project image path(s) to uploaded images/ without changing the source project:', result.remappedPaths.length);
     }
-    const safeOutput = (result.stdout + '\n' + result.stderr)
+    const editorOutput = result.stdout + '\n' + result.stderr;
+    const safeOutput = editorOutput
       .replaceAll(license, '[REDACTED]')
       .replace(/Licensed to:.*$/gmi, 'Licensed to: [REDACTED]')
       .slice(-1600);
-    if (safeOutput.trim()) console.log(safeOutput);
-    const entries = await fs.readdir(output, {withFileTypes:true});
-    exported = entries.filter(item => item.isFile() && /\.(json|skel|atlas|png|jpe?g|webp)$/i.test(item.name))
-      .map(item => item.name)
-      .filter(name => name !== 'source-proof.json');
-    if (!exported.some(name=>/\.(json|skel)$/i.test(name)) ||
+    const missingImagePaths = parseMissingImageAttachments(editorOutput);
+    if (missingImagePaths.length) {
+      console.log('Spine Editor reported ' + missingImagePaths.length + ' missing source image files; individual paths redacted.');
+      status = 'failed';
+      errorMessage = 'Runtime validation failed: ' + missingImagePaths.length + ' source image files are missing';
+      exported = [];
+    } else {
+      if (safeOutput.trim()) console.log(safeOutput);
+      const entries = await fs.readdir(output, {withFileTypes:true});
+      exported = entries.filter(item => item.isFile() && /\.(json|skel|atlas|png|jpe?g|webp)$/i.test(item.name))
+        .map(item => item.name)
+        .filter(name => name !== 'source-proof.json');
+      if (!exported.some(name=>/\.(json|skel)$/i.test(name)) ||
         !exported.some(name=>/\.atlas$/i.test(name)) ||
         !exported.some(name=>/\.(png|jpe?g|webp)$/i.test(name))) {
       status = 'failed'; errorMessage = 'Editor returned no complete runtime JSON/atlas/texture output';
@@ -128,6 +136,7 @@ if (!projectExists || !imagesExist) {
         status = 'failed'; errorMessage = 'Runtime validation failed: ' + String(error.message || error).slice(0,180);
         exported = [];
       }
+    }
     }
   } catch (error) {
     status = 'failed';

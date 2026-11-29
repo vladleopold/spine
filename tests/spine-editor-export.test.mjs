@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chmodSync, mkdtempSync, rmSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
-import { resolveLegacyImagesDirectory, parseMissingImagesPaths, runLicensedSpineExport } from '../scripts/spine-editor-export.mjs';
+import { resolveLegacyImagesDirectory, parseMissingImagesPaths, parseMissingImageAttachments, runLicensedSpineExport } from '../scripts/spine-editor-export.mjs';
 
 test('resolve stale project-relative image path inside the isolated workspace', () => {
   const workspaceRoot = '/workspace';
@@ -30,6 +30,20 @@ test('parse Editor image-path diagnostics without duplicate paths', () => {
 Images path not found: ../../../one/images/
 Images path not found: ../two/images/`),
   ['../../../one/images/', '../two/images/']);
+});
+
+test('parse missing source images reported for individual Spine attachments', () => {
+  const output = [
+    'Image for attachment [region: baozha_02, skeleton: YanShi, slot: effect] not found: baozha/baozha_02',
+    'Image for attachment [region: dg1_17, skeleton: YanShi, slot: light] not found: daoguang1' + String.fromCharCode(92) + 'dg1_17',
+    'Image for attachment [region: baozha_02, skeleton: YanShi, slot: effect] not found: baozha/baozha_02',
+    'A separate warning without an attachment image path',
+  ].join(String.fromCharCode(10));
+
+  assert.deepEqual(parseMissingImageAttachments(output), [
+    'baozha/baozha_02',
+    'daoguang1/dg1_17',
+  ]);
 });
 
 test('rebind missing project images to uploaded images/ and retry the real CLI without changing source', () => {
