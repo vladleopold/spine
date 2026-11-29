@@ -66,20 +66,24 @@ function rateLimitResponse(status, headers = {}, message = '') {
   };
 }
 
-test('retries primary GitHub rate limits for idempotent reads using x-ratelimit-reset', async () => {
+test('retries primary GitHub rate limits using a deterministic x-ratelimit-reset clock', async () => {
   let calls = 0;
   const sleeps = [];
+  const now = Date.UTC(2026, 10, 29, 12, 0, 0);
+  const reset = Math.floor(now / 1000) + 2;
   const result = await fetchWithGitHubRetry(async () => {
     calls++;
     return calls === 1
-      ? rateLimitResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 2) }, 'API rate limit exceeded')
+      ? rateLimitResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) }, 'API rate limit exceeded')
       : response(200);
   }, 'https://api.github.com/repos/o/r/contents/index.json', {}, {
-    maxAttempts: 2, delayMs: 0, maxWaitMs: 5000, sleep: async ms => sleeps.push(ms),
+    maxAttempts: 2, delayMs: 0, maxWaitMs: 5000,
+    now: () => now,
+    sleep: async ms => sleeps.push(ms),
   });
   assert.equal(result.status, 200);
   assert.equal(calls, 2);
-  assert.ok(sleeps[0] >= 1000 && sleeps[0] <= 3000, 'wait should follow x-ratelimit-reset');
+  assert.deepEqual(sleeps, [2000], 'wait should equal the reset epoch delta');
 });
 
 test('retries secondary GitHub rate limits on rejected content writes using Retry-After', async () => {
