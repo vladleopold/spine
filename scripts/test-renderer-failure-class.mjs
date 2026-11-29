@@ -238,3 +238,15 @@ console.log("PASS renderer stage diagnostics distinguish player-ready from invis
     fs.rmSync(root,{recursive:true,force:true});
   }
 }
+
+
+const compositorFallback = exporter;
+assert.match(compositorFallback,
+  /const png = await canvasHost\\.screenshot\\(\\{ type: 'png', timeout: 15000 \\}\\);/,
+  "deterministic fallback must capture the browser-composited canvas, not the WebGL back buffer");
+assert.match(compositorFallback,/hasVisibleScreenshotPixels\\(rgb\\)/,
+  "the exact screenshot saved as a frame must pass the RGB visibility gate");
+assert.match(compositorFallback,/DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT/,
+  "capture diagnostics must identify the Chromium compositor as the frame source");
+assert.doesNotMatch(compositorFallback,/window\\.__captureSpineFrame\\?\\.\\(\\)/,
+  "deterministic fallback must not serialize frames through WebGL readPixels");
