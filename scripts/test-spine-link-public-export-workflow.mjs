@@ -51,7 +51,7 @@ test('validation job and hosted exporter have separate permissions and gates', (
   assert.match(exporter, /runs-on: ubuntu-24\.04/);
   assert.match(exporter, /id-token: write/);
   assert.match(exporter, /contents: write/);
-  assert.match(exporter, /timeout-minutes: 40/);
+  assert.match(exporter, /timeout-minutes: 40/);\n  assert.match(exporter, /group: spine-link-licensed-editor-single-seat/);
 });
 
 test('the public runtime publisher uses only the run-scoped GITHUB_TOKEN', () => {
