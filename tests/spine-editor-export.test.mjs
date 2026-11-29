@@ -111,7 +111,7 @@ process.exit(0);
       env:{FAKE_SPINE_CALLS:calls},
     });
 
-    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\\r?\\n/).map(line => JSON.parse(line));
+    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
     assert.deepEqual(invocations.map(call => call.args), [
       ['--install', 'test-activation-code'],
       ['--update', '4.3.26', '--input', path.join(projectDir, 'spine.spine'),
@@ -153,7 +153,7 @@ process.exit(args[0] === '--install' ? 19 : 0);
       env:{FAKE_SPINE_CALLS:calls},
     }), /Spine Editor activation failed, exit 19/);
 
-    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\\r?\\n/).map(line => JSON.parse(line));
+    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
     assert.deepEqual(invocations, [['--install', 'test-activation-code']],
       'the project must not be exported when license activation fails');
   } finally {
