@@ -67,6 +67,10 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     boneCount:list(diagnostics.bones).length,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    atlasPageTextureFieldCount:pages.filter(page=>Boolean(page?.textureFieldPresent)).length,
+    atlasPageRendererObjectCount:pages.filter(page=>Boolean(page?.rendererObjectPresent)).length,
+    atlasPageRendererObjectTypes:pages.map(page=>String(page?.rendererObjectType||'undefined')).slice(0,8),
+    atlasPageTextureTypes:pages.map(page=>String(page?.textureType||'undefined')).slice(0,8),
     atlasImageNetwork:{
       requestCount:numeric(diagnostics.atlasImageNetwork?.requests),
       responseStatuses:list(diagnostics.atlasImageNetwork?.responses).map(numeric).slice(-8),
