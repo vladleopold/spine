@@ -5,12 +5,16 @@ on:
     paths:
       - .github/workflows/spine-licensed-acceptance.yml
       - scripts/spine-licensed-acceptance.mjs
+      - scripts/spine-editor-export.mjs
+      - scripts/lib/spine-atlas-integrity.mjs
       - tests/spine-licensed-acceptance.test.mjs
   push:
     branches: [main]
     paths:
       - .github/workflows/spine-licensed-acceptance.yml
       - scripts/spine-licensed-acceptance.mjs
+      - scripts/spine-editor-export.mjs
+      - scripts/lib/spine-atlas-integrity.mjs
       - tests/spine-licensed-acceptance.test.mjs
   workflow_dispatch:
 
@@ -21,24 +25,22 @@ jobs:
   contract:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/workflows/spine-licensed-acceptance.yml
-            /scripts/spine-licensed-acceptance.mjs
-            /scripts/github-api-retry.mjs
-            /tests/spine-licensed-acceptance.test.mjs
-            /package.json
-            /package-lock.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Verify direct Actions-token acceptance contract
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify private-source acceptance contract
         run: |
+          set -euo pipefail
           node --check scripts/spine-licensed-acceptance.mjs
+          node --check scripts/spine-editor-export.mjs
           node --test tests/spine-licensed-acceptance.test.mjs
 
   acceptance:
@@ -51,50 +53,63 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       SPINE_SITE_ORIGIN: https://spine-link.vercel.app
+      SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
+      SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/workflows/spine-licensed-acceptance.yml
-            /scripts/spine-licensed-acceptance.mjs
-            /scripts/github-api-retry.mjs
-            /tests/spine-licensed-acceptance.test.mjs
-            /package.json
-            /package-lock.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Install pinned project and browser test dependencies
-        run: npm ci
+          cache: npm
+      - name: Install locked project and browser dependencies
+        run: npm ci --no-audit --no-fund
       - name: Install Chromium and Linux dependencies
         run: npx playwright install --with-deps chromium
-      - name: Fetch official Spine 4.3 Spineboy fixture
+      - name: Fetch official public Spine 4.3 Spineboy fixture into runner temp
         shell: bash
         run: |
           set -euo pipefail
           git clone --depth 1 --branch 4.3 https://github.com/EsotericSoftware/spine-runtimes.git "$RUNNER_TEMP/spine-runtimes"
           test -s "$RUNNER_TEMP/spine-runtimes/examples/spineboy/spineboy-ess.spine"
-          test -s "$RUNNER_TEMP/spine-runtimes/examples/spineboy/license.txt"
           test "$(find "$RUNNER_TEMP/spine-runtimes/examples/spineboy/images" -maxdepth 1 -type f | wc -l)" -ge 30
           echo "SPINE_FIXTURE_DIR=$RUNNER_TEMP/spine-runtimes/examples/spineboy" >> "$GITHUB_ENV"
-      - name: Run real licensed export and player acceptance
-        id: e2e
+      - name: Install licensed Spine 4.3.26 Linux Editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SPINE_LICENSE:-}" || -z "${SPINE_LINUX_URL:-}" ]]; then
+            echo "::error::SPINE_LICENSE or SPINE_LINUX_URL is not configured in repository Actions secrets."
+            exit 78
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils \
+            libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
+          curl --fail --location --silent --show-error --max-time 600 --retry 2 \
+            -A 'Mozilla/5.0 (X11; Linux x86_64)' "$SPINE_LINUX_URL" \
+            -o "$RUNNER_TEMP/spine-linux.gz"
+          gzip -t "$RUNNER_TEMP/spine-linux.gz"
+          mkdir -p "$RUNNER_TEMP/spine"
+          gzip -dc "$RUNNER_TEMP/spine-linux.gz" | tar -xf - -C "$RUNNER_TEMP/spine"
+          SPINE_CLI="$RUNNER_TEMP/spine/Spine/Spine.sh"
+          test -x "$SPINE_CLI"
+          echo "SPINE_CLI=$SPINE_CLI" >> "$GITHUB_ENV"
+      - name: Run real licensed export and production player acceptance
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           set +e
-          timeout --signal=TERM --kill-after=30s 40m node scripts/spine-licensed-acceptance.mjs 2>&1 | tee artifacts/spine-licensed-acceptance.log
+          timeout --signal=TERM --kill-after=30s 40m xvfb-run -a -s '-screen 0 1600x1000x24' \
+            node scripts/spine-licensed-acceptance.mjs 2>&1 | tee artifacts/spine-licensed-acceptance.log
           status=${PIPESTATUS[0]}
           set -e
-          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
           if [ "$status" -ne 0 ]; then
             echo "::error::Spine licensed export acceptance failed (exit $status)"
             exit "$status"
           fi
-      - name: Upload diagnostics only
+      - name: Upload sanitized diagnostics only
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -102,14 +117,21 @@ jobs:
           path: artifacts/spine-licensed-acceptance.log
           if-no-files-found: warn
           retention-days: 7
+      - name: Deactivate licensed Spine session on the ephemeral runner
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [ -n "${SPINE_CLI:-}" ] && [ -x "$SPINE_CLI" ]; then
+            timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
+          fi
       - name: Acceptance summary
         if: always()
         run: |
           {
             echo "## Spine licensed export acceptance"
             echo
-            echo "- Storage writes and repository dispatch: automatic GitHub Actions token."
-            echo "- Licensed Editor credentials: read only by the existing public exporter workflow."
-            echo "- Acceptance requires Spine 4.3 JSON, atlas, textures, unchanged source bytes, desktop/mobile canvas playback and cleanup."
-            echo "- Diagnostics contain no tokens or licensed credential values."
+            echo "- The original .spine file and source images remain in runner temporary storage."
+            echo "- Only validated runtime JSON, atlas and packed texture pages are published temporarily for the production player check."
+            echo "- No source project, source image directory, license file, or credential is written to public Git history."
+            echo "- The temporary runtime index entry and output files are removed in a finally cleanup."
           } >> "$GITHUB_STEP_SUMMARY"
