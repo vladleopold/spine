@@ -391,7 +391,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
   }
   const exportRepository = String(process.env.SPINE_LICENSED_EXPORT_REPO || '').trim();
   if (!exportRepository) {
-    throw new Error('SPINE_LICENSED_EXPORT_REPO must explicitly target the protected private exporter repository');
+    throw new Error('SPINE_LICENSED_EXPORT_REPO must explicitly target the authorized export repository');
   }
   const repositoryMatch = exportRepository.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
   if (!repositoryMatch || repositoryMatch[1] === '.' || repositoryMatch[2] === '.') {
@@ -409,6 +409,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
         client_payload: {
           uploadId: id,
           uploadPath,
+          indexPath: uploadPath.split('/')[0] + '/index.json',
           projectFile,
           origin: String(origin || '').replace(/\/+$/, ''),
         },
