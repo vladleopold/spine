@@ -60,3 +60,10 @@ test('empty queue is explicitly reported as no-work, not confused with an export
   assert.ok(workflow.includes("steps.pick.outputs.found != 'true'"));
   assert.ok(workflow.includes('NO_WORK: no pending Spine project was selected'));
 });
+
+test('unrelated exporter PRs do not fail on pre-existing preview-index drift', () => {
+  assert.match(fullExportWorkflow, /PR_BASE_SHA:/);
+  assert.match(fullExportWorkflow, /git diff --quiet "\$PR_BASE_SHA" HEAD -- library_01\/index\.json scripts\/build-library01-preview-index\.mjs library_01\/preview-index/);
+  assert.ok(fullExportWorkflow.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PR'));
+  assert.match(fullExportWorkflow, /node scripts\/build-library01-preview-index\.mjs[\s\S]*?git diff --exit-code -- library_01\/preview-index/);
+});
