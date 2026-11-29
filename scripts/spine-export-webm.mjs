@@ -1182,6 +1182,16 @@ try {
               scaleX: bone.scaleX,
               scaleY: bone.scaleY,
               transformMode: bone.data && bone.data.transformMode,
+              transformModePresent: Boolean(bone.data && typeof bone.data.transformMode !== 'undefined'),
+              transformModeType: bone.data ? typeof bone.data.transformMode : 'undefined',
+              transformModeMatchesNormal: Boolean(spineRuntime && spineRuntime.TransformMode &&
+                bone.data && bone.data.transformMode === spineRuntime.TransformMode.Normal),
+              normalEnumValue: spineRuntime && spineRuntime.TransformMode
+                ? spineRuntime.TransformMode.Normal : null,
+              mathCosDeg0: spineRuntime && spineRuntime.MathUtils
+                ? spineRuntime.MathUtils.cosDeg(0) : null,
+              mathSinDeg0: spineRuntime && spineRuntime.MathUtils
+                ? spineRuntime.MathUtils.sinDeg(0) : null,
               matrixA: bone.a,
               matrixB: bone.b,
               matrixC: bone.c,
