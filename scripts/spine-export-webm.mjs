@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { trimBlackLead } from './lib/black-lead.mjs';
 import { collectionPathForUpload, entryForUpload } from './resolve-library.mjs';
+import { resolveSourceProofBundle } from './lib/source-proof-bundle.mjs';
 import { detectSkeletonVersion } from './spine-version-detect.mjs';
 import { readSpineSkeletonDocument } from './lib/spine-skeleton-document.mjs';
 import { spinePlayerConfigKeys } from './lib/spine-player-config.mjs';
@@ -113,7 +114,13 @@ function findSetDirectories(baseDir, depth = 0) {
     .flatMap(e => findSetDirectories(path.join(baseDir, e.name), depth + 1));
 }
 
-const previewDir = path.join(repoRoot, uploadPath);
+const sourceProofBundle = resolveSourceProofBundle(repoRoot, entry);
+const previewDir = sourceProofBundle.complete
+  ? path.join(repoRoot, sourceProofBundle.previewPath)
+  : path.join(repoRoot, uploadPath);
+if (sourceProofBundle.complete) {
+  console.error('SOURCE_PROOF_BUNDLE_VERIFIED=1 FILES=' + sourceProofBundle.files.length);
+}
 // The source upload is immutable. Create a byte-identical temporary .skel
 // alias only when the misnamed .json has a genuine Spine binary header.
 const removeTemporaryBinaryAliases=prepareBinaryJsonSkeletonAliases(previewDir);
