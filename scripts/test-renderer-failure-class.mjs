@@ -207,6 +207,9 @@ assert.ok(!exporter.includes('page.screenshot('),
   'capture only the player canvas, not the full page');
 assert.doesNotMatch(exporter,/SPINE_SCREENSHOT_JPEG_BASE64|diagnosticScreenshot/,
   "private preview pixels must never be embedded in public GitHub Actions logs");
+assert.ok(exporter.includes("window.__lookupRuntimeAtlas"), "atlas diagnostics must support the runtime-specific AssetManager lookup API");
+assert.ok(exporter.includes("window.__applyDeclaredBoundsViewport"), "invalid runtime viewports must fall back to declared source bounds");
+assert.ok(exporter.includes("declaredBounds: window.__declaredSkeletonBounds"), "runtime diagnostics must preserve the source bounds separately from runtime-computed bounds");
 assert.ok(exporter.includes("sanitizeRuntimeDiagnostics(runtimeDiagnostics)"),
   "runtime diagnostics must be reduced to safe counts and dimensions before logging");
 assert.ok(exporter.includes("const skinCandidates = orderedPreviewSkinCandidates(skinConfig)"), "an explicitly configured preview skin is tried before the runtime default");
@@ -293,6 +296,46 @@ assert.deepEqual(
   { viewport: null, fallbackApplied: false, reason: "declared-bounds-unavailable" },
   "invalid viewport must remain blocked when source bounds are unavailable"
 );
+
+const slot35Diagnostics = sanitizeRuntimeDiagnostics({
+  selectedAnimation: "IdleAnim",
+  trackAnimation: "IdleAnim",
+  defaultSkin: "default",
+  activeSkin: "default",
+  attachedSlots: [{
+    boneActive: true,
+    isRegionAttachment: true,
+    worldVertices: [1, 2, 3, 4],
+  }],
+  bones: [{ active: true }, { active: false }, { active: true }],
+  bounds: { x: 0, y: 0, width: 0, height: 0 },
+  declaredBounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+  atlasPages: [{ textureLoaded: true, textureWidth: 898, textureHeight: 898 }],
+  atlasLookupMethod: "get",
+  assetErrors: { "/private/source/path.png": "load failed" },
+  assetManager: { toLoad: 0, loaded: 3, loadingComplete: true },
+  viewport: { x: -304.64, y: -47, width: 614, height: 1342 },
+  viewportFallbackApplied: true,
+  viewportFallbackReason: "declared-skeleton-bounds",
+});
+assert.equal(slot35Diagnostics.boneCount, 3,
+  "bone diagnostics must count the complete skeleton, not a hard-coded sample of bone names");
+assert.equal(slot35Diagnostics.activeBoneCount, 2);
+assert.equal(slot35Diagnostics.activeAttachedSlotCount, 1);
+assert.equal(slot35Diagnostics.renderableAttachmentCount, 1);
+assert.equal(slot35Diagnostics.atlasLookupMethod, "get");
+assert.equal(slot35Diagnostics.atlasPageCount, 1);
+assert.equal(slot35Diagnostics.loadedAtlasPageCount, 1);
+assert.equal(slot35Diagnostics.assetErrorCount, 1,
+  "AssetManager.getErrors() is an object map, not an array");
+assert.equal(slot35Diagnostics.assetManager.loadingComplete, true);
+assert.equal(slot35Diagnostics.declaredBounds.width, 614);
+assert.equal(slot35Diagnostics.viewport.valid, true);
+assert.equal(slot35Diagnostics.viewportFallbackApplied, true);
+assert.equal(slot35Diagnostics.viewportFallbackReason, "declared-skeleton-bounds");
+assert.doesNotMatch(JSON.stringify(slot35Diagnostics), /private\/source\/path/,
+  "runtime diagnostics must continue to redact source paths");
+
 console.log("PASS legacy atlas lookup and declared-bounds viewport fallback");
 
 const fallbackFromNullViewport = resolveRuntimeViewport(
