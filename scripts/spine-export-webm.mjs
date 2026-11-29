@@ -1100,6 +1100,45 @@ try {
     console.error('PLAYER_READY=1');
     console.error(Array.isArray(skin) ? 'SOURCE_SKIN_MODE=explicit-composite' : 'SOURCE_SKIN_MODE=default');
     console.error('SOURCE_SKIN_FALLBACK=runtime-discovered');
+    const runtimeReadyDiagnostics = await page.evaluate(() => {
+      const p = window.__exportPlayer;
+      const lookup = p && p.assetManager && p.config && p.config.atlasUrl &&
+        typeof window.__lookupRuntimeAtlas === 'function'
+        ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
+        : { atlas: null, lookupMethod: 'unavailable' };
+      const pages = lookup.atlas && Array.isArray(lookup.atlas.pages)
+        ? lookup.atlas.pages.map(page => ({
+            name: page.name || '',
+            width: page.width || 0,
+            height: page.height || 0,
+            textureLoaded: Boolean(page.texture),
+            textureWidth: page.texture && page.texture._image
+              ? (page.texture._image.naturalWidth || page.texture._image.width || 0) : 0,
+            textureHeight: page.texture && page.texture._image
+              ? (page.texture._image.naturalHeight || page.texture._image.height || 0) : 0,
+            glTextureCreated: Boolean(page.texture && page.texture.texture),
+          }))
+        : [];
+      return {
+        atlasLookupMethod: lookup.lookupMethod,
+        atlasPages: pages,
+        assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
+        assetManager: p && p.assetManager ? {
+          toLoad: p.assetManager.getToLoad ? p.assetManager.getToLoad() : null,
+          loaded: p.assetManager.getLoaded ? p.assetManager.getLoaded() : null,
+          loadingComplete: p.assetManager.isLoadingComplete ? p.assetManager.isLoadingComplete() : null,
+        } : null,
+        viewportFallbackApplied: Boolean(window.__viewportFallbackApplied),
+        viewportFallbackReason: window.__viewportFallbackReason || 'not-needed',
+        declaredBounds: window.__declaredSkeletonBounds || null,
+        viewport: p && p.currentViewport ? {
+          x: p.currentViewport.x, y: p.currentViewport.y,
+          width: p.currentViewport.width, height: p.currentViewport.height,
+        } : null,
+        canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
+      };
+    });
+    console.error('SPINE_RUNTIME_READY_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeReadyDiagnostics)));
 
     const runtimeAnimations = await page.evaluate(() => window.__animationNames || []);
     const pinnedAnimation = resolvePreviewAnimation(
