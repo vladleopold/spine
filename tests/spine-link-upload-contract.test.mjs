@@ -30,3 +30,9 @@ test('permanent /p/:id links resolve the current sharded library folder', () => 
   assert.equal(page?.destination, '/api/github-preview?entry=:id');
   assert.match(fs.readFileSync(new URL('../api/github-preview.js', import.meta.url), 'utf8'), /resolveEntryPath\(settings, entryId\)/);
 });
+
+test('licensed project export requires an explicit protected repository target', () => {
+  assert.match(api, /const exportRepository = String\\(process\\.env\\.SPINE_LICENSED_EXPORT_REPO \\|\\| ''\\)/);
+  assert.match(api, /if \\(!exportRepository\\)[\\s\\S]*?SPINE_LICENSED_EXPORT_REPO must explicitly target the protected private exporter repository/);
+  assert.doesNotMatch(api, /SPINE_LICENSED_EXPORT_REPO \\|\\| `\\$\\{settings\\.owner\\}\\/\\$\\{settings\\.repo\\}`/);
+});
