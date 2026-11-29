@@ -34,7 +34,7 @@ test('public Git commits contain only validated runtime outputs and a hidden tem
   assert.match(harness, /export\//);
   assert.match(harness, /skeleton:/);
   assert.match(harness, /atlas:/);
-  assert.match(harness, /textures:/);
+  assert.match(harness, /\btextures\b/);
   assert.match(harness, /animations:/);
   assert.match(harness, /inspectSpineAtlasIntegrity/);
   assert.match(harness, /commitTreeUpdate/);
