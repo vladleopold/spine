@@ -1116,7 +1116,7 @@ try {
     }
     targetAnimation = pinnedAnimation;
     console.error('SPINE_SELECTED_ANIMATION_B64=' + Buffer.from(targetAnimation, 'utf8').toString('base64'));
-    const runtimeReadyDiagnostics = await page.evaluate(name => {
+    const runtimeReadyDiagnostics = await page.evaluate(({ name, deep }) => {
       const p = window.__exportPlayer;
       const skeleton = p && p.skeleton;
       const data = skeleton && skeleton.data || p && p.skeletonData;
@@ -1224,6 +1224,33 @@ try {
         }
       } catch {}
       const animatedPose = collectPose();
+      let noIkPose = null;
+      let noIkDiagnosticError = false;
+      if (deep && skeleton && Array.isArray(skeleton.ikConstraints)) {
+        const constraints = skeleton.ikConstraints;
+        const originalActive = constraints.map(constraint => Boolean(constraint.active));
+        try {
+          constraints.forEach(constraint => { constraint.active = false; });
+          if (typeof skeleton.updateCache === 'function') skeleton.updateCache();
+          if (typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+          skeleton.updateWorldTransform();
+          if (p && p.animationState) p.animationState.apply(skeleton);
+          skeleton.updateWorldTransform();
+          noIkPose = collectPose();
+        } catch {
+          noIkDiagnosticError = true;
+        } finally {
+          constraints.forEach((constraint, index) => { constraint.active = originalActive[index]; });
+          try {
+            if (typeof skeleton.updateCache === 'function') skeleton.updateCache();
+            if (typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+            if (p && p.animationState) p.animationState.apply(skeleton);
+            skeleton.updateWorldTransform();
+          } catch {
+            noIkDiagnosticError = true;
+          }
+        }
+      }
       const animation = data && typeof data.findAnimation === 'function'
         ? data.findAnimation(name) : null;
       const track = p && p.animationState && p.animationState.getCurrent
@@ -1276,6 +1303,8 @@ try {
         attachedSlots: animatedPose && animatedPose.attachedSlots || [],
         drawOrderCount: animatedPose && animatedPose.drawOrderCount || 0,
         setupPose,
+        noIkPose,
+        noIkDiagnosticError,
         animationDuration: animation && Number(animation.duration) || 0,
         timelineCount: animation && Array.isArray(animation.timelines) ? animation.timelines.length : 0,
         skeletonScale: skeleton ? { x: skeleton.scaleX, y: skeleton.scaleY } : null,
@@ -1299,7 +1328,7 @@ try {
           width: p.currentViewport.width, height: p.currentViewport.height,
         } : null,
       };
-    }, targetAnimation);
+    }, { name: targetAnimation, deep: process.env.SPINE_DIAGNOSTICS === '1' });
     console.error('SPINE_RUNTIME_READY_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeReadyDiagnostics)));
     if (!availableAnimations.length) availableAnimations.push(...runtimeAnimations);
     animDuration = await page.evaluate(() => window.__animDuration || 0);
