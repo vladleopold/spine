@@ -44,3 +44,19 @@ test('full export pushes detached-checkout commits with an explicit main refspec
   assert.match(fullExportWorkflow, /git push origin HEAD:main/);
   assert.doesNotMatch(fullExportWorkflow, /git push origin main/);
 });
+
+test('licensed export cannot silently pass when editor secrets are missing', () => {
+  const preflight = workflow.indexOf('name: Require licensed Spine Editor credentials');
+  const queue = workflow.indexOf('name: Select authorized project from public storage queue');
+  assert.ok(preflight >= 0, 'credential preflight step must exist');
+  assert.ok(queue > preflight, 'credential preflight must run before queue selection');
+  assert.match(workflow, /SPINE_LICENSE/);
+  assert.match(workflow, /SPINE_LINUX_URL/);
+  assert.match(workflow, /Licensed Spine Editor credentials are missing/);
+});
+
+test('empty queue is explicitly reported as no-work, not confused with an export', () => {
+  assert.ok(workflow.includes('name: Report empty queue as NO_WORK'));
+  assert.ok(workflow.includes("steps.pick.outputs.found != 'true'"));
+  assert.ok(workflow.includes('NO_WORK: no pending Spine project was selected'));
+});
