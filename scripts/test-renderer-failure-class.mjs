@@ -26,6 +26,23 @@ const safeRuntimeDiagnostics=sanitizeRuntimeDiagnostics({
 assert.equal(safeRuntimeDiagnostics.selectedAnimationPresent,true);
 assert.equal(safeRuntimeDiagnostics.attachedSlotCount,1);
 assert.equal(safeRuntimeDiagnostics.canvas.width,960);
+const slot35Input = {
+  attachedSlots: [{
+    slotIndex: 35, attachment: 'private-attachment',
+    attachmentType: 'RegionAttachment', worldVertices: [10,20,30,20,30,40,10,40],
+    slotColor: { a: 1 }, attachmentColor: { a: 0.5 },
+    regionSize: { width: 64, height: 32 }, pageTextureLoaded: true, glTextureCreated: true,
+  }],
+};
+const slot35Safe = sanitizeRuntimeDiagnostics(slot35Input);
+assert.equal(slot35Safe.slotDiagnostics[0].index,35);
+assert.equal(slot35Safe.slotDiagnostics[0].hasAttachment,true);
+assert.equal(slot35Safe.slotDiagnostics[0].attachmentType,'region');
+assert.equal(slot35Safe.slotDiagnostics[0].worldVertexCount,8);
+assert.deepEqual(slot35Safe.slotDiagnostics[0].worldBounds,{minX:10,minY:20,maxX:30,maxY:40});
+assert.equal(slot35Safe.slotDiagnostics[0].attachmentAlpha,0.5);
+assert.equal(slot35Safe.slotDiagnostics[0].pageTextureLoaded,true);
+assert.doesNotMatch(JSON.stringify(slot35Safe),/private-attachment/);
 assert.doesNotMatch(JSON.stringify(safeRuntimeDiagnostics),/private-animation-name|private-skin-name|private-slot|private-attachment|private-bone|private-atlas-page|secret\.png/);
 
 const hugeLogDir=fs.mkdtempSync(path.join(os.tmpdir(),"spine-renderer-log-"));
