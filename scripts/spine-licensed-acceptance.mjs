@@ -97,7 +97,7 @@ async function github(pathname, init = {}) {
   throw new Error('GitHub request retry attempts exhausted: ' + method + ' ' + pathname);
 }
 
-async function latestRootState() {
+async function latestRootState(preferredCollection = '') {
   const ref = await github('/git/refs/heads/main');
   const headSha = String(ref?.object?.sha || '');
   assert.ok(headSha, 'could not read main branch head');
@@ -108,7 +108,13 @@ async function latestRootState() {
   const folders = (rootTree.tree || [])
     .filter(entry => entry.type === 'tree' && /^library(?:_\d+)?$/.test(entry.path))
     .sort((a, b) => b.path.localeCompare(a.path, undefined, { numeric: true }));
-  for (const folder of folders) {
+  const selectedFolders = preferredCollection
+    ? folders.filter(folder => folder.path === preferredCollection)
+    : folders;
+  if (preferredCollection && selectedFolders.length === 0) {
+    throw new Error('Original storage collection disappeared before cleanup: ' + preferredCollection);
+  }
+  for (const folder of selectedFolders) {
     const tree = await github('/git/trees/' + folder.sha);
     const indexEntry = (tree.tree || []).find(entry => entry.type === 'blob' && entry.path === 'index.json');
     if (!indexEntry) continue;
@@ -353,8 +359,10 @@ async function verifyPublicPlayer(entry) {
 }
 
 async function cleanupTemporaryProject() {
+  const targetCollection = collection;
+  assert.ok(targetCollection, 'temporary project storage collection was not recorded');
   for (let attempt = 0; attempt < 7; attempt++) {
-    const state = await latestRootState();
+    const state = await latestRootState(targetCollection);
     const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
     if (folderTree.truncated) throw new Error('Cleanup refused: library tree is truncated');
     const entryPresent = state.items.some(item => item?.id === id);
