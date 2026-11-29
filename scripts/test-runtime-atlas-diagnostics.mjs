@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {classifyRuntimeDiagnostics,summarizeRendererLog} from './renderer-failure-class.mjs';
+import {classifyRuntimeDiagnostics,sanitizeRuntimeDiagnostics,summarizeRendererLog} from './renderer-failure-class.mjs';
 
 // Reproduce the observed slot-35 state: skeleton parsed, player ready,
 // but its only atlas page never acquired a texture.
@@ -27,6 +27,17 @@ assert.equal(classifyRuntimeDiagnostics({
   atlasPages:[{textureLoaded:true}],assetErrors:['image decode failed'],
 }),'ATLAS_TEXTURE_LOAD','asset-manager errors must be retained even if a page texture object exists');
 
+const sanitized=sanitizeRuntimeDiagnostics({
+  atlasPages:[{textureLoaded:false}],
+  atlasImageNetwork:{requests:1,responses:[404],failed:0,routeHits:0},
+  privateUrl:'https://private.invalid/source.png',
+});
+assert.deepEqual(sanitized.atlasImageNetwork,{
+  requestCount:1,responseStatuses:[404],failedCount:0,routeHitCount:0,
+});
+assert.equal(JSON.stringify(sanitized).includes('private.invalid'),false,
+  'runtime diagnostics must expose counters, never private asset URLs');
+
 const summarized=summarizeRendererLog([
   'Skeleton: source (v3.8.99)',
   'PLAYER_READY=1',
@@ -40,6 +51,8 @@ assert.equal(summarized.distinctError,'ATLAS_TEXTURE_LOAD',
 const exporterSource=fs.readFileSync(new URL('./spine-export-webm.mjs',import.meta.url),'utf8');
 assert.ok(exporterSource.includes('classifyRuntimeDiagnostics(runtimeDiagnostics)'));
 assert.ok(exporterSource.includes('SPINE_RUNTIME_DIAGNOSTIC_CLASS='));
+assert.ok(exporterSource.includes('atlasImageNetwork.routeHits += 1'));
+assert.ok(exporterSource.includes("page.on('requestfailed'"));
 assert.ok(exporterSource.includes('if (!args.allowVisibleTrackFallback && framePeak < FRAME_PEAK_MIN)'),
   'diagnostics must run for the exact requested animation when fallback is disabled');
 assert.ok(exporterSource.includes('await emitRuntimeDiagnostics();'));
