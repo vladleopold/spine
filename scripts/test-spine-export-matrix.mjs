@@ -294,8 +294,10 @@ assert.match(workflow, /ARTIFACT_FILE_COUNT/);
 
 // A push caused only by workflow/test maintenance must not rebuild the historical
 // preview index. Rebuild validation is required when index inputs or shards change.
-assert.ok(validationJob.includes('GITHUB_EVENT_BEFORE'),
-  'push validation must compare the index inputs against the previous commit');
+assert.ok(validationJob.includes('PUSH_BASE_SHA: ${{ github.event.before }}'),
+  'push validation must use the previous commit from the push event');
+assert.ok(validationJob.includes('INDEX_BASE_SHA="$PUSH_BASE_SHA"'),
+  'push validation must compare against the push event base commit');
 assert.ok(validationJob.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH'),
   'unrelated pushes must skip the historical index regeneration check');
 
