@@ -23,6 +23,8 @@ on:
       - scripts/repair-latest-twenty-previews.mjs
       - scripts/verify-latest-twenty-live.mjs
       - scripts/lib/spine-link-page-preview.mjs
+      - scripts/lib/public-page-preview-audit.mjs
+      - tests/public-page-preview-audit.test.mjs
       - scripts/lib/public-preview-target.mjs
       - scripts/test-spine-link-page-preview.mjs
       - api/github-preview.js
@@ -125,6 +127,7 @@ jobs:
             /.github/workflows/spine-export-all.yml
             /.github/workflows/spine-export-full.yml
             /scripts/
+            /tests/public-page-preview-audit.test.mjs
             /scripts/source-skeleton-choice.mjs
             /library/index.json
             /library_*/index.json
@@ -161,6 +164,7 @@ jobs:
           node --check api/github-preview.js
           node --check scripts/repair-latest-twenty-previews.mjs
           node --check scripts/verify-latest-twenty-live.mjs
+          node --test tests/public-page-preview-audit.test.mjs
           node scripts/test-spine-link-page-preview.mjs
           node --check scripts/verify-preview-motion.mjs
           node scripts/test-preview-motion.mjs
@@ -594,6 +598,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/verify-latest-twenty-live.mjs
+            /scripts/lib/public-page-preview-audit.mjs
             /scripts/lib/spine-link-page-preview.mjs
             /scripts/lib/public-preview-target.mjs
             /scripts/test-spine-link-page-preview.mjs
