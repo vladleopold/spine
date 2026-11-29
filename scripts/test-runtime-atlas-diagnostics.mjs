@@ -18,6 +18,9 @@ assert.equal(classifyRuntimeDiagnostics({
 assert.equal(classifyRuntimeDiagnostics({
   atlasPages:[{textureLoaded:true}],assetErrors:[],
 }),'NONE','do not label a fully loaded atlas as a texture-load failure');
+assert.equal(classifyRuntimeDiagnostics({
+  atlasPages:[{textureLoaded:false,rendererObjectPresent:true}],assetErrors:[],
+}),'NONE','Spine runtimes may attach the page texture through rendererObject');
 
 assert.equal(classifyRuntimeDiagnostics({
   atlasPages:[],assetErrors:[],
@@ -28,6 +31,8 @@ assert.equal(classifyRuntimeDiagnostics({
 }),'ATLAS_TEXTURE_LOAD','asset-manager errors must be retained even if a page texture object exists');
 
 const sanitized=sanitizeRuntimeDiagnostics({
+  atlasInspectionAvailable:true,
+  atlasInspectionError:false,
   atlasPages:[{textureLoaded:false,textureFieldPresent:true,rendererObjectPresent:false,rendererObjectType:'undefined',textureType:'undefined'}],
   atlasImageNetwork:{requests:1,responses:[404],failed:0,routeHits:0},
   privateUrl:'https://private.invalid/source.png',
@@ -35,6 +40,8 @@ const sanitized=sanitizeRuntimeDiagnostics({
 assert.deepEqual(sanitized.atlasImageNetwork,{
   requestCount:1,responseStatuses:[404],failedCount:0,routeHitCount:0,
 });
+assert.equal(sanitized.atlasInspectionAvailable,true);
+assert.equal(sanitized.atlasInspectionError,false);
 assert.equal(sanitized.atlasPageTextureFieldCount,1);
 assert.equal(sanitized.atlasPageRendererObjectCount,0);
 assert.deepEqual(sanitized.atlasPageRendererObjectTypes,['undefined']);
