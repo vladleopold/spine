@@ -44,7 +44,8 @@ test('dispatches the existing licensed exporter using the in-repository Actions 
 });
 
 test('waits for actual licensed export artifacts and validates Spine 4.3 output', () => {
-  assert.match(harness, /conversionStatus\s*===\s*'ready'/);
+  assert.ok(harness.includes("const status = String(current.entry.conversionStatus || 'missing')"));
+  assert.ok(harness.includes("if (status === 'ready') return current"));
   assert.ok(harness.includes('entry.skeleton'));
   assert.ok(harness.includes('entry.atlas'));
   assert.ok(harness.includes('entry.textures'));
