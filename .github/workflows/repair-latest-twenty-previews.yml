@@ -73,6 +73,7 @@ on:
       - scripts/test-public-index-fetch.mjs
       - scripts/lib/atlas-source-integrity.mjs
       - scripts/test-atlas-source-integrity.mjs
+      - scripts/test-atlas-source-diagnostics.mjs
       - api/github-upload.js
       - scripts/lib/spine-export-entry.mjs
       - scripts/test-upload-default-animation.mjs
