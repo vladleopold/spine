@@ -48,7 +48,9 @@ test('rebind missing project images to uploaded images/ and retry the real CLI w
     writeFileSync(cli, `#!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
-const out = process.argv[process.argv.indexOf('--output') + 1];
+const args = process.argv.slice(2);
+if (args[0] === '--install') process.exit(0);
+const out = args[args.indexOf('--output') + 1];
 const counter = process.env.FAKE_SPINE_COUNTER;
 const n = Number(fs.existsSync(counter) ? fs.readFileSync(counter, 'utf8') : 0) + 1;
 fs.writeFileSync(counter, String(n));
