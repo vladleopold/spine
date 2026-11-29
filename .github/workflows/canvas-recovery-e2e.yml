@@ -249,7 +249,7 @@ jobs:
           render_code=$?
           set -e
           node scripts/renderer-failure-class.mjs "$RUNNER_TEMP/slot35-render.log"
-          grep -E '^SPINE_RUNTIME_DIAGNOSTIC_CLASS=|^SPINE_RUNTIME_DIAGNOSTICS=' "$RUNNER_TEMP/slot35-render.log" || true
+          grep -E 'SPINE_RUNTIME_DIAGNOSTIC_CLASS=|SPINE_RUNTIME_DIAGNOSTICS=' "$RUNNER_TEMP/slot35-render.log" || true
           if (( render_code == 0 )); then
             test -s "$RUNNER_TEMP/slot35.webm"
             echo "SLOT35_RENDERED_WITH_DEFAULT_SKIN"
