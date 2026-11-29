@@ -579,7 +579,7 @@ jobs:
       PUBLISHED_SHA: ${{ needs.publish.outputs.published_sha }}
     if: always() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -588,6 +588,7 @@ jobs:
           sparse-checkout: |
             /scripts/verify-latest-twenty-live.mjs
             /scripts/lib/spine-link-page-preview.mjs
+            /scripts/test-spine-link-page-preview.mjs
             /scripts/repair-manifest-guard.mjs
             /scripts/lib/fetch-public-index.mjs
             /scripts/mask-preview-manifest.mjs
@@ -604,10 +605,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Install Chromium for hydrated public-page verification
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.59.1
+          npx playwright install --with-deps chromium
       - name: Verify every selected public media response after publication
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/verify-latest-twenty-live.mjs
+        run: |
+          node --check scripts/verify-latest-twenty-live.mjs
+          node scripts/test-spine-link-page-preview.mjs
+          node scripts/verify-latest-twenty-live.mjs
   dispatch-next-batch:
     needs: [inventory, render, publish, verify-production]
     # The 15-minute cadence only checks the newest 50. The daily cadence and

@@ -2,7 +2,8 @@
 // Independent verification against the *published* gallery, not CI metadata.
 // Only aggregated counts are emitted: never print original filenames or pixels.
 import {previewSourceFingerprint} from './repair-manifest-guard.mjs';
-import {pageContainsPublishedPreview} from './lib/spine-link-page-preview.mjs';
+import {pageHasPublishedPreviewSource} from './lib/spine-link-page-preview.mjs';
+import {chromium} from 'playwright';
 const repo='vladleopold/spine';
 const publishedSha=String(process.env.PUBLISHED_SHA||'');
 if(!/^[a-f0-9]{40}$/i.test(publishedSha))throw new Error('Missing immutable published commit SHA');
@@ -77,6 +78,8 @@ async function exactMediaFilesExist(work){
   }catch{return false;}
 }
 let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1365,height:900}});
 for(const work of snapshot){
   const index=await getIndex(work.basePath);
   const matching=index.filter(e=>e.id===work.id);
@@ -153,12 +156,19 @@ for(const work of snapshot){
   verifiedMedia+=checks.filter(Boolean).length;
   let pageReady=false;
   try{
-    const page=await fetch('https://spine-link.vercel.app/p/'+encodeURIComponent(work.id),{
-      signal:AbortSignal.timeout(30000),cache:'no-store',
-      headers:{'Cache-Control':'no-cache'},
+    const response=await page.goto('https://spine-link.vercel.app/p/'+encodeURIComponent(work.id),{
+      waitUntil:'domcontentloaded',timeout:30000,
     });
-    const html=page.ok?await page.text():'';
-    pageReady=page.ok&&pageContainsPublishedPreview(html,work.previewPath);
+    if(response?.ok()){
+      // The public page is hydrated client-side. Wait for the real video DOM
+      // instead of requiring a <video> tag in the server-rendered app shell.
+      await page.locator('video').first().waitFor({state:'attached',timeout:15000});
+      const sources=await page.locator('video').evaluateAll((videos)=>videos.flatMap((video)=>[
+        video.currentSrc,video.src,video.getAttribute('src'),
+        ...Array.from(video.querySelectorAll('source'),(source)=>source.getAttribute('src')),
+      ]).filter(Boolean));
+      pageReady=pageHasPublishedPreviewSource(sources,work.previewPath);
+    }
   }catch{}
   if(pageReady)verifiedPages++;
   if(checks.every(Boolean)&&pageReady)ready++;
@@ -168,6 +178,7 @@ for(const work of snapshot){
 const renderableCandidates=snapshot.filter(work=>work.ready===true).length;
 const inventoryBlocked=snapshot.length-renderableCandidates;
 const expectedMedia=claimedReady*fields.length;
+await browser.close();
 console.log('LATEST_PRODUCTION_MEDIA_AUDIT='+JSON.stringify({limit:repairLimit,
   total:snapshot.length,renderableCandidates,inventoryBlocked,ready,blocked,failed,mediaVerified:verifiedMedia,
   expectedMedia,pagesVerified:verifiedPages,mutatedSource
