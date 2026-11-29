@@ -50,7 +50,6 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const pages=list(diagnostics.atlasPages);
   const bones=list(diagnostics.bones);
   const viewport=diagnostics.viewport;
-  const safeName=value=>typeof value==="string"?value.slice(0,64):"";
   const viewportValid=Boolean(viewport&&
     Number.isFinite(Number(viewport.x))&&Number.isFinite(Number(viewport.y))&&
     numeric(viewport.width)>0&&numeric(viewport.height)>0);
@@ -80,9 +79,11 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     worldVertexErrorCount:slots.filter(slot=>Boolean(slot?.worldVertexError)).length,
     zeroAlphaSlotCount:slots.filter(slot=>Number.isFinite(Number(slot?.slotAlpha))&&Number(slot.slotAlpha)<=0).length,
     zeroAlphaAttachmentCount:slots.filter(slot=>Number.isFinite(Number(slot?.attachmentAlpha))&&Number(slot.attachmentAlpha)<=0).length,
-    attachmentDiagnostics:slots.slice(0,64).map(slot=>({
-      slot:safeName(slot?.slot),attachment:safeName(slot?.attachment),
-      attachmentType:safeName(slot?.attachmentType),bone:safeName(slot?.bone),
+    attachmentDiagnostics:slots.slice(0,64).map((slot,index)=>({
+      index:numeric(slot?.slotIndex??index),
+      boneIndex:numeric(slot?.boneIndex),
+      attachmentType:["RegionAttachment","MeshAttachment","ClippingAttachment","BoundingBoxAttachment","PathAttachment","PointAttachment"].includes(slot?.attachmentType)
+        ? slot.attachmentType : "unknown",
       boneActive:Boolean(slot?.boneActive),
       isRegionAttachment:Boolean(slot?.isRegionAttachment),
       isMeshAttachment:Boolean(slot?.isMeshAttachment),
@@ -100,8 +101,8 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     boneCount:bones.length,
     activeBoneCount:bones.filter(bone=>Boolean(bone?.active)).length,
     nonFiniteBoneCount:bones.filter(bone=>bone?.finite===false).length,
-    boneDiagnostics:bones.slice(0,64).map(bone=>({
-      name:safeName(bone?.name),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
+    boneDiagnostics:bones.slice(0,64).map((bone,index)=>({
+      index:numeric(bone?.index??index),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
       worldX:numeric(bone?.worldX),worldY:numeric(bone?.worldY),
       scaleX:numeric(bone?.scaleX),scaleY:numeric(bone?.scaleY),
     })),
