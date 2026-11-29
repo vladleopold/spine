@@ -147,7 +147,7 @@ jobs:
           SPINE_REPAIR_LIMIT: ${{ github.event_name == 'pull_request' && '20' || inputs.limit || '50' }}
           SPINE_REPAIR_OFFSET: ${{ github.event_name == 'pull_request' && '0' || inputs.offset || '0' }}
           SPINE_REPAIR_SKIP_LIVE: ${{ github.event_name == 'pull_request' && '1' || '0' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           node scripts/repair-latest-twenty-previews.mjs matrix >> "$GITHUB_OUTPUT"
@@ -611,7 +611,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify every selected public media response after publication
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --check scripts/verify-latest-twenty-live.mjs
           node scripts/test-spine-link-page-preview.mjs
