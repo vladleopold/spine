@@ -7,6 +7,7 @@ on:
       - "scripts/spine-export-webm.mjs"
       - "scripts/lib/spine-runtime-diagnostics.mjs"
       - "scripts/test-renderer-failure-class.mjs"
+      - "scripts/test-slot35-runtime-diagnostics.mjs"
       - "scripts/lib/spine-player-runtime-assets.mjs"
       - "scripts/lib/spine-player-config.mjs"
       - "public/vendor-spine-player-3.8.js"
@@ -60,15 +61,14 @@ jobs:
             --fps=30 \
             --output=/tmp/slot35-ranger-IdleAnim.webm 2>&1 | tee /tmp/slot35-render.log
           test -s /tmp/slot35-ranger-IdleAnim.webm
+          node scripts/test-slot35-runtime-diagnostics.mjs /tmp/slot35-render.log
           grep -q 'SPINE_RUNTIME_READY_DIAGNOSTICS=' /tmp/slot35-render.log
           grep -q 'LEGACY_SPINE38_CURVE_ARRAYS_NORMALIZED=116' /tmp/slot35-render.log
           grep -q '"atlasLookupMethod":"get"' /tmp/slot35-render.log
           grep -q '"loadedAtlasPageCount":1' /tmp/slot35-render.log
-          grep -q '"viewportFallbackApplied":true' /tmp/slot35-render.log
-          grep -q '"viewportFallbackReason":"declared-skeleton-bounds"' /tmp/slot35-render.log
           grep -q '"valid":true' /tmp/slot35-render.log
           grep -q '"noIkPose":{' /tmp/slot35-render.log
-          echo "PASS slot 35 local WebM render; atlas page loaded and declared-bounds viewport fallback applied"
+          echo "PASS slot 35 local WebM render; finite transforms, atlas, viewport and visible motion verified"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
