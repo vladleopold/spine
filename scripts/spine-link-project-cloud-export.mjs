@@ -7,6 +7,7 @@ import path from 'node:path';
 import { parseMissingImageAttachments, runLicensedSpineExport } from './spine-editor-export.mjs';
 import { conversionExitCode } from './spine-link-project-status.mjs';
 import { fetchWithGitHubRetry } from './github-api-retry.mjs';
+import { fetchPublicStorageRead } from './github-public-storage-read.mjs';
 import { inspectSpineAtlasIntegrity } from './lib/spine-atlas-integrity.mjs';
 
 const eventPath = process.env.GITHUB_EVENT_PATH;
@@ -42,16 +43,23 @@ if (!project.startsWith(folder + path.sep) || !images.startsWith(folder + path.s
 
 const apiRoot = 'https://api.github.com/repos/' + repo;
 async function api(method, url, body) {
-  const response = await fetchWithGitHubRetry(fetch, apiRoot + url, {
-    method,
-    headers: {
-      Authorization: 'Bearer ' + token,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json',
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const headers = {
+    Authorization: 'Bearer ' + token,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json',
+  };
+  const response = String(method).toUpperCase() === 'GET'
+    ? await fetchPublicStorageRead(apiRoot + url, {
+        headers,
+        signal: AbortSignal.timeout(30000),
+        fetchImpl: (requestUrl, options) => fetchWithGitHubRetry(fetch, requestUrl, options),
+      })
+    : await fetchWithGitHubRetry(fetch, apiRoot + url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error('GitHub ' + method + ' ' + url + ': ' + response.status + ' ' + String(data.message || '').slice(0,100));
