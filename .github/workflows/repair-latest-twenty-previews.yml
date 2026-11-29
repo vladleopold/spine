@@ -14,6 +14,8 @@ on:
     paths:
       - scripts/repair-latest-70-trigger.json
       - scripts/spine-export-webm.mjs
+      - api/github-preview.js
+      - scripts/lib/public-preview-target.mjs
       - .github/workflows/repair-latest-twenty-previews.yml
   pull_request:
     paths:
@@ -21,7 +23,9 @@ on:
       - scripts/repair-latest-twenty-previews.mjs
       - scripts/verify-latest-twenty-live.mjs
       - scripts/lib/spine-link-page-preview.mjs
+      - scripts/lib/public-preview-target.mjs
       - scripts/test-spine-link-page-preview.mjs
+      - api/github-preview.js
       - scripts/test-repair-latest-twenty.mjs
       - scripts/test-preview-ready-state.mjs
       - scripts/lib/preview-ready-state.mjs
@@ -111,6 +115,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /api/github-upload.js
+            /api/github-preview.js
             /.github/workflows/repair-last-ten-previews.yml
             /.github/workflows/repair-latest-twenty-previews.yml
             /.github/workflows/repair-reported-previews.yml
@@ -153,6 +158,7 @@ jobs:
         run: |
           node scripts/repair-latest-twenty-previews.mjs matrix >> "$GITHUB_OUTPUT"
           node --check api/github-upload.js
+          node --check api/github-preview.js
           node --check scripts/repair-latest-twenty-previews.mjs
           node --check scripts/verify-latest-twenty-live.mjs
           node scripts/test-spine-link-page-preview.mjs
