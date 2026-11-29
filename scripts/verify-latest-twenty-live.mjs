@@ -162,7 +162,7 @@ for(const work of snapshot){
       // instead of requiring a <video> tag in the server-rendered app shell.
       await page.locator('video').first().waitFor({state:'attached',timeout:15000});
       const sources=await page.locator('video').evaluateAll((videos)=>videos.flatMap((video)=>[
-        video.currentSrc,video.getAttribute('src'),
+        video.currentSrc,video.src,video.getAttribute('src'),
         ...Array.from(video.querySelectorAll('source'),(source)=>source.getAttribute('src')),
       ]).filter(Boolean));
       pageReady=pageHasPublishedPreviewSource(sources,work.previewPath);
