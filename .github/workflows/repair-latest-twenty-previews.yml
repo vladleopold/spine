@@ -30,6 +30,8 @@ on:
       - scripts/test-renderer-failure-class.mjs
       - scripts/test-preview-motion.mjs
       - scripts/spine-export-webm.mjs
+      - scripts/render-work.mjs
+      - scripts/test-render-work-preview-frame-count.mjs
       - scripts/lib/spine-player-canvas.mjs
       - scripts/test-canvas-fallback.mjs
       - scripts/lib/spine-runtime-skeleton-url.mjs
@@ -175,6 +177,7 @@ jobs:
           node scripts/test-public-index-fetch.mjs
           node scripts/test-repair-manifest-guard.mjs
           node scripts/test-preview-log-privacy.mjs
+          node scripts/test-render-work-preview-frame-count.mjs
           echo "LATEST50_INVENTORY_VALID"
       - uses: actions/upload-artifact@v4
         with:
