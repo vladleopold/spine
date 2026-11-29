@@ -319,7 +319,7 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
     attachmentAlpha: 1,
   }],
   bones: [
-    { name: "BodyBone", active: true, finite: true, worldX: 10, worldY: 20, scaleX: 1, scaleY: 1 },
+    { name: "BodyBone", active: true, finite: true, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
     { name: "HeadBone", active: false, finite: false, worldX: Number.NaN, worldY: 0, scaleX: 1, scaleY: 1 },
     { name: "RootBone", active: true, finite: true, worldX: 0, worldY: 0, scaleX: 1, scaleY: 1 },
   ],
@@ -372,6 +372,8 @@ assert.equal(slot35Diagnostics.timelineCount, 12);
 assert.equal(slot35Diagnostics.drawOrderCount, 19);
 assert.deepEqual(slot35Diagnostics.skeletonScale, { x: 1, y: 1 });
 assert.equal(slot35Diagnostics.boneDiagnostics[1].index, 1);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].rotation, 94.46);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].dataRotation, 94.46);
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
 
