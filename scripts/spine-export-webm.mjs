@@ -1207,12 +1207,18 @@ try {
             }))
           : [];
         const bounds = { x: offset.x, y: offset.y, width: size.x, height: size.y };
+        const updateCache = Array.isArray(skeleton._updateCache) ? skeleton._updateCache : [];
         return {
           bounds,
           boundsFinite: [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite),
           bones,
           attachedSlots,
           drawOrderCount: Array.isArray(skeleton.drawOrder) ? skeleton.drawOrder.length : 0,
+          updateCacheLength: updateCache.length,
+          updateCacheBoneCount: skeleton.bones.filter(bone => updateCache.includes(bone)).length,
+          updateCacheIncludesFirstChild: Boolean(skeleton.bones[1] && updateCache.includes(skeleton.bones[1])),
+          updateCacheResetLength: Array.isArray(skeleton.updateCacheReset) ? skeleton.updateCacheReset.length : 0,
+          sortedBoneCount: skeleton.bones.filter(bone => Boolean(bone.sorted)).length,
         };
       };
 
@@ -1240,6 +1246,7 @@ try {
       } catch {}
       const animatedPose = collectPose();
       let noIkPose = null;
+      let manualNoIkPose = null;
       let noIkDiagnosticError = false;
       if (deep && skeleton && Array.isArray(skeleton.ikConstraints)) {
         const constraints = skeleton.ikConstraints;
@@ -1252,6 +1259,10 @@ try {
           if (p && p.animationState) p.animationState.apply(skeleton);
           skeleton.updateWorldTransform();
           noIkPose = collectPose();
+          for (const bone of skeleton.bones) {
+            if (bone && bone.active && typeof bone.updateWorldTransform === 'function') bone.updateWorldTransform();
+          }
+          manualNoIkPose = collectPose();
         } catch {
           noIkDiagnosticError = true;
         } finally {
@@ -1327,6 +1338,7 @@ try {
         drawOrderCount: animatedPose && animatedPose.drawOrderCount || 0,
         setupPose,
         noIkPose,
+        manualNoIkPose,
         noIkDiagnosticError,
         animationDuration: animation && Number(animation.duration) || 0,
         timelineCount: animation && Array.isArray(animation.timelines) ? animation.timelines.length : 0,
