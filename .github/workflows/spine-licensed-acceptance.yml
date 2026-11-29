@@ -1,0 +1,93 @@
+name: Spine licensed export acceptance • in-repository Actions token
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/spine-licensed-acceptance.yml
+      - scripts/spine-licensed-acceptance.mjs
+      - tests/spine-licensed-acceptance.test.mjs
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/spine-licensed-acceptance.yml
+      - scripts/spine-licensed-acceptance.mjs
+      - tests/spine-licensed-acceptance.test.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Verify direct Actions-token acceptance contract
+        run: node --test tests/spine-licensed-acceptance.test.mjs
+
+  acceptance:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      SPINE_SITE_ORIGIN: https://spine-link.vercel.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+      - name: Install Chromium and Linux dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Fetch official Spine 4.3 Spineboy fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch 4.3 https://github.com/EsotericSoftware/spine-runtimes.git "$RUNNER_TEMP/spine-runtimes"
+          test -s "$RUNNER_TEMP/spine-runtimes/examples/spineboy/spineboy-ess.spine"
+          test -s "$RUNNER_TEMP/spine-runtimes/examples/spineboy/license.txt"
+          test "$(find "$RUNNER_TEMP/spine-runtimes/examples/spineboy/images" -maxdepth 1 -type f | wc -l)" -ge 30
+          echo "SPINE_FIXTURE_DIR=$RUNNER_TEMP/spine-runtimes/examples/spineboy" >> "$GITHUB_ENV"
+      - name: Run real licensed export and player acceptance
+        id: e2e
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          set +e
+          timeout --signal=TERM --kill-after=30s 40m node scripts/spine-licensed-acceptance.mjs 2>&1 | tee artifacts/spine-licensed-acceptance.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Spine licensed export acceptance failed (exit $status)"
+            exit "$status"
+          fi
+      - name: Upload diagnostics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spine-licensed-acceptance-${{ github.run_id }}
+          path: artifacts/spine-licensed-acceptance.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Acceptance summary
+        if: always()
+        run: |
+          {
+            echo "## Spine licensed export acceptance"
+            echo
+            echo "- Storage writes and repository dispatch: automatic GitHub Actions token."
+            echo "- Licensed Editor credentials: read only by the existing public exporter workflow."
+            echo "- Acceptance requires Spine 4.3 JSON, atlas, textures, unchanged source bytes, desktop/mobile canvas playback and cleanup."
+            echo "- Diagnostics contain no tokens or licensed credential values."
+          } >> "$GITHUB_STEP_SUMMARY"
