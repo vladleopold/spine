@@ -4,7 +4,7 @@ import { createSign, generateKeyPairSync } from 'node:crypto';
 import { verifyGitHubActionsOidcToken } from '../lib/github-actions-oidc.js';
 
 const EXPECTED = {
-  audience: 'spine-link-export-publisher',
+  audience: 'spine-link-export-credentials',
   repository: 'vladleopold/spine',
   repositoryId: '1224577144',
   workflowRef: 'vladleopold/spine/.github/workflows/spine-link-project-export.yml@refs/heads/main',
