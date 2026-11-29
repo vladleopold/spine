@@ -1,16 +1,9 @@
-name: Spine-Link project export • public Ubuntu executor
+name: Spine-Link project export code validation
 
+# The public spine repository is the source-asset store and code-validation
+# repository only. Licensed Editor execution is dispatched to the protected
+# repository selected by SPINE_LICENSED_EXPORT_REPO (3Spine-core).
 on:
-  repository_dispatch:
-    types: [spine-project-export]
-  workflow_dispatch:
-    inputs:
-      upload_id:
-        description: "Optional upload ID (empty selects the newest pending project)"
-        required: false
-        type: string
-  schedule:
-    - cron: '17 * * * *'
   pull_request:
     paths:
       - '.github/workflows/spine-link-project-export.yml'
@@ -44,15 +37,13 @@ on:
       - 'scripts/test-spine-link-public-export-workflow.mjs'
       - 'tests/spine-link-project-queue.test.mjs'
       - 'tests/spine-editor-export.test.mjs'
-      - 'library_*/index.json'
-      - 'library_*/**/*.spine'
 
 permissions:
   contents: read
 
 concurrency:
-  group: spine-link-project-export-${{ github.event_name == 'pull_request' && github.ref || 'queue' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: spine-link-project-export-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -85,124 +76,3 @@ jobs:
           node --check api/github-upload.js
           node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs
 
-  licensed-project-export:
-    name: Licensed Spine-Link project export • public Ubuntu 24.04
-    needs: validate
-    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-    runs-on: ubuntu-24.04
-    environment: Production
-    timeout-minutes: 35
-    permissions:
-      contents: write
-    env:
-      STORAGE_GITHUB_TOKEN: ${{ github.token }}
-      SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-      SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
-      SPINE_SITE_ORIGIN: https://spine-link.vercel.app
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /scripts/
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - name: Select authorized project from public storage queue
-        id: pick
-        env:
-          REQUESTED_UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.upload_id || '' }}
-        run: node scripts/spine-link-project-queue.mjs
-      - name: Report licensed Editor credential readiness
-        if: always()
-        env:
-          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-          SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -n "${SPINE_LICENSE:-}" && -n "${SPINE_LINUX_URL:-}" ]]; then
-            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true"
-            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false"
-            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false" >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Licensed Spine Editor credentials are unavailable to this workflow; eligible source projects will be held as needs-editor."
-          fi
-      - name: Report empty queue as NO_WORK
-        if: steps.pick.outputs.found != 'true'
-        run: |
-          {
-            echo "## Spine-Link licensed export"
-            echo ""
-            echo "NO_WORK: no pending Spine project was selected."
-            echo "This run did not perform a licensed export and is not export acceptance."
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Checkout only the selected project and its images
-        if: steps.pick.outputs.found == 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: vladleopold/spine
-          ref: main
-          token: ${{ github.token }}
-          path: storage
-          persist-credentials: false
-          sparse-checkout: |
-            ${{ steps.pick.outputs.uploadPath }}
-          sparse-checkout-cone-mode: true
-      - name: Verify selected source project and image directory
-        if: steps.pick.outputs.found == 'true'
-        env:
-          UPLOAD_PATH: ${{ steps.pick.outputs.uploadPath }}
-          PROJECT_FILE: ${{ steps.pick.outputs.projectFile }}
-        run: |
-          set -euo pipefail
-          test -s "storage/$UPLOAD_PATH/$PROJECT_FILE"
-          test -d "storage/$UPLOAD_PATH/images"
-      - name: Install licensed Spine 4.3.26 Linux Editor
-        if: steps.pick.outputs.found == 'true'
-        env:
-          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-          SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
-        run: |
-          set -euo pipefail
-          if [ -z "$SPINE_LICENSE" ] || [ -z "$SPINE_LINUX_URL" ]; then
-            echo "Licensed Editor secrets are not configured; conversion will be recorded as needs-editor."
-            exit 0
-          fi
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils \
-            libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
-          curl --fail --location --silent --show-error --max-time 600 --retry 2 \
-            -A 'Mozilla/5.0 (X11; Linux x86_64)' "$SPINE_LINUX_URL" \
-            -o "$RUNNER_TEMP/spine-linux.gz"
-          gzip -t "$RUNNER_TEMP/spine-linux.gz"
-          mkdir -p "$RUNNER_TEMP/spine"
-          gzip -dc "$RUNNER_TEMP/spine-linux.gz" | tar -xf - -C "$RUNNER_TEMP/spine"
-          SPINE_CLI="$RUNNER_TEMP/spine/Spine/Spine.sh"
-          test -x "$SPINE_CLI"
-          echo "SPINE_CLI=$SPINE_CLI" >> "$GITHUB_ENV"
-      - name: Export actual Spine JSON, atlas and texture pages
-        if: steps.pick.outputs.found == 'true'
-        env:
-          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}/storage
-          SPINE_UPLOAD_ID: ${{ steps.pick.outputs.uploadId }}
-          SPINE_UPLOAD_PATH: ${{ steps.pick.outputs.uploadPath }}
-          SPINE_PROJECT_FILE: ${{ steps.pick.outputs.projectFile }}
-          SPINE_SITE_ORIGIN: https://spine-link.vercel.app
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          GALLIUM_DRIVER: llvmpipe
-        run: |
-          set -euo pipefail
-          xvfb-run -a -s '-screen 0 1600x1000x24' \
-            node scripts/spine-link-project-cloud-export.mjs
-      - name: Deactivate licensed Spine session on the ephemeral public runner
-        if: ${{ always() && steps.pick.outputs.found == 'true' }}
-        env:
-          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-        run: |
-          if [ -n "${SPINE_CLI:-}" ] && [ -x "$SPINE_CLI" ]; then
-            timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
-          fi
