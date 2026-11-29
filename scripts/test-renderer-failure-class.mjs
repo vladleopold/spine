@@ -401,6 +401,11 @@ assert.equal(slot35Diagnostics.noIkDiagnosticError, false);
 assert.deepEqual(slot35Diagnostics.setupPose, {
   bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
   boundsFinite: true,
+  updateCacheLength: 29,
+  updateCacheBoneCount: 27,
+  updateCacheIncludesFirstChild: true,
+  updateCacheResetLength: 0,
+  sortedBoneCount: 27,
   boneCount: 2,
   activeBoneCount: 2,
   nonFiniteBoneCount: 0,
