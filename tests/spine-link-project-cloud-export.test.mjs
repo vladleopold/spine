@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('missing licensed Editor persists needs-editor and never publishes export artifacts', () => {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-needs-editor-'));
+  try {
+    const uploadId = 'fixture-upload-001';
+    const uploadPath = 'library_01/' + uploadId;
+    const storageRoot = path.join(temporaryRoot, 'storage');
+    const projectFolder = path.join(storageRoot, uploadPath);
+    fs.mkdirSync(path.join(projectFolder, 'images'), { recursive: true });
+    fs.writeFileSync(path.join(projectFolder, 'fixture.spine'), 'fixture-only Spine source');
+    const capturePath = path.join(temporaryRoot, 'github-api-calls.json');
+
+    const env = {
+      ...process.env,
+      STORAGE_GITHUB_TOKEN: 'test-only-token',
+      SPINE_LICENSE: '',
+      SPINE_CLI: '',
+      SPINE_STORAGE_WORKSPACE: storageRoot,
+      SPINE_UPLOAD_ID: uploadId,
+      SPINE_UPLOAD_PATH: uploadPath,
+      SPINE_PROJECT_FILE: 'fixture.spine',
+      SPINE_SITE_ORIGIN: 'https://spine-link.vercel.app',
+      MOCK_GITHUB_CAPTURE: capturePath,
+    };
+    delete env.GITHUB_EVENT_PATH;
+
+    const result = spawnSync(process.execPath, [
+      '--import',
+      path.join(repoRoot, 'tests/helpers/mock-github-storage-api.mjs'),
+      path.join(repoRoot, 'scripts/spine-link-project-cloud-export.mjs'),
+    ], {
+      cwd: repoRoot,
+      env,
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+
+    assert.ifError(result.error);
+    assert.equal(result.status, 78,
+      'missing Editor must persist needs-editor and return EX_CONFIG\n' +
+      String(result.stdout || '') + '\n' + String(result.stderr || ''));
+    assert.match(result.stdout, /Spine project conversion status: needs-editor files: 0/);
+    assert.equal(fs.existsSync(path.join(projectFolder, 'export')), false,
+      'missing Editor must not create an export directory');
+
+    const captured = JSON.parse(fs.readFileSync(capturePath, 'utf8'));
+    const blobWrites = captured.calls.filter(call =>
+      call.method === 'POST' && call.pathname.endsWith('/git/blobs'));
+    assert.equal(blobWrites.length, 1, 'only the updated storage index may be written');
+    const updatedIndex = JSON.parse(
+      Buffer.from(blobWrites[0].body.content, 'base64').toString('utf8'),
+    );
+    assert.equal(updatedIndex[0].conversionStatus, 'needs-editor');
+    assert.equal(updatedIndex[0].conversionError,
+      'Licensed Spine Editor 4.3.26 cloud exporter is not configured');
+    assert.equal(updatedIndex[0].skeleton, undefined);
+    assert.equal(updatedIndex[0].atlas, undefined);
+    assert.equal(updatedIndex[0].textures, undefined);
+    assert.ok(captured.calls.some(call =>
+      call.method === 'PATCH' && call.pathname.endsWith('/git/refs/heads/main')),
+    'needs-editor status must be committed to the storage branch');
+    assert.equal(captured.calls.some(call =>
+      call.method === 'POST' && call.pathname.endsWith('/dispatches')),
+    false, 'video rendering must not be dispatched for a non-export');
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
