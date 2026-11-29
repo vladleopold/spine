@@ -101,7 +101,7 @@ test('accepts ordinary texture attachments whose atlas regions are present', () 
     'bounds: 0, 0, 64, 64',
     'FX/sleeve',
     'bounds: 64, 0, 64, 64',
-  ].join('\\n');
+  ].join('\n');
 
   const result = inspectSpineAtlasIntegrity(skeleton, atlas);
   assert.equal(result.ok, true);
@@ -137,7 +137,7 @@ test('rejects sequence attachments when one or more numbered atlas regions are m
     'bounds: 16, 0, 16, 16',
     'FX_1/spark_03',
     'bounds: 32, 0, 16, 16',
-  ].join('\\n');
+  ].join('\n');
 
   const result = inspectSpineAtlasIntegrity(skeleton, atlas);
   assert.equal(result.ok, false);
@@ -165,7 +165,7 @@ test('supports object-shaped skins and ignores attachments that do not reference
     'format: RGBA8888',
     'filter: Linear, Linear',
     'repeat: none',
-  ].join('\\n');
+  ].join('\n');
 
   const result = inspectSpineAtlasIntegrity(skeleton, atlas);
   assert.equal(result.ok, true);
@@ -194,7 +194,7 @@ test('reports every missing sequence frame but caps diagnostic examples', () => 
     'format: RGBA8888',
     'filter: Linear, Linear',
     'repeat: none',
-  ].join('\\n'));
+  ].join('\n'));
 
   assert.equal(result.ok, false);
   assert.equal(result.missingCount, 60);
