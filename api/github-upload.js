@@ -389,9 +389,10 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
       !/^[^/\\\x00-\x1f\x7f]+\.spine$/i.test(projectFile)) {
     throw badRequest('Invalid Spine project export metadata');
   }
-  const exportRepository = String(
-    process.env.SPINE_LICENSED_EXPORT_REPO || `${settings.owner}/${settings.repo}`,
-  ).trim();
+  const exportRepository = String(process.env.SPINE_LICENSED_EXPORT_REPO || '').trim();
+  if (!exportRepository) {
+    throw new Error('SPINE_LICENSED_EXPORT_REPO must explicitly target the protected private exporter repository');
+  }
   const repositoryMatch = exportRepository.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
   if (!repositoryMatch || repositoryMatch[1] === '.' || repositoryMatch[2] === '.') {
     throw new Error('SPINE_LICENSED_EXPORT_REPO must be an owner/repository pair');
