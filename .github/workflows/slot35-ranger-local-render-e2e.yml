@@ -61,6 +61,7 @@ jobs:
             --output=/tmp/slot35-ranger-IdleAnim.webm 2>&1 | tee /tmp/slot35-render.log
           test -s /tmp/slot35-ranger-IdleAnim.webm
           grep -q 'SPINE_RUNTIME_READY_DIAGNOSTICS=' /tmp/slot35-render.log
+          grep -q 'LEGACY_SPINE38_CURVE_ARRAYS_NORMALIZED=116' /tmp/slot35-render.log
           grep -q '"atlasLookupMethod":"get"' /tmp/slot35-render.log
           grep -q '"loadedAtlasPageCount":1' /tmp/slot35-render.log
           grep -q '"viewportFallbackApplied":true' /tmp/slot35-render.log
