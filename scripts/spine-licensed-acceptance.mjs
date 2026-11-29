@@ -18,6 +18,8 @@ const repo = process.env.GITHUB_REPOSITORY || '';
 assert.equal(repo, 'vladleopold/spine', 'acceptance is restricted to its storage repository');
 const token = String(process.env.GITHUB_TOKEN || '');
 assert.ok(token, 'GitHub Actions token is unavailable');
+// Keep the repository-write token out of the licensed Editor child process.
+delete process.env.GITHUB_TOKEN;
 const license = String(process.env.SPINE_LICENSE || '').trim();
 const cli = String(process.env.SPINE_CLI || '');
 assert.ok(license, 'SPINE_LICENSE is not configured');
