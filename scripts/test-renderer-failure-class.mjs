@@ -310,7 +310,7 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   bones: [{ active: true }, { active: false }, { active: true }],
   bounds: { x: 0, y: 0, width: 0, height: 0 },
   declaredBounds: { x: -304.64, y: -47, width: 614, height: 1342 },
-  atlasPages: [{ textureLoaded: true, textureWidth: 898, textureHeight: 898 }],
+  atlasPages: [{ width: 898, height: 898, textureLoaded: true, textureWidth: 898, textureHeight: 898, glTextureCreated: true }],
   atlasLookupMethod: "get",
   assetErrors: { "/private/source/path.png": "load failed" },
   assetManager: { toLoad: 0, loaded: 3, loadingComplete: true },
