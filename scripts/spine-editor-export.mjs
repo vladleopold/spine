@@ -75,14 +75,28 @@ export function runLicensedSpineExport({ cli, project, output, images, workspace
   if (!fs.statSync(project).isFile()) throw new Error('Spine project file is missing');
   if (!fs.statSync(images).isDirectory()) throw new Error('Uploaded images/ directory is missing');
 
-  const args = ['--update', '4.3.26', '--input', project, '--output', output, '--export', 'json+pack'];
-  const execute = () => spawnSync(cli, args, {
-    input: license + '\n',
+  const processEnv = {
+    ...process.env,
+    ...env,
+    LIBGL_ALWAYS_SOFTWARE: process.env.LIBGL_ALWAYS_SOFTWARE || '1',
+  };
+  const processOptions = {
     timeout: timeoutMs,
     encoding: 'utf8',
     maxBuffer: 4 * 1024 * 1024,
-    env: { ...process.env, ...env, LIBGL_ALWAYS_SOFTWARE: process.env.LIBGL_ALWAYS_SOFTWARE || '1' },
-  });
+    env: processEnv,
+  };
+
+  // Activate this ephemeral runner using Spine's documented unattended CLI.
+  // Keep the activation code out of stdin for the subsequent export process.
+  const activation = spawnSync(cli, ['--install', license], processOptions);
+  if (activation.error || activation.status !== 0) {
+    const exit = activation.status ?? activation.error?.message ?? 'unknown';
+    throw new Error('Spine Editor activation failed, exit ' + String(exit));
+  }
+
+  const args = ['--update', '4.3.26', '--input', project, '--output', output, '--export', 'json+pack'];
+  const execute = () => spawnSync(cli, args, processOptions);
   fs.mkdirSync(output, { recursive: true });
   let result = execute();
   let combined = String(result.stdout || '') + '\n' + String(result.stderr || '');
