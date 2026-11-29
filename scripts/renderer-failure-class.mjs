@@ -64,6 +64,22 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     x:numeric(value.x),y:numeric(value.y),
     width:numeric(value.width),height:numeric(value.height),
   }:null;
+  const summarizePose=pose=>{
+    if(!pose||typeof pose!=="object")return null;
+    const poseBones=list(pose.bones);
+    const poseSlots=list(pose.attachedSlots);
+    return {
+      bounds:safeBounds(pose.bounds)||{x:0,y:0,width:0,height:0},
+      boundsFinite:Boolean(pose.boundsFinite),
+      boneCount:poseBones.length,
+      activeBoneCount:poseBones.filter(bone=>Boolean(bone?.active)).length,
+      nonFiniteBoneCount:poseBones.filter(bone=>bone?.finite===false).length,
+      attachedSlotCount:poseSlots.length,
+      nonFiniteWorldVertexCount:poseSlots.reduce((total,slot)=>total+
+        list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,0),
+      worldVertexErrorCount:poseSlots.filter(slot=>Boolean(slot?.worldVertexError)).length,
+    };
+  };
   return {
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
@@ -104,11 +120,14 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     boneDiagnostics:bones.slice(0,64).map((bone,index)=>({
       index:numeric(bone?.index??index),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
       worldX:numeric(bone?.worldX),worldY:numeric(bone?.worldY),
+      rotation:numeric(bone?.rotation),shearX:numeric(bone?.shearX),shearY:numeric(bone?.shearY),
+      dataRotation:numeric(bone?.dataRotation),dataShearX:numeric(bone?.dataShearX),dataShearY:numeric(bone?.dataShearY),
       scaleX:numeric(bone?.scaleX),scaleY:numeric(bone?.scaleY),
     })),
     animationDuration:numeric(diagnostics.animationDuration),
     timelineCount:numeric(diagnostics.timelineCount),
     drawOrderCount:numeric(diagnostics.drawOrderCount),
+    setupPose:summarizePose(diagnostics.setupPose),
     skeletonScale:diagnostics.skeletonScale?{
       x:numeric(diagnostics.skeletonScale.x),y:numeric(diagnostics.skeletonScale.y),
     }:null,
