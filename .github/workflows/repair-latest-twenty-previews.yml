@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - scripts/repair-latest-70-trigger.json
+      - scripts/spine-export-webm.mjs
       - .github/workflows/repair-latest-twenty-previews.yml
   pull_request:
     paths:
