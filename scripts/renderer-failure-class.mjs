@@ -152,6 +152,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     drawOrderCount:numeric(diagnostics.drawOrderCount),
     setupPose:summarizePose(diagnostics.setupPose),
     noIkPose:summarizePose(diagnostics.noIkPose),
+    noIkDiagnosticError:Boolean(diagnostics.noIkDiagnosticError),
     skeletonScale:diagnostics.skeletonScale?{
       x:numeric(diagnostics.skeletonScale.x),y:numeric(diagnostics.skeletonScale.y),
     }:null,
