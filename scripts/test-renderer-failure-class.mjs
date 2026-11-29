@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { classifyFfmpegFailure, classifyRendererError, summarizeRendererLog, readRendererLogSample, sanitizeRuntimeDiagnostics, readRendererLogExcerpt } from "./renderer-failure-class.mjs";
+import { lookupRuntimeAtlas, resolveRuntimeViewport } from "./lib/spine-runtime-diagnostics.mjs";
 
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libwebp'"), "FFMPEG_WEBP_ENCODER_UNAVAILABLE");
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libvpx-vp9'"), "FFMPEG_VP9_ENCODER_UNAVAILABLE");
@@ -243,3 +244,54 @@ console.log("PASS renderer stage diagnostics distinguish player-ready from invis
   }
 }
 
+
+
+// Regression: Spine 3.8's AssetManager exposes get(), not require().
+// Atlas diagnostics must not report a false missing texture page for legacy runtimes.
+const rangerAtlas = {
+  pages: [{
+    name: "Ranger.png",
+    texture: { _image: { naturalWidth: 898, naturalHeight: 898 }, texture: {} },
+  }],
+};
+assert.deepEqual(
+  lookupRuntimeAtlas({ get: (url) => url === "Ranger.atlas" ? rangerAtlas : null }, "Ranger.atlas"),
+  { atlas: rangerAtlas, lookupMethod: "get" },
+  "legacy Spine 3.8 AssetManager.get must resolve the atlas"
+);
+assert.deepEqual(
+  lookupRuntimeAtlas({ require: (url) => url === "Ranger.atlas" ? rangerAtlas : null }, "Ranger.atlas"),
+  { atlas: rangerAtlas, lookupMethod: "require" },
+  "newer runtime AssetManager.require must remain supported"
+);
+assert.equal(
+  lookupRuntimeAtlas({}, "Ranger.atlas").lookupMethod,
+  "unavailable",
+  "unsupported asset-manager APIs must be reported explicitly"
+);
+
+// Regression: Spine 3.8.11-beta produced a sentinel viewport (-200000000)
+// even though the JSON skeleton declared valid dimensions.
+const rangerViewport = resolveRuntimeViewport(
+  { x: 0, y: 0, width: -200000000, height: -200000000, padLeft: 0, padRight: 0, padTop: 0, padBottom: 0 },
+  { x: -304.64, y: -47, width: 614, height: 1342 }
+);
+assert.equal(rangerViewport.fallbackApplied, true);
+assert.equal(rangerViewport.reason, "declared-skeleton-bounds");
+assert.deepEqual(rangerViewport.viewport, {
+  x: -304.64, y: -47, width: 614, height: 1342,
+  padLeft: 85.96000000000001, padRight: 85.96000000000001,
+  padTop: 187.88, padBottom: 187.88,
+});
+const validViewport = { x: 10, y: 20, width: 300, height: 400, padLeft: 1, padRight: 2, padTop: 3, padBottom: 4 };
+assert.deepEqual(
+  resolveRuntimeViewport(validViewport, { x: 0, y: 0, width: 614, height: 1342 }),
+  { viewport: validViewport, fallbackApplied: false, reason: "current-viewport-valid" },
+  "valid animation-specific viewports must not be replaced"
+);
+assert.deepEqual(
+  resolveRuntimeViewport({ width: -200000000, height: -200000000 }, { width: 0, height: 0 }),
+  { viewport: null, fallbackApplied: false, reason: "declared-bounds-unavailable" },
+  "invalid viewport must remain blocked when source bounds are unavailable"
+);
+console.log("PASS legacy atlas lookup and declared-bounds viewport fallback");
