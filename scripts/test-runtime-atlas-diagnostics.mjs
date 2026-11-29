@@ -59,5 +59,9 @@ assert.ok(exporterSource.includes("page.on('requestfailed'"));
 assert.ok(exporterSource.includes('if (!args.allowVisibleTrackFallback && framePeak < FRAME_PEAK_MIN)'),
   'diagnostics must run for the exact requested animation when fallback is disabled');
 assert.ok(exporterSource.includes('await emitRuntimeDiagnostics();'));
+assert.ok(exporterSource.includes('p.assetManager.get(p.config.atlasUrl)'),
+  'Spine 3.8 atlas inspection must use AssetManager.get');
+assert.ok(!exporterSource.includes('p.assetManager.require(p.config.atlasUrl)'),
+  'unsupported require() must not fabricate an atlas page failure');
 
 console.log('PASS runtime atlas diagnostics distinguish page-load failure from invisible animation');
