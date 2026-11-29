@@ -96,11 +96,31 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Require licensed Spine Editor credentials
+        env:
+          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
+          SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SPINE_LICENSE" ] || [ -z "$SPINE_LINUX_URL" ]; then
+            echo "::error::Licensed Spine Editor credentials are missing. Configure SPINE_LICENSE and SPINE_LINUX_URL as repository Actions secrets."
+            exit 1
+          fi
+          echo "Licensed Spine Editor credentials are present."
       - name: Select authorized project from public storage queue
         id: pick
         env:
           REQUESTED_UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.upload_id || '' }}
         run: node scripts/spine-link-project-queue.mjs
+      - name: Report empty queue as NO_WORK
+        if: steps.pick.outputs.found != 'true'
+        run: |
+          {
+            echo "## Spine-Link licensed export"
+            echo ""
+            echo "NO_WORK: no pending Spine project was selected."
+            echo "This run did not perform a licensed export and is not export acceptance."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Checkout only the selected project and its images
         if: steps.pick.outputs.found == 'true'
         uses: actions/checkout@v7
