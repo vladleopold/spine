@@ -336,7 +336,7 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   },
   timelineDiagnostics: [{
     type: "RotateTimeline", boneIndex: 1, slotIndex: -1,
-    frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0], curves: [0.25, 0, 0.75, 1], curveSample: 0,
+    frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0], curves: [0.25, 0, 0.75, 1], curveSample: 0, framesFinite: true, curvesFinite: true, curveSampleFinite: true,
   }],
   noIkDiagnosticError: false,
   noIkPose: {
@@ -416,6 +416,9 @@ assert.equal(slot35Diagnostics.timelineDiagnostics[0].type, "RotateTimeline");
 assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].frames, [0, 0, 2, -0.05, 4, 0]);
 assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].curves, [0.25, 0, 0.75, 1]);
 assert.equal(slot35Diagnostics.timelineDiagnostics[0].curveSample, 0);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].framesFinite, true);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curvesFinite, true);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curveSampleFinite, true);
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
 
