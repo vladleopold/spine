@@ -60,14 +60,14 @@ export function inspectAtlasSourceBundle(directory, filenames, preferredSkeleton
       const bytes = fs.readFileSync(path.join(directory, name));
       try { return Array.isArray(JSON.parse(bytes.toString('utf8')).bones); }
       catch {
-        if (/^[\\s]*[\\[{]/.test(bytes.subarray(0, 32).toString('latin1'))) return false;
+        if (/^[\s]*[\[{]/.test(bytes.subarray(0, 32).toString('latin1'))) return false;
         return detectBinarySpineVersion(bytes.subarray(0, 512)) !== 'unknown';
       }
     } catch { return false; }
   };
   const preferred = String(preferredSkeleton || '');
   const skeleton = preferred && files.includes(preferred) &&
-    (/\\.skel$/i.test(preferred) || validJsonSkeleton(preferred))
+    (/\.skel$/i.test(preferred) || validJsonSkeleton(preferred))
     ? preferred
     : files.find(name => validJsonSkeleton(name)) || files.find(name => /\.skel$/i.test(name));
 
