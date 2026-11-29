@@ -204,3 +204,30 @@ test('reports every missing sequence frame but caps diagnostic examples', () => 
     'FX_1/spark_08','FX_1/spark_09','FX_1/spark_10','FX_1/spark_11',
   ]);
 });
+
+
+test('normalizes Windows separators and relative attachment paths before atlas comparison', () => {
+  const skeleton = {
+    skins: [{
+      name: 'default',
+      attachments: {
+        body: {
+          torso: { path: ['.', 'images', 'torso.png'].join(String.fromCharCode(92)) },
+        },
+      },
+    }],
+  };
+  const atlas = [
+    'page.png',
+    'size: 64, 64',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+    'images/torso',
+    'bounds: 0, 0, 32, 32',
+  ].join('\\n');
+
+  const result = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.equal(result.ok, true);
+  assert.equal(result.missingCount, 0);
+});
