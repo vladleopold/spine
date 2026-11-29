@@ -225,7 +225,7 @@ test('normalizes Windows separators and relative attachment paths before atlas c
     'repeat: none',
     'images/torso',
     'bounds: 0, 0, 32, 32',
-  ].join('\\n');
+  ].join('\n');
 
   const result = inspectSpineAtlasIntegrity(skeleton, atlas);
   assert.equal(result.ok, true);
