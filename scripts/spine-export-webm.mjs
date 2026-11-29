@@ -1171,15 +1171,21 @@ try {
             skeleton && skeleton.getBounds && skeleton.getBounds(offset, size);
           } catch {}
           let atlasPages = [];
+          let atlasInspectionAvailable = false;
+          let atlasInspectionError = false;
           try {
-            const atlas = p && p.assetManager && p.config && p.config.atlasUrl
-              ? p.assetManager.require(p.config.atlasUrl)
+            const manager = p && p.assetManager;
+            const atlas = manager && p.config && p.config.atlasUrl &&
+              typeof manager.get === 'function'
+              ? manager.get(p.config.atlasUrl)
               : null;
-            atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
+            atlasInspectionAvailable = Boolean(atlas && Array.isArray(atlas.pages));
+            atlasInspectionError = !atlasInspectionAvailable;
+            atlasPages = atlasInspectionAvailable ? atlas.pages.map(page => ({
               name: page.name || '',
               width: page.width || 0,
               height: page.height || 0,
-              textureLoaded: Boolean(page.texture),
+              textureLoaded: Boolean(page.texture || page.rendererObject),
               textureFieldPresent: Object.prototype.hasOwnProperty.call(page, 'texture'),
               rendererObjectPresent: Boolean(page.rendererObject),
               rendererObjectType: typeof page.rendererObject,
@@ -1192,8 +1198,9 @@ try {
                 : 0,
               glTextureCreated: Boolean(page.texture && page.texture.texture),
             })) : [];
-          } catch (error) {
-            atlasPages = [{ error: String(error && error.message || error) }];
+          } catch {
+            atlasInspectionError = true;
+            atlasPages = [];
           }
           try {
             if (p && p.config && p.config.debug) {
@@ -1206,6 +1213,8 @@ try {
             selectedAnimation: window.__selectedAnimation || '',
             trackAnimation: track && track.animation && track.animation.name || '',
             trackTime: track && Number(track.trackTime) || 0,
+            atlasInspectionAvailable,
+            atlasInspectionError,
             defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
