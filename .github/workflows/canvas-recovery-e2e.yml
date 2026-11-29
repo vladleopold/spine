@@ -203,6 +203,8 @@ jobs:
             /scripts/
             /library_02/index.json
             /library_02/Ranger-2026-11-23T21-19-55-600Z/
+            /ari-2026-11-25T03-22-30-920Z/
+            /ranger-2026-11-25T03-20-33-422Z/
             /public/vendor-spine-player-3.8.js
             /public/vendor-spine-player-3.8.css
             /package.json
@@ -221,6 +223,11 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
+      - name: Verify actual source-proof bundles without writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/test-real-source-proof-bundles.mjs
       - name: Fingerprint exact slot-35 source
         id: slot35_source
         shell: bash
