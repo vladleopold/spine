@@ -898,6 +898,27 @@ try {
     reducedMotion: 'no-preference',
   });
   const page = await context.newPage();
+  const atlasImageNetwork = { requests: 0, responses: [], failed: 0, routeHits: 0 };
+  const atlasTextureBasenames = new Set(textureFiles.map(file => path.basename(file)));
+  const isAtlasImageRequest = request => {
+    if (!request || request.resourceType() !== 'image') return false;
+    try {
+      const basename = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() || '');
+      return atlasTextureBasenames.has(basename);
+    } catch { return false; }
+  };
+  page.on('request', request => {
+    if (isAtlasImageRequest(request)) atlasImageNetwork.requests += 1;
+  });
+  page.on('response', response => {
+    if (isAtlasImageRequest(response.request())) {
+      atlasImageNetwork.responses.push(response.status());
+      if (atlasImageNetwork.responses.length > 8) atlasImageNetwork.responses.shift();
+    }
+  });
+  page.on('requestfailed', request => {
+    if (isAtlasImageRequest(request)) atlasImageNetwork.failed += 1;
+  });
   const webglProbe = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
@@ -947,6 +968,7 @@ try {
     const texExt = path.extname(texFile).toLowerCase();
     const texContentType = texExt === '.png' ? 'image/png' : texExt === '.webp' ? 'image/webp' : texExt === '.jpg' || texExt === '.jpeg' ? 'image/jpeg' : 'application/octet-stream';
     await page.route(texUrl, async route => {
+      atlasImageNetwork.routeHits += 1;
       await route.fulfill({
         status: 200,
         contentType: texContentType,
@@ -1242,6 +1264,12 @@ try {
             configuredViewport: p && p.config ? p.config.viewport : null,
           };
         }).catch(error => ({ diagnosticError: String(error && error.message || error) }));
+        runtimeDiagnostics.atlasImageNetwork = {
+          requests: atlasImageNetwork.requests,
+          responses: atlasImageNetwork.responses.slice(),
+          failed: atlasImageNetwork.failed,
+          routeHits: atlasImageNetwork.routeHits,
+        };
         await page.waitForTimeout(250);
         const runtimeDiagnosticClass = classifyRuntimeDiagnostics(runtimeDiagnostics);
         console.error('SPINE_RUNTIME_DIAGNOSTIC_CLASS=' + runtimeDiagnosticClass);
