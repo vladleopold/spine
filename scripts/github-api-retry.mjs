@@ -83,7 +83,7 @@ export async function fetchWithGitHubRetry(fetchImpl, url, init = {}, {
       : delayMs * (2 ** (attempt - 1));
     if (backoff > maxWaitMs) return response;
 
-    await response.body?.cancel?.().catch?.(() => {});
+    try { await response.body?.cancel?.(); } catch {}
     await sleep(backoff);
   }
   throw new Error('GitHub request retry loop exhausted unexpectedly');
