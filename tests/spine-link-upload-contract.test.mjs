@@ -18,6 +18,13 @@ test('new pending Spine source projects are dispatched to the public licensed ex
   assert.match(api, /sourceKind === 'spine-project'/);
 });
 
+test('pending Spine projects dispatch to the separately protected licensed runner repository', () => {
+  assert.match(api, /SPINE_LICENSED_EXPORT_REPO/);
+  assert.match(api, /dispatchOwner/);
+  assert.match(api, /dispatchRepo/);
+  assert.match(api, /event_type:\s*'spine-project-export'/);
+});
+
 test('permanent /p/:id links resolve the current sharded library folder', () => {
   const page = rewrite.rewrites.find(item => item.source === '/p/:id');
   assert.equal(page?.destination, '/api/github-preview?entry=:id');
