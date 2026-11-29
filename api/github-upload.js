@@ -389,8 +389,17 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
       !/^[^/\\\x00-\x1f\x7f]+\.spine$/i.test(projectFile)) {
     throw badRequest('Invalid Spine project export metadata');
   }
+  const exportRepository = String(
+    process.env.SPINE_LICENSED_EXPORT_REPO || `${settings.owner}/${settings.repo}`,
+  ).trim();
+  const repositoryMatch = exportRepository.match(/^([A-Za-z0-9_.-]+)\\/([A-Za-z0-9_.-]+)$/);
+  if (!repositoryMatch || repositoryMatch[1] === '.' || repositoryMatch[2] === '.') {
+    throw new Error('SPINE_LICENSED_EXPORT_REPO must be an owner/repository pair');
+  }
+  const dispatchOwner = repositoryMatch[1];
+  const dispatchRepo = repositoryMatch[2];
   const response = await githubStorageFetch(
-    `https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`,
+    `https://api.github.com/repos/${dispatchOwner}/${dispatchRepo}/dispatches`,
     {
       method: 'POST',
       headers: githubHeaders(settings.token),
@@ -400,7 +409,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
           uploadId: id,
           uploadPath,
           projectFile,
-          origin: String(origin || '').replace(/\/+$/, ''),
+          origin: String(origin || '').replace(/\\/+$/, ''),
         },
       }),
     },
@@ -411,7 +420,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
     console.error(`[UPLOAD] Spine project export dispatch failed: ${response.status} ${text.slice(0, 300)}`);
     return { status: 'failed', httpStatus: response.status, error: text.slice(0, 300) };
   }
-  return { status: 'dispatched', workflow: 'spine-link-project-export', uploadId: id };
+  return { status: 'dispatched', workflow: exportRepository, uploadId: id };
 }
 
 function publicLibraryEntry(origin, entry) {
