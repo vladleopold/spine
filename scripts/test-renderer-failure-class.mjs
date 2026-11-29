@@ -329,6 +329,17 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   timelineCount: 12,
   drawOrderCount: 19,
   skeletonScale: { x: 1, y: 1 },
+  setupPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
   declaredBounds: { x: -304.64, y: -47, width: 614, height: 1342 },
   atlasPages: [{ width: 898, height: 898, textureLoaded: true, textureWidth: 898, textureHeight: 898, glTextureCreated: true }],
   atlasLookupMethod: "get",
@@ -346,6 +357,16 @@ assert.equal(slot35Diagnostics.nonFiniteBoneCount, 1);
 assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
 assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
 assert.equal(slot35Diagnostics.boundsFinite, false);
+assert.deepEqual(slot35Diagnostics.setupPose, {
+  bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+  boundsFinite: true,
+  boneCount: 2,
+  activeBoneCount: 2,
+  nonFiniteBoneCount: 0,
+  attachedSlotCount: 1,
+  nonFiniteWorldVertexCount: 0,
+  worldVertexErrorCount: 0,
+});
 assert.equal(slot35Diagnostics.animationDuration, 4);
 assert.equal(slot35Diagnostics.timelineCount, 12);
 assert.equal(slot35Diagnostics.drawOrderCount, 19);
