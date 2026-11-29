@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/spine-export-webm.mjs \
+          SPINE_DIAGNOSTICS=1 node scripts/spine-export-webm.mjs \
             --upload-id=Ranger-2026-11-23T21-19-55-600Z \
             --animation=IdleAnim \
             --repo-path=. \
@@ -66,6 +66,7 @@ jobs:
           grep -q '"viewportFallbackApplied":true' /tmp/slot35-render.log
           grep -q '"viewportFallbackReason":"declared-skeleton-bounds"' /tmp/slot35-render.log
           grep -q '"valid":true' /tmp/slot35-render.log
+          grep -q '"noIkPose":{' /tmp/slot35-render.log
           echo "PASS slot 35 local WebM render; atlas page loaded and declared-bounds viewport fallback applied"
       - uses: actions/upload-artifact@v4
         if: always()
