@@ -10,12 +10,12 @@ const workflow = fs.readFileSync(
 test('licensed Editor readiness is reported without exposing credential values', () => {
   const step = workflow.indexOf('name: Report licensed Editor credential readiness');
   assert.ok(step >= 0, 'licensed credential readiness must be checked on every export run');
-  const nextStep = workflow.indexOf('\\n      - name:', step + 1);
+  const nextStep = workflow.indexOf('\n      - name:', step + 1);
   const block = workflow.slice(step, nextStep < 0 ? undefined : nextStep);
   assert.ok(block.includes('SPINE_EDITOR_CREDENTIALS_CONFIGURED=true'));
   assert.ok(block.includes('SPINE_EDITOR_CREDENTIALS_CONFIGURED=false'));
   assert.ok(block.includes('if: always()'));
-  assert.doesNotMatch(block, /echo[^\\n]*(?:SPINE_LICENSE|SPINE_LINUX_URL)/);
+  assert.doesNotMatch(block, /echo[^\n]*(?:SPINE_LICENSE|SPINE_LINUX_URL)/);
 });
 
 test('public storage repository directly receives Spine project export dispatches', () => {
