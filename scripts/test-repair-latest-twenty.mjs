@@ -419,7 +419,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
 
   assert.ok(workflowSource.includes('scripts/repair-latest-70-trigger.json'),
     'the explicit repair marker must remain a supported recovery trigger');
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v20-dom-canvas-capture"/,
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v21-compositor-canvas-screenshot"/,
     'a runtime compatibility change must invalidate previous blocked-preview decisions');
 
   assert.ok(workflowSource.includes("cron: '*/15 * * * *'"),
