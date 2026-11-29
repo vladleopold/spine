@@ -413,6 +413,10 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
       `${name} sparse checkout must include the workflow source inspected by the regression test`);
   }
 
+  const pushTriggerBlock = workflowSource.split('  push:\\n')[1]?.split('\\n  pull_request:')[0] || '';
+  assert.ok(pushTriggerBlock.includes('- scripts/spine-export-webm.mjs'),
+    'a changed renderer must immediately enqueue the automated latest-preview recovery sweep');
+
   assert.ok(workflowSource.includes('scripts/repair-latest-70-trigger.json'),
     'the explicit repair marker must remain a supported recovery trigger');
   assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v20-dom-canvas-capture"/,
