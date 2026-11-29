@@ -7,6 +7,7 @@ import { dataScienceSchema, inferDataScienceMetadata } from '../lib/spine-data-s
 import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricIds } from '../lib/spine-metrics.js';
 import { appendAssetVersion, assetVersionForEntry, assetVersionForWebm } from '../lib/asset-version.js';
 import { hasSpineSourceBundle, normalizeSpineExportEntry, resolveSpineExportDispatch, missingAnimationPreviewMetadata } from '../scripts/lib/spine-export-entry.mjs';
+import { fetchWithGitHubRetry, isGitHubRateLimitResponse, githubRateLimitRetryAfterMs } from '../scripts/github-api-retry.mjs';
 
 // ═══════════════ SECURITY: Rate Limiter ═══════════════
 const rateLimitMap = new Map();
@@ -346,7 +347,7 @@ async function dispatchSpineExportWebm(settings, entry, origin) {
   const defaultAnimation = selection.animation;
   const animations = selection.animations;
   try {
-    const response = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`, {
+    const response = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`, {
       method: 'POST',
       headers: githubHeaders(settings.token),
       body: JSON.stringify({
@@ -372,6 +373,45 @@ async function dispatchSpineExportWebm(settings, entry, origin) {
     console.error('[UPLOAD] dispatch workflow exception:', error instanceof Error ? error.message : String(error));
     return { status: 'failed', error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+
+async function dispatchSpineProjectExport(settings, entry, origin) {
+  const id = String(entry?.id || '').trim();
+  const uploadPath = cleanRepoPath(entry?.previewPath || '');
+  const projectFile = String(entry?.projectFile || '').trim();
+  if (entry?.sourceKind !== 'spine-project' || entry?.conversionStatus !== 'pending') {
+    return { status: 'skipped', reason: 'not-a-pending-spine-project' };
+  }
+  if (!SAFE_ID_REGEX.test(id) ||
+      !/^library(?:_\\d+)?\\/[a-zA-Z0-9._-]{1,220}$/.test(uploadPath) ||
+      !uploadPath.endsWith('/' + id) ||
+      !/^[^/\\\\\\x00-\\x1f\\x7f]+\\.spine$/i.test(projectFile)) {
+    throw badRequest('Invalid Spine project export metadata');
+  }
+  const response = await githubStorageFetch(
+    `https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`,
+    {
+      method: 'POST',
+      headers: githubHeaders(settings.token),
+      body: JSON.stringify({
+        event_type: 'spine-project-export',
+        client_payload: {
+          uploadId: id,
+          uploadPath,
+          projectFile,
+          origin: String(origin || '').replace(/\\/+$/, ''),
+        },
+      }),
+    },
+    'dispatching the licensed Spine project exporter',
+  );
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    console.error(`[UPLOAD] Spine project export dispatch failed: ${response.status} ${text.slice(0, 300)}`);
+    return { status: 'failed', httpStatus: response.status, error: text.slice(0, 300) };
+  }
+  return { status: 'dispatched', workflow: 'spine-link-project-export', uploadId: id };
 }
 
 function publicLibraryEntry(origin, entry) {
@@ -440,6 +480,25 @@ function githubHeaders(token) {
     Authorization: `Bearer ${token}`,
     'X-GitHub-Api-Version': '2022-11-28',
   };
+}
+
+const GITHUB_STORAGE_RETRY = { maxAttempts: 3, delayMs: 400, maxWaitMs: 8_000 };
+
+function githubRateLimitFailure(response, operation) {
+  const retryAfterSeconds = Math.max(1, Math.ceil(githubRateLimitRetryAfterMs(response) / 1000));
+  const error = new Error(`GitHub API rate limit while ${operation}; retry after ${retryAfterSeconds}s`);
+  error.statusCode = 503;
+  error.retryAfterSeconds = retryAfterSeconds;
+  error.code = 'GITHUB_API_RATE_LIMIT';
+  return error;
+}
+
+async function githubStorageFetch(url, init = {}, operation = 'accessing storage') {
+  const response = await fetchWithGitHubRetry(fetch, url, init, GITHUB_STORAGE_RETRY);
+  if (await isGitHubRateLimitResponse(response)) {
+    throw githubRateLimitFailure(response, operation);
+  }
+  return response;
 }
 
 function unauthorized(message, statusCode = 401) {
@@ -718,7 +777,7 @@ async function updateDataScienceCatalog(settings, body, entry, commitPrefix, ori
 
 async function getGitHubContent(settings, path) {
   const encodedPath = encodeURIComponent(path).replace(/%2F/g, '/');
-  const response = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}?ref=${encodeURIComponent(settings.branch)}`, {
+  const response = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}?ref=${encodeURIComponent(settings.branch)}`, {
     headers: githubHeaders(settings.token),
   });
 
@@ -731,7 +790,7 @@ async function getGitHubContent(settings, path) {
   // by its SHA so large index.json files are not silently read as empty.
   if (data?.encoding !== 'base64' || !data?.content) {
     if (data?.sha) {
-      const blobResponse = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/git/blobs/${data.sha}`, {
+      const blobResponse = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/git/blobs/${data.sha}`, {
         headers: githubHeaders(settings.token),
       });
       if (blobResponse.ok) {
@@ -742,7 +801,7 @@ async function getGitHubContent(settings, path) {
       }
     }
     if (typeof data?.download_url === 'string' && data.download_url) {
-      const rawResponse = await fetch(data.download_url, { headers: githubHeaders(settings.token) });
+      const rawResponse = await githubStorageFetch(data.download_url, { headers: githubHeaders(settings.token) }, 'reading a raw GitHub asset');
       if (rawResponse.ok) {
         const rawText = await rawResponse.text();
         return { ...data, encoding: 'base64', content: textToBase64(rawText) };
@@ -757,7 +816,7 @@ async function putGitHubContent(settings, path, contentBase64, message, sha, ori
   const normalizedContentBase64 = normalizePreviewHtml(settings, path, contentBase64, origin);
   let currentSha = sha;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}`, {
+    const response = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}`, {
       method: 'PUT',
       headers: {
         ...githubHeaders(settings.token),
@@ -783,7 +842,7 @@ async function putGitHubContent(settings, path, contentBase64, message, sha, ori
     }
     // SHA conflict: re-read the file to get the current SHA and retry
     try {
-      const fresh = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}?ref=${settings.branch}`, {
+      const fresh = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${encodedPath}?ref=${settings.branch}`, {
         headers: githubHeaders(settings.token),
       });
       const freshData = await fresh.json();
@@ -1133,8 +1192,12 @@ export default async function handler(request, response) {
          : [...currentEntries, nextEntry];
       await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
       const dataScience = await updateDataScienceCatalog(settings, body, nextEntry, commitPrefix, origin);
+      const isPendingSpineProject =
+        nextEntry.sourceKind === 'spine-project' && nextEntry.conversionStatus === 'pending';
       const isNewUpload = !existingEntry || existingEntry.webmStatus !== 'ready';
-      const dispatch = isNewUpload ? await dispatchSpineExportWebm(settings, nextEntry, origin) : null;
+      const dispatch = isPendingSpineProject
+        ? await dispatchSpineProjectExport(settings, nextEntry, origin)
+        : isNewUpload ? await dispatchSpineExportWebm(settings, nextEntry, origin) : null;
       return response.status(200).json({ ok: true, indexed: nextEntries.length, dataScience, dispatch });
     }
 
@@ -1563,7 +1626,7 @@ export default async function handler(request, response) {
       const allowed = ['spine-export-all.yml', 'spine-export-webm.yml'];
       if (!allowed.includes(workflow)) throw badRequest('Workflow not allowed');
       auditLogAction('admin-trigger-workflow', adminEmail, { ip: clientIp, workflow, filter_id });
-      const dispatchRes = await fetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`, {
+      const dispatchRes = await githubStorageFetch(`https://api.github.com/repos/${settings.owner}/${settings.repo}/dispatches`, {
         method: 'POST',
         headers: { ...githubHeaders(settings.token), 'Content-Type': 'application/json' },
         body: JSON.stringify({ event_type: 'admin-dispatch', client_payload: { workflow, filter_id } }),
@@ -1665,8 +1728,18 @@ export default async function handler(request, response) {
   } catch (error) {
     const statusCode = Number(error?.statusCode) || 500;
     const message = error instanceof Error ? error.message : 'Upload failed';
+    const retryAfter = Number(error?.retryAfterSeconds) || 0;
     console.error('[UPLOAD] error:', message);
     if (error instanceof Error && error.stack) console.error('[UPLOAD] stack:', error.stack);
+    if (retryAfter > 0) {
+      response.setHeader('Retry-After', String(retryAfter));
+      return response.status(statusCode).json({
+        ok: false,
+        error: message,
+        code: String(error?.code || 'GITHUB_API_RATE_LIMIT'),
+        retryAfter,
+      });
+    }
     return response.status(statusCode).json({ error: message });
   }
 }
