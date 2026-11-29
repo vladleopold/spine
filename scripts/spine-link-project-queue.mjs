@@ -3,6 +3,7 @@
 // Reads immutable project identifiers from the storage index, never executes
 // files supplied by a website as code.
 import fs from 'node:fs/promises';
+import { fetchPublicStorageRead } from './github-public-storage-read.mjs';
 
 export const STORAGE_REPO = 'vladleopold/spine';
 const TOKEN = process.env.STORAGE_GITHUB_TOKEN || '';
@@ -25,13 +26,21 @@ export function eligible(entry, requestedId = '', {
     (status === 'pending' || (status === 'needs-editor' && editorReady) || retryRequested);
 }
 async function api(path) {
-  const response = await fetch(API + path, {
-    headers: { 'Authorization': 'Bearer ' + TOKEN,
-      'Accept': 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28' },
+  const response = await fetchPublicStorageRead(API + path, {
+    headers: {
+      ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) throw new Error('Storage GitHub read HTTP ' + response.status + ' for ' + path);
+  if (!response.ok) {
+    const detail = await response.clone().json()
+      .then(value => typeof value?.message === 'string' ? value.message : '')
+      .catch(() => '');
+    throw new Error('Storage GitHub read HTTP ' + response.status + ' for ' + path +
+      (detail ? ': ' + detail.slice(0, 180) : ''));
+  }
   return response.json();
 }
 async function findNext() {
