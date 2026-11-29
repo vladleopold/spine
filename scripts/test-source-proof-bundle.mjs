@@ -30,7 +30,13 @@ try{
   assert.deepEqual(found.files.map(file=>file.relativePath),['ari/Ari.json']);
 
   // The proof is evidence, not permission to trust absent or altered bytes.
-  fs.writeFileSync(filePath,Buffer.from('{"bones":[]}'));
+  fs.writeFileSync(filePath,Buffer.from('short'));
+  const wrongSize=resolveSourceProofBundle(root,entry);
+  assert.equal(wrongSize.complete,false);
+  assert.equal(wrongSize.reason,'SOURCE_PROOF_SIZE_MISMATCH');
+  const sameSizeTamper=Buffer.from(payload);
+  sameSizeTamper[sameSizeTamper.length-2]^=1;
+  fs.writeFileSync(filePath,sameSizeTamper);
   const tampered=resolveSourceProofBundle(root,entry);
   assert.equal(tampered.complete,false);
   assert.equal(tampered.reason,'SOURCE_PROOF_HASH_MISMATCH');
