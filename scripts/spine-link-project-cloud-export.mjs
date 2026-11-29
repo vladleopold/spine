@@ -7,6 +7,7 @@ import path from 'node:path';
 import { runLicensedSpineExport } from './spine-editor-export.mjs';
 import { conversionExitCode } from './spine-link-project-status.mjs';
 import { fetchWithGitHubRetry } from './github-api-retry.mjs';
+import { inspectSpineAtlasIntegrity } from './lib/spine-atlas-integrity.mjs';
 
 const eventPath = process.env.GITHUB_EVENT_PATH;
 const event = eventPath ? JSON.parse(await fs.readFile(eventPath, 'utf8')) : {};
@@ -118,6 +119,11 @@ if (!projectExists || !imagesExist) {
         if (!pages.length) throw Error('No atlas texture pages');
         const imageNames = new Set(exported.filter(name=>/\.(png|jpe?g|webp)$/i.test(name)));
         for (const page of pages) if (!imageNames.has(page)) throw Error('Missing atlas page: ' + page);
+        const integrity = inspectSpineAtlasIntegrity(skeleton, atlas);
+        if (!integrity.ok) {
+          throw Error('Runtime atlas is missing ' + integrity.missingCount +
+            ' referenced attachment region(s)');
+        }
       } catch(error) {
         status = 'failed'; errorMessage = 'Runtime validation failed: ' + String(error.message || error).slice(0,180);
         exported = [];
