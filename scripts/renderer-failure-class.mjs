@@ -41,6 +41,14 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 }
 
 
+export function classifyRuntimeDiagnostics(diagnostics={}) {
+  const pages=Array.isArray(diagnostics.atlasPages)?diagnostics.atlasPages:[];
+  if(pages.length===0)return 'ATLAS_DIAGNOSTICS_UNAVAILABLE';
+  if(pages.some(page=>!page||!page.textureLoaded))return 'ATLAS_TEXTURE_LOAD';
+  if(Array.isArray(diagnostics.assetErrors)&&diagnostics.assetErrors.length>0)return 'ATLAS_TEXTURE_LOAD';
+  return 'NONE';
+}
+
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
@@ -104,6 +112,7 @@ export function classifyRendererStartupError(text) {
 
 export function classifyRendererError(text) {
   const x=String(text||"").toLowerCase();
+  if(/spine_runtime_diagnostic_class=atlas_texture_load/i.test(x))return "ATLAS_TEXTURE_LOAD";
   if(x.includes("unsupported_spine_3_7_binary_skeleton")||x.includes("spine player 3.7 requires jsonurl"))return "UNSUPPORTED_SPINE_3_7_BINARY_SKELETON";
   if(x.includes("unsupported_spine_export_3_8_75"))return "UNSUPPORTED_SPINE_EXPORT_VERSION";
   if(x.includes("unsupported_spine_web_player_version")||x.includes("no bundled spine web player runtime supports"))return "SKELETON_RUNTIME_VERSION";
