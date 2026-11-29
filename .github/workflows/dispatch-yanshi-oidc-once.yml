@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/dispatch-yanshi-oidc-once.yml
+      - .github/workflows/dispatch-yanshi-oidc-once.disabled
 
 permissions:
   contents: write
