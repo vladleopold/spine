@@ -1,0 +1,54 @@
+name: Legacy Spine 3.7 compatibility check
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/legacy-spine-compatibility-check.yml"
+      - "scripts/test-legacy-spine-compatibility.mjs"
+      - "scripts/spine-version-detect.mjs"
+      - "scripts/lib/spine-skeleton-document.mjs"
+      - "scripts/lib/spine-player-source-support.mjs"
+      - "library_02/index.json"
+      - "library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.skel"
+      - "library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.atlas.txt"
+      - "library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.png"
+      - "library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.skel"
+      - "library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.atlas.txt"
+      - "library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.png"
+      - "library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.skel"
+      - "library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.atlas.txt"
+      - "library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.png"
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/legacy-spine-compatibility-check.yml
+            /scripts/spine-version-detect.mjs
+            /scripts/lib/spine-skeleton-document.mjs
+            /scripts/lib/spine-player-source-support.mjs
+            /scripts/test-legacy-spine-compatibility.mjs
+            /library_02/index.json
+            /library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.skel
+            /library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.atlas.txt
+            /library_02/Spine-animation-2026-11-20T10-13-08-632Z/B507201.png
+            /library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.skel
+            /library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.atlas.txt
+            /library_02/Spine-animation-2026-11-20T10-09-22-192Z/B507201.png
+            /library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.skel
+            /library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.atlas.txt
+            /library_02/Spine-animation-2026-11-20T10-01-52-055Z/B507201.png
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Verify all three legacy source bundles independently
+        run: node scripts/test-legacy-spine-compatibility.mjs
