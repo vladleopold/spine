@@ -1239,7 +1239,6 @@ try {
             defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
-            boneCount: skeleton && Array.isArray(skeleton.bones) ? skeleton.bones.length : 0,
             ...summarizeSpineRuntimeSkeleton(skeleton),
             atlasPages,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
