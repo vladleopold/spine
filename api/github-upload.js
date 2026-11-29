@@ -392,7 +392,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
   const exportRepository = String(
     process.env.SPINE_LICENSED_EXPORT_REPO || `${settings.owner}/${settings.repo}`,
   ).trim();
-  const repositoryMatch = exportRepository.match(/^([A-Za-z0-9_.-]+)\\/([A-Za-z0-9_.-]+)$/);
+  const repositoryMatch = exportRepository.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
   if (!repositoryMatch || repositoryMatch[1] === '.' || repositoryMatch[2] === '.') {
     throw new Error('SPINE_LICENSED_EXPORT_REPO must be an owner/repository pair');
   }
