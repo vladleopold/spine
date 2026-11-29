@@ -29,6 +29,7 @@ import { parseGameCamera, shouldUseGameCamera } from './lib/game-camera.mjs';
 import { setPlayerAnimation } from './lib/player-animation.mjs';
 import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
 import { sanitizeRuntimeDiagnostics } from './renderer-failure-class.mjs';
+import { lookupRuntimeAtlas, resolveRuntimeViewport } from './lib/spine-runtime-diagnostics.mjs';
 
 const args = {
   uploadId: '',
@@ -163,27 +164,27 @@ if (!skeletonFile || !atlasFile || textureFiles.length === 0) {
  * Returns { width, height } or { width: 0, height: 0 } if unreadable.
  */
 function readSkeletonBounds(filePath) {
+  const empty = { x: 0, y: 0, width: 0, height: 0 };
+  const read = skeleton => ({
+    x: Number.isFinite(Number(skeleton?.x)) ? Number(skeleton.x) : 0,
+    y: Number.isFinite(Number(skeleton?.y)) ? Number(skeleton.y) : 0,
+    width: Number.isFinite(Number(skeleton?.width)) ? Number(skeleton.width) : 0,
+    height: Number.isFinite(Number(skeleton?.height)) ? Number(skeleton.height) : 0,
+  });
   try {
     const document = readSpineSkeletonDocument(fs.readFileSync(filePath));
-    if (document.format === 'json') {
-      const w = Number(document.data?.skeleton?.width) || 0;
-      const h = Number(document.data?.skeleton?.height) || 0;
-      return { width: w, height: h };
-    }
+    if (document.format === 'json') return read(document.data?.skeleton);
     if (path.extname(filePath).toLowerCase() === '.skel') {
       const dir = path.dirname(filePath);
       const base = path.basename(filePath, '.skel');
       const jsonSibling = path.join(dir, base + '.json');
       if (fs.existsSync(jsonSibling)) {
         const content = JSON.parse(fs.readFileSync(jsonSibling, 'utf8'));
-        const w = Number(content?.skeleton?.width) || 0;
-        const h = Number(content?.skeleton?.height) || 0;
-        return { width: w, height: h };
+        return read(content?.skeleton);
       }
-      return { width: 0, height: 0 };
     }
   } catch { }
-  return { width: 0, height: 0 };
+  return empty;
 }
 
 function readAnimationNames(filePath) {
@@ -662,6 +663,29 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
   };
   ${skinStackLine}
   window.__setPlayerAnimation = (${setPlayerAnimation.toString()});
+  window.__lookupRuntimeAtlas = (${lookupRuntimeAtlas.toString()});
+  window.__resolveRuntimeViewport = (${resolveRuntimeViewport.toString()});
+  window.__declaredSkeletonBounds = ${JSON.stringify(skeletonBounds)};
+  window.__viewportFallbackApplied = false;
+  window.__viewportFallbackReason = 'not-needed';
+  window.__applyDeclaredBoundsViewport = function(p) {
+    var resolved = window.__resolveRuntimeViewport(p && p.currentViewport, window.__declaredSkeletonBounds);
+    window.__viewportFallbackApplied = Boolean(resolved.fallbackApplied);
+    window.__viewportFallbackReason = resolved.reason;
+    if (resolved.fallbackApplied && p) {
+      // Avoid interpolating from the runtime's invalid sentinel viewport.
+      p.previousViewport = resolved.viewport;
+      p.currentViewport = resolved.viewport;
+      p.viewportTransitionStart = performance.now();
+    }
+    return resolved;
+  };
+  var originalSetPlayerAnimation = window.__setPlayerAnimation;
+  window.__setPlayerAnimation = function(p, name) {
+    var entry = originalSetPlayerAnimation(p, name);
+    if (p) window.__applyDeclaredBoundsViewport(p);
+    return entry;
+  };
   // Peak brightness of the currently rendered frame (center sample).
   // Used by the exporter to detect "rendered nothing but background" and
   // mark the selected preview as blocked. Requires preserveDrawingBuffer (set below).
@@ -1204,10 +1228,14 @@ try {
             skeleton && skeleton.getBounds && skeleton.getBounds(offset, size);
           } catch {}
           let atlasPages = [];
+          let atlasLookupMethod = 'unavailable';
           try {
-            const atlas = p && p.assetManager && p.config && p.config.atlasUrl
-              ? p.assetManager.require(p.config.atlasUrl)
-              : null;
+            const atlasLookup = p && p.assetManager && p.config && p.config.atlasUrl &&
+              typeof window.__lookupRuntimeAtlas === 'function'
+              ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
+              : { atlas: null, lookupMethod: 'unavailable' };
+            atlasLookupMethod = atlasLookup.lookupMethod;
+            const atlas = atlasLookup.atlas;
             atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
               name: page.name || '',
               width: page.width || 0,
@@ -1243,6 +1271,9 @@ try {
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
+                  boneActive: Boolean(slot.bone && slot.bone.active),
+                  isRegionAttachment: Boolean(window.spine && slot.attachment instanceof window.spine.RegionAttachment),
+                  isMeshAttachment: Boolean(window.spine && slot.attachment instanceof window.spine.MeshAttachment),
                   attachmentSize: slot.attachment ? { width: slot.attachment.width || 0, height: slot.attachment.height || 0 } : null,
                   regionSize: slot.attachment && slot.attachment.region ? {
                     width: slot.attachment.region.width || 0,
@@ -1277,12 +1308,20 @@ try {
                 }))
               : [],
             bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
+            declaredBounds: window.__declaredSkeletonBounds || null,
             bones: skeleton && Array.isArray(skeleton.bones)
-              ? skeleton.bones.filter(bone => ['wolf', 'head', 'body', 'fence'].includes(bone.data && bone.data.name))
-                  .map(bone => ({ name: bone.data.name, x: bone.worldX, y: bone.worldY, scaleX: bone.worldScaleX, scaleY: bone.worldScaleY }))
+              ? skeleton.bones.map(bone => ({ active: Boolean(bone.active) }))
               : [],
             atlasPages,
+            atlasLookupMethod,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
+            assetManager: p && p.assetManager ? {
+              toLoad: p.assetManager.getToLoad ? p.assetManager.getToLoad() : null,
+              loaded: p.assetManager.getLoaded ? p.assetManager.getLoaded() : null,
+              loadingComplete: p.assetManager.isLoadingComplete ? p.assetManager.isLoadingComplete() : null,
+            } : null,
+            viewportFallbackApplied: Boolean(window.__viewportFallbackApplied),
+            viewportFallbackReason: window.__viewportFallbackReason || 'not-needed',
             gl: p && p.context && p.context.gl ? {
               error: p.context.gl.getError(),
               contextLost: p.context.gl.isContextLost(),
