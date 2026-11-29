@@ -17,8 +17,9 @@ try {
   fs.writeFileSync(path.join(root, 'hero.atlas'),
     'hero.png\nsize: 64,64\nformat: RGBA8888\n\nmissing/hero-glow.png\nsize: 32,32\nformat: RGBA8888\n');
   png('hero.png', 64, 64);
+  fs.writeFileSync(path.join(root, 'other.json'), JSON.stringify({ bones: [], animations: {} }));
 
-  const result = inspectAtlasSourceBundle(root, ['hero.skel', 'hero.atlas', 'hero.png']);
+  const result = inspectAtlasSourceBundle(root, ['other.json', 'hero.skel', 'hero.atlas', 'hero.png'], 'hero.skel');
   assert.equal(result.complete, false);
   assert.equal(result.selectedSkeleton, 'hero.skel');
   assert.equal(result.selectedAtlas, 'hero.atlas');
