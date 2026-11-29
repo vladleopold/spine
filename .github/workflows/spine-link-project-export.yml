@@ -88,7 +88,7 @@ jobs:
   licensed-project-export:
     name: Licensed Spine-Link project export • public Ubuntu 24.04
     needs: validate
-    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push'
+    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
