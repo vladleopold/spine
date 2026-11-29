@@ -265,9 +265,21 @@ jobs:
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           const log=fs.readFileSync(process.argv[2],'utf8');
-          assert.match(log,/SPINE_RUNTIME_DIAGNOSTIC_CLASS=ATLAS_TEXTURE_LOAD/,
-            'slot 35 must report the observed atlas page loading failure, not only NO_VISIBLE_PIXEL');
-          console.log('SLOT35_ATLAS_PAGE_LOAD_FAILURE_CLASSIFIED');
+          const diagnosticLine=log.match(/SPINE_RUNTIME_DIAGNOSTICS=(\{[^\r\n]+\})/);
+          assert.ok(diagnosticLine,'slot 35 must emit sanitized runtime atlas diagnostics');
+          const d=JSON.parse(diagnosticLine[1]);
+          assert.equal(d.atlasInspectionAvailable,true,'Spine 3.8 atlas must be inspected through AssetManager.get');
+          assert.equal(d.atlasInspectionError,false);
+          assert.equal(d.atlasPageCount,1);
+          assert.equal(d.atlasImageNetwork.requestCount,1);
+          assert.equal(d.atlasImageNetwork.routeHitCount,1);
+          assert.deepEqual(d.atlasImageNetwork.responseStatuses,[200]);
+          assert.equal(d.atlasImageNetwork.failedCount,0);
+          const classLine=log.match(/SPINE_RUNTIME_DIAGNOSTIC_CLASS=(\w+)/);
+          assert.ok(classLine,'stable atlas diagnostic class must be emitted');
+          const expected=d.loadedAtlasPageCount===d.atlasPageCount?'NONE':'ATLAS_TEXTURE_LOAD';
+          assert.equal(classLine[1],expected,'diagnostic class must match the inspected atlas page state');
+          console.log(`SLOT35_ATLAS_PAGE_DIAGNOSTICS_PASS loaded=${d.loadedAtlasPageCount}/${d.atlasPageCount} class=${expected}`);
           NODE
           fi
       - name: Verify slot-35 source is byte-identical after rendering
