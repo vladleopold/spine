@@ -82,7 +82,7 @@ if (!projectExists || !imagesExist) {
 } else if (!license || !cli || !await fs.stat(cli).then(s=>s.isFile()).catch(()=>false)) {
   status = 'needs-editor'; errorMessage = 'Licensed Spine Editor 4.3.26 cloud exporter is not configured';
 } else {
-  await fs.mkdir(output, {recursive:true});
+  await fs.mkdir(output, { recursive: true });
   try {
     const result = runLicensedSpineExport({
       cli, project, output, images, license,
@@ -91,12 +91,14 @@ if (!projectExists || !imagesExist) {
     if (result.remappedPaths.length) {
       console.log('Rebound legacy project image path(s) to uploaded images/ without changing the source project:', result.remappedPaths.length);
     }
+
     const editorOutput = result.stdout + '\n' + result.stderr;
     const safeOutput = editorOutput
       .replaceAll(license, '[REDACTED]')
       .replace(/Licensed to:.*$/gmi, 'Licensed to: [REDACTED]')
       .slice(-1600);
     const missingImagePaths = parseMissingImageAttachments(editorOutput);
+
     if (missingImagePaths.length) {
       console.log('Spine Editor reported ' + missingImagePaths.length + ' missing source image files; individual paths redacted.');
       status = 'failed';
@@ -104,39 +106,57 @@ if (!projectExists || !imagesExist) {
       exported = [];
     } else {
       if (safeOutput.trim()) console.log(safeOutput);
-      const entries = await fs.readdir(output, {withFileTypes:true});
-      exported = entries.filter(item => item.isFile() && /\.(json|skel|atlas|png|jpe?g|webp)$/i.test(item.name))
+      const entries = await fs.readdir(output, { withFileTypes: true });
+      exported = entries
+        .filter(item => item.isFile() && /\.(json|skel|atlas|png|jpe?g|webp)$/i.test(item.name))
         .map(item => item.name)
         .filter(name => name !== 'source-proof.json');
-      if (!exported.some(name=>/\.(json|skel)$/i.test(name)) ||
-        !exported.some(name=>/\.atlas$/i.test(name)) ||
-        !exported.some(name=>/\.(png|jpe?g|webp)$/i.test(name))) {
-      status = 'failed'; errorMessage = 'Editor returned no complete runtime JSON/atlas/texture output';
-      exported = [];
-    } else {
-      // A complete valid runtime export is required before marking a work ready.
-      const json = exported.find(name => /\.json$/i.test(name));
-      try {
-        if (!json) throw Error('JSON runtime export required');
-        const skeleton = JSON.parse(await fs.readFile(path.join(output,json),'utf8'));
-        if (!String(skeleton.skeleton?.spine || '').startsWith('4.3.')) throw Error('Export version is not Spine 4.3');
-        if (!Object.keys(skeleton.animations || {}).length) throw Error('No playable animations in project');
-        const atlas = await fs.readFile(path.join(output,exported.find(name=>/\.atlas$/i.test(name))),'utf8');
-        if (!atlas.trim()) throw Error('Empty texture atlas');
-        const pages = [...atlas.matchAll(/^([^\r\n]+\.(?:png|jpe?g|webp))\s*$/gmi)].map(m=>m[1].trim());
-        if (!pages.length) throw Error('No atlas texture pages');
-        const imageNames = new Set(exported.filter(name=>/\.(png|jpe?g|webp)$/i.test(name)));
-        for (const page of pages) if (!imageNames.has(page)) throw Error('Missing atlas page: ' + page);
-        const integrity = inspectSpineAtlasIntegrity(skeleton, atlas);
-        if (!integrity.ok) {
-          throw Error('Runtime atlas is missing ' + integrity.missingCount +
-            ' referenced attachment region(s)');
-        }
-      } catch(error) {
-        status = 'failed'; errorMessage = 'Runtime validation failed: ' + String(error.message || error).slice(0,180);
+
+      const hasCompleteAssetSet =
+        exported.some(name => /\.(json|skel)$/i.test(name)) &&
+        exported.some(name => /\.atlas$/i.test(name)) &&
+        exported.some(name => /\.(png|jpe?g|webp)$/i.test(name));
+
+      if (!hasCompleteAssetSet) {
+        status = 'failed';
+        errorMessage = 'Editor returned no complete runtime JSON/atlas/texture output';
         exported = [];
+      } else {
+        try {
+          const json = exported.find(name => /\.json$/i.test(name));
+          if (!json) throw Error('JSON runtime export required');
+
+          const skeleton = JSON.parse(await fs.readFile(path.join(output, json), 'utf8'));
+          if (!String(skeleton.skeleton?.spine || '').startsWith('4.3.')) {
+            throw Error('Export version is not Spine 4.3');
+          }
+          if (!Object.keys(skeleton.animations || {}).length) {
+            throw Error('No playable animations in project');
+          }
+
+          const atlasName = exported.find(name => /\.atlas$/i.test(name));
+          const atlas = await fs.readFile(path.join(output, atlasName), 'utf8');
+          if (!atlas.trim()) throw Error('Empty texture atlas');
+
+          const pages = [...atlas.matchAll(/^([^\r\n]+\.(?:png|jpe?g|webp))\s*$/gmi)]
+            .map(match => match[1].trim());
+          if (!pages.length) throw Error('No atlas texture pages');
+
+          const imageNames = new Set(exported.filter(name => /\.(png|jpe?g|webp)$/i.test(name)));
+          for (const page of pages) {
+            if (!imageNames.has(page)) throw Error('Missing atlas page: ' + page);
+          }
+
+          const integrity = inspectSpineAtlasIntegrity(skeleton, atlas);
+          if (!integrity.ok) {
+            throw Error('Runtime atlas is missing ' + integrity.missingCount + ' referenced attachment region(s)');
+          }
+        } catch (error) {
+          status = 'failed';
+          errorMessage = 'Runtime validation failed: ' + String(error.message || error).slice(0, 180);
+          exported = [];
+        }
       }
-    }
     }
   } catch (error) {
     status = 'failed';
