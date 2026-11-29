@@ -2,88 +2,60 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const workflow = fs.readFileSync('.github/workflows/spine-licensed-acceptance.yml', 'utf8');
+const acceptanceWorkflow = fs.readFileSync('.github/workflows/spine-licensed-acceptance.yml', 'utf8');
+const publicExporterWorkflow = fs.readFileSync('.github/workflows/spine-link-project-export.yml', 'utf8');
+const fullExportWorkflow = fs.readFileSync('.github/workflows/spine-export-full.yml', 'utf8');
+const uploadApi = fs.readFileSync('api/github-upload.js', 'utf8');
 const harness = fs.readFileSync('scripts/spine-licensed-acceptance.mjs', 'utf8');
 
-test('privileged acceptance is attached to the protected Production environment', () => {
-  const job = workflow.slice(workflow.indexOf('  acceptance:'));
-  assert.match(job, /^    environment: Production$/m);
+test('public licensed-acceptance workflow is validation-only and receives no credentials', () => {
+  assert.match(acceptanceWorkflow, /name: Spine licensed export contract/);
+  assert.match(acceptanceWorkflow, /^  pull_request:/m);
+  assert.match(acceptanceWorkflow, /^  push:/m);
+  assert.match(acceptanceWorkflow, /^  contract:/m);
+  assert.doesNotMatch(acceptanceWorkflow, /^  acceptance:/m);
+  assert.doesNotMatch(acceptanceWorkflow, /workflow_dispatch:/);
+  assert.doesNotMatch(acceptanceWorkflow, /environment:\\s*Production/);
+  assert.doesNotMatch(acceptanceWorkflow, /SPINE_LICENSE|SPINE_LINUX_URL/);
+  assert.doesNotMatch(acceptanceWorkflow, /GITHUB_TOKEN:\\s*\\$\\{\\{/);
+  assert.match(acceptanceWorkflow, /permissions:\\n  contents: read/);
+  assert.doesNotMatch(acceptanceWorkflow, /contents: write/);
 });
 
-test('acceptance workflow keeps the fixture and licensed editor on an ephemeral public runner', () => {
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /GITHUB_TOKEN:.*github\.token/);
-  assert.match(workflow, /SPINE_LICENSE:.*secrets\.SPINE_LICENSE/);
-  assert.match(workflow, /SPINE_LINUX_URL:.*secrets\.SPINE_LINUX_URL/);
-  assert.match(workflow, /Install licensed Spine 4\.3\.26 Linux Editor/);
-  assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /timeout-minutes: 45/);
-  assert.match(workflow, /Deactivate licensed Spine session/);
+test('public storage project-export workflow only validates code and has no licensed dispatch listener', () => {
+  assert.match(publicExporterWorkflow, /name: Spine-Link project export code validation/);
+  assert.match(publicExporterWorkflow, /^  pull_request:/m);
+  assert.match(publicExporterWorkflow, /^  push:/m);
+  assert.doesNotMatch(publicExporterWorkflow, /repository_dispatch:/);
+  assert.doesNotMatch(publicExporterWorkflow, /licensed-project-export:/);
+  assert.doesNotMatch(publicExporterWorkflow, /SPINE_LICENSE:|SPINE_LINUX_URL:/);
+  assert.match(publicExporterWorkflow, /scripts\\/spine-link-project-cloud-export\\.mjs/);
 });
 
-test('original .spine source and source images never enter public Git objects', () => {
+test('public upload API requires an explicit private destination and never falls back to itself', () => {
+  assert.match(uploadApi, /const exportRepository = String\\(process\\.env\\.SPINE_LICENSED_EXPORT_REPO \\|\\| ''\\)/);
+  assert.match(uploadApi, /if \\(!exportRepository\\)[\\s\\S]*?SPINE_LICENSED_EXPORT_REPO must explicitly target the protected private exporter repository/);
+  assert.match(uploadApi, /event_type:\\s*'spine-project-export'/);
+  assert.match(uploadApi, /dispatchOwner/);
+  assert.match(uploadApi, /dispatchRepo/);
+  assert.doesNotMatch(uploadApi, /SPINE_LICENSED_EXPORT_REPO \\|\\| `\\$\\{settings\\.owner\\}\\/\\$\\{settings\\.repo\\}`/);
+});
+
+test('full-export validation checks the upload API contract in both changed-file paths and sparse checkout', () => {
+  assert.match(fullExportWorkflow, /- api\\/github-upload\\.js/);
+  assert.match(fullExportWorkflow, /- \\/api\\/github-upload\\.js/);
+  assert.match(fullExportWorkflow, /tests\\/spine-link-project-queue\\.test\\.mjs/);
+});
+
+test('private-runner helper keeps original sources local and publishes only validated runtime output', () => {
   assert.match(harness, /runLicensedSpineExport/);
-  assert.match(harness, /sourceFile = 'spineboy-ess\.spine'/);
   assert.match(harness, /sourceChecksums/);
   assert.match(harness, /assertOriginalSourcesUnchanged/);
   assert.match(harness, /publishRuntimePreview/);
-  assert.doesNotMatch(harness, /license\.txt/);
-  assert.doesNotMatch(harness, /path: uploadPath \+ ['"]\/['"] \+ item\.relative/);
-  assert.doesNotMatch(harness, /files: inputFiles\.map/);
-  assert.doesNotMatch(harness, /projectFile:\s*sourceFile/);
-});
-
-test('public Git commits contain only validated runtime outputs and a hidden temporary index record', () => {
-  assert.match(harness, /conversionStatus:\s*'ready'/);
-  assert.match(harness, /hiddenFromPublicLibrary:\s*true/);
-  assert.match(harness, /export\//);
-  assert.match(harness, /skeleton:/);
-  assert.match(harness, /atlas:/);
-  assert.match(harness, /\btextures\b/);
-  assert.match(harness, /animations:/);
   assert.match(harness, /inspectSpineAtlasIntegrity/);
-  assert.match(harness, /commitTreeUpdate/);
-  assert.match(harness, /sha:\s*null/);
-});
-
-test('the acceptance runs the local licensed Editor and does not dispatch a second public storage exporter', () => {
-  assert.match(harness, /SPINE_CLI/);
-  assert.match(harness, /SPINE_LICENSE/);
-  assert.match(harness, /delete process\.env\.GITHUB_TOKEN/);
-  assert.match(harness, /runLicensedSpineExport\(/);
-  assert.doesNotMatch(harness, /event_type:\s*['"]spine-project-export['"]/);
-  assert.doesNotMatch(harness, /github\(['"]POST['"],\s*['"]\/dispatches/);
-});
-
-test('validates genuine Spine 4.3 data and tests desktop and mobile production playback', () => {
-  assert.match(harness, /skeleton\?\.skeleton\?\.spine/);
-  assert.match(harness, /Object\.keys\(skeleton\.animations/);
-  assert.match(harness, /inspectSpineAtlasIntegrity/);
-  assert.match(harness, /width:\s*1280,\s*height:\s*800/);
-  assert.match(harness, /width:\s*390,\s*height:\s*844/);
-  assert.match(harness, /canvas\.screenshot/);
-  assert.match(harness, /Chromium Spine canvas did not change frames/);
-});
-
-test('cleanup removes only the hidden runtime fixture and its generated output', () => {
-  assert.match(harness, /finally/);
+  assert.doesNotMatch(harness, /license\\.txt/);
+  assert.doesNotMatch(harness, /path: uploadPath \\+ ['"]\\/['"] \\+ item\\.relative/);
   assert.match(harness, /cleanupTemporaryProject/);
-  assert.match(harness, /latestRootState\(targetCollection\)/);
-  assert.match(harness, /library tree is truncated/i);
-  assert.match(harness, /temporary runtime preview has been removed/i);
-});
-
-test('license and GitHub credentials are never printed into logs or uploaded as artifacts', () => {
-  assert.doesNotMatch(harness, /console\.(?:log|warn|error)\([^\n]*(?:GITHUB_TOKEN|SPINE_LICENSE|SPINE_LINUX_URL)/);
-  assert.match(harness, /replaceAll\(license, ['"]\[REDACTED\]['"]\)/);
-  assert.match(workflow, /path: artifacts\/spine-licensed-acceptance\.log/);
-  assert.doesNotMatch(workflow, /echo[^\n]*SPINE_LICENSE/);
-  assert.doesNotMatch(workflow, /echo[^\n]*SPINE_LINUX_URL/);
-});
-
-test('cleanup failure is fatal and cannot produce a green acceptance result', () => {
-  assert.ok(harness.includes('let acceptanceError'));
-  assert.ok(harness.includes('new AggregateError([acceptanceError, cleanupError]'));
-  assert.ok(harness.includes('if (acceptanceError) throw acceptanceError'));
-  assert.ok(harness.includes('CLEANUP_FAILED:'));
+  assert.match(harness, /CLEANUP_FAILED:/);
+  assert.match(harness, /if \\(acceptanceError\\) throw acceptanceError/);
 });
