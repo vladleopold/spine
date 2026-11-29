@@ -43,8 +43,8 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 
 export function classifyRuntimeDiagnostics(diagnostics={}) {
   const pages=Array.isArray(diagnostics.atlasPages)?diagnostics.atlasPages:[];
-  if(pages.length===0)return 'ATLAS_DIAGNOSTICS_UNAVAILABLE';
-  if(pages.some(page=>!page||!page.textureLoaded))return 'ATLAS_TEXTURE_LOAD';
+  if(diagnostics.atlasInspectionError===true||diagnostics.atlasInspectionAvailable===false||pages.length===0)return 'ATLAS_DIAGNOSTICS_UNAVAILABLE';
+  if(pages.some(page=>!page||!(page.textureLoaded||page.rendererObjectPresent)))return 'ATLAS_TEXTURE_LOAD';
   if(Array.isArray(diagnostics.assetErrors)&&diagnostics.assetErrors.length>0)return 'ATLAS_TEXTURE_LOAD';
   return 'NONE';
 }
@@ -65,8 +65,10 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
     bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
     boneCount:list(diagnostics.bones).length,
+    atlasInspectionAvailable:Boolean(diagnostics.atlasInspectionAvailable),
+    atlasInspectionError:Boolean(diagnostics.atlasInspectionError),
     atlasPageCount:pages.length,
-    loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded||page?.rendererObjectPresent)).length,
     atlasPageTextureFieldCount:pages.filter(page=>Boolean(page?.textureFieldPresent)).length,
     atlasPageRendererObjectCount:pages.filter(page=>Boolean(page?.rendererObjectPresent)).length,
     atlasPageRendererObjectTypes:pages.map(page=>String(page?.rendererObjectType||'undefined')).slice(0,8),
