@@ -50,11 +50,8 @@ jobs:
     permissions:
       contents: write
     env:
-      GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       SPINE_SITE_ORIGIN: https://spine-link.vercel.app
-      SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
-      SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,6 +73,9 @@ jobs:
           test "$(find "$RUNNER_TEMP/spine-runtimes/examples/spineboy/images" -maxdepth 1 -type f | wc -l)" -ge 30
           echo "SPINE_FIXTURE_DIR=$RUNNER_TEMP/spine-runtimes/examples/spineboy" >> "$GITHUB_ENV"
       - name: Install licensed Spine 4.3.26 Linux Editor
+        env:
+          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
+          SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -96,6 +96,9 @@ jobs:
           test -x "$SPINE_CLI"
           echo "SPINE_CLI=$SPINE_CLI" >> "$GITHUB_ENV"
       - name: Run real licensed export and production player acceptance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
         shell: bash
         run: |
           set -euo pipefail
