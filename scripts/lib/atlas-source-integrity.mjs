@@ -107,8 +107,7 @@ export function inspectAtlasSourceBundle(directory, filenames) {
     const raw = fs.readFileSync(path.join(directory, atlas), 'utf8');
     const expectedAtlasPages = inspectAtlasPages(raw, textures);
     const missingPaths = expectedAtlasPages.filter(page => !page.foundTexture).map(page => page.name);
-    const foundTextures = textures.filter(texture =>
-      expectedAtlasPages.some(page => page.foundTexture === texture.name));
+    const foundTextures = textures;
     // Keep the established reconciliation check as a second guard against
     // ambiguous dimension matches and malformed page inventories.
     const reconciliation = reconcileAtlasPageReferences(raw, textures);
