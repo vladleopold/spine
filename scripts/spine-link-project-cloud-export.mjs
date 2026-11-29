@@ -137,6 +137,7 @@ if (!projectExists || !imagesExist) {
         exported = [];
       }
     }
+    }
   } catch (error) {
     status = 'failed';
     errorMessage = 'Spine Editor CLI export failed: ' + String(error?.message || error).slice(0, 280);
