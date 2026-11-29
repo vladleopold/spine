@@ -66,7 +66,10 @@ assert.ok(!workflow.includes('matrix.id'));
 const libraryPaths = workflow.split('\n')
   .map((line) => line.trim())
   .filter((line) => line.startsWith('/library_02/'));
-assert.deepEqual(libraryPaths, ['/library_02/index.json']);
+assert.deepEqual([...new Set(libraryPaths)].sort(), [
+  '/library_02/Ranger-2026-11-23T21-19-55-600Z/',
+  '/library_02/index.json',
+]);
 assert.ok(workflow.includes('scripts/resolve-source-preservation-case.mjs'));
 assert.ok(workflow.includes('scripts/test-source-preservation-case.mjs'));
 
