@@ -112,6 +112,8 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
           "$(go env GOPATH)/bin/actionlint" .github/workflows/spine-link-project-export.yml
       - name: Run numeric matrix and no-fallback regressions
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           node --check scripts/lib/spine-export-matrix.mjs
           node --check scripts/lib/export-log-redaction.mjs
@@ -128,9 +130,20 @@ jobs:
           node scripts/test-spine-export-matrix.mjs
           node scripts/test-preview-log-privacy.mjs
           node scripts/test-public-ubuntu-workflows.mjs
-          node --test scripts/test-library01-preview-index.mjs
-          node scripts/build-library01-preview-index.mjs
-          git diff --exit-code -- library_01/preview-index
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags --depth=1 origin "$PR_BASE_SHA"
+            if git diff --quiet "$PR_BASE_SHA" HEAD -- library_01/index.json scripts/build-library01-preview-index.mjs library_01/preview-index; then
+              echo "SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PR"
+            else
+              node --test scripts/test-library01-preview-index.mjs
+              node scripts/build-library01-preview-index.mjs
+              git diff --exit-code -- library_01/preview-index
+            fi
+          else
+            node --test scripts/test-library01-preview-index.mjs
+            node scripts/build-library01-preview-index.mjs
+            git diff --exit-code -- library_01/preview-index
+          fi
           node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs
           node scripts/test-preview-animation-choice.mjs
           node scripts/test-repair-last-ten-previews.mjs
