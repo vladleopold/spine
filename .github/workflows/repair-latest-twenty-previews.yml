@@ -588,6 +588,7 @@ jobs:
           sparse-checkout: |
             /scripts/verify-latest-twenty-live.mjs
             /scripts/lib/spine-link-page-preview.mjs
+            /scripts/test-spine-link-page-preview.mjs
             /scripts/repair-manifest-guard.mjs
             /scripts/lib/fetch-public-index.mjs
             /scripts/mask-preview-manifest.mjs
