@@ -113,6 +113,22 @@ jobs:
         env:
           REQUESTED_UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.upload_id || '' }}
         run: node scripts/spine-link-project-queue.mjs
+      - name: Report licensed Editor credential readiness
+        if: always()
+        env:
+          SPINE_LICENSE: ${{ secrets.SPINE_LICENSE }}
+          SPINE_LINUX_URL: ${{ secrets.SPINE_LINUX_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${SPINE_LICENSE:-}" && -n "${SPINE_LINUX_URL:-}" ]]; then
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true"
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false"
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Licensed Spine Editor credentials are unavailable to this workflow; eligible source projects will be held as needs-editor."
+          fi
       - name: Report empty queue as NO_WORK
         if: steps.pick.outputs.found != 'true'
         run: |

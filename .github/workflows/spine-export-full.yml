@@ -266,7 +266,7 @@ jobs:
           echo "safe_name=${SAFE}" >> $GITHUB_OUTPUT
           echo "=== Opaque WebM done ==="
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Convert WebM → MP4 (H.264 · 3 qualities)
         id: convert-mp4
@@ -406,7 +406,7 @@ jobs:
           echo "safe_name=${SAFE}" >> $GITHUB_OUTPUT
           echo "=== Alpha WebM done ==="
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Collect alpha artifacts
         run: |
