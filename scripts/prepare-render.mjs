@@ -17,7 +17,7 @@ const proofCandidates=[
   found.entry.blockchainAnchor?.proofPath,
   `${uploadId}/source-proof.json`,
 ];
-const sourceProofPath=proofCandidates.map(value=>String(value||'').replace(/\\\\/g,'/'))
+const sourceProofPath=proofCandidates.map(value=>String(value||'').replace(/\\/g,'/'))
   .find(value=>value&&!value.startsWith('/')&&!value.split('/').includes('..'))||'';
 const sourceProofDirectory=sourceProofPath?path.posix.dirname(sourceProofPath):'';
 const privateValues=new Set([
