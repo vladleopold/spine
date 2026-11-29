@@ -195,11 +195,15 @@ assert.match(exporter,/console\.error\(Array\.isArray\(skin\) \? 'SOURCE_SKIN_MO
 assert.match(exporter,/console\.error\('RECORDER_STATE=recording'\)/);
 assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=started'\)/);
 assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=passed'\)/);
-assert.ok(exporter.includes('window.__captureSpineFrame = function ()'),
-  'deterministic fallback must read the actual WebGL drawing buffer');
-assert.ok(exporter.includes("const dataUrl=await page.evaluate(()=>window.__captureSpineFrame?.()||'');"));
-assert.ok(exporter.includes('DETERMINISTIC_CAPTURE_SOURCE=WEBGL_READPIXELS'));
-assert.doesNotMatch(exporter,/canvasHost\.screenshot|page\.screenshot/);
+assert.ok(exporter.includes("const png = await canvasHost.screenshot({ type: 'png', timeout: 15000 });"),
+  'deterministic fallback must save the browser-composited canvas frame');
+assert.ok(exporter.includes("if (hasVisibleScreenshotPixels(rgb)) visibleFrames++;"),
+  'the exact PNG saved for encoding must pass the existing RGB visibility gate');
+assert.ok(exporter.includes('DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT'));
+assert.ok(!exporter.includes('window.__captureSpineFrame'),
+  'deterministic fallback must not depend on WebGL readPixels');
+assert.ok(!exporter.includes('page.screenshot('),
+  'capture only the player canvas, not the full page');
 assert.doesNotMatch(exporter,/SPINE_SCREENSHOT_JPEG_BASE64|diagnosticScreenshot/,
   "private preview pixels must never be embedded in public GitHub Actions logs");
 assert.ok(exporter.includes("sanitizeRuntimeDiagnostics(runtimeDiagnostics)"),
@@ -239,14 +243,3 @@ console.log("PASS renderer stage diagnostics distinguish player-ready from invis
   }
 }
 
-
-const compositorFallback = exporter;
-assert.match(compositorFallback,
-  /const png = await canvasHost\\.screenshot\\(\\{ type: 'png', timeout: 15000 \\}\\);/,
-  "deterministic fallback must capture the browser-composited canvas, not the WebGL back buffer");
-assert.match(compositorFallback,/hasVisibleScreenshotPixels\\(rgb\\)/,
-  "the exact screenshot saved as a frame must pass the RGB visibility gate");
-assert.match(compositorFallback,/DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT/,
-  "capture diagnostics must identify the Chromium compositor as the frame source");
-assert.doesNotMatch(compositorFallback,/window\\.__captureSpineFrame\\?\\.\\(\\)/,
-  "deterministic fallback must not serialize frames through WebGL readPixels");
