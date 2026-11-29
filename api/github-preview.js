@@ -4,6 +4,7 @@ import { cacheProfiles, setCacheHeaders, setNoStoreHeaders } from '../lib/cache-
 import { appendAssetVersion, assetVersionForEntry } from '../lib/asset-version.js';
 import { cachedGithubText } from '../lib/github-content-cache.js';
 import { resolveIndexedPreviewSet } from '../scripts/lib/preview-set-selection.mjs';
+import { resolvePublicPreviewTarget } from '../scripts/lib/public-preview-target.mjs';
 
 const defaultOwner = 'vladleopold';
 const defaultRepo = 'spine';
@@ -726,73 +727,13 @@ async function findSpineSetDirectories(settings, uploadPath, maxDepth = 3) {
 // Resolve only the exact indexed default animation. The returned object carries
 // that animation's URL, poster and duration to every page consumer.
 function resolvePreviewTarget(entry, origin = '', requestedAnimation = '') {
-  const previews = entry && entry.allAnimationPreviews && typeof entry.allAnimationPreviews === 'object'
-    ? entry.allAnimationPreviews
-    : null;
-  // Preserve the exact indexed default. A short, static, missing, or failed
-  // preview is not permission to substitute another animation.
-  const indexedDefault = typeof entry?.defaultAnimation === 'string' && entry.defaultAnimation !== ''
-    ? entry.defaultAnimation
-    : '';
-  const chosen = typeof requestedAnimation === 'string' && requestedAnimation !== ''
-    ? requestedAnimation
-    : indexedDefault;
-
-  const fix = origin ? (value) => repairAnimationAssetUrl(entry, value, origin) : (value) => value;
-  const pick = (name) => {
-    const p = previews && previews[name];
-    if (!p) return null;
-    return {
-      name,
-      url: typeof p.webmPreview === 'string' && p.webmPreview.trim() ? fix(p.webmPreview.trim()) : '',
-      lowUrl: typeof p.webmPreviewLow === 'string' && p.webmPreviewLow.trim()
-        ? fix(p.webmPreviewLow.trim())
-        : typeof p.webmPreviewMedium === 'string' && p.webmPreviewMedium.trim()
-          ? fix(p.webmPreviewMedium.trim())
-          : typeof p.webmPreview === 'string' && p.webmPreview.trim()
-            ? fix(p.webmPreview.trim())
-            : '',
-      poster: typeof p.webpPoster === 'string' && p.webpPoster.trim() ? p.webpPoster.trim() : '',
-      duration: Number(p.previewDuration),
-    };
-  };
-
-  const selected = chosen ? pick(chosen) : null;
-  // Legacy single-preview entries are usable only when an exact default is
-  // recorded and no per-animation map exists. Once a map exists, a missing
-  // selected entry stays blocked rather than borrowing another map item.
-  const legacyDefault = Boolean(chosen && chosen === indexedDefault && !previews);
-  const legacyUrl = legacyDefault
-    ? (typeof entry?.webmPreview === 'string' ? fix(entry.webmPreview.trim()) : '')
-    : '';
-  const legacyLowUrl = legacyDefault
-    ? (typeof entry?.webmPreviewLow === 'string' && entry.webmPreviewLow.trim()
-        ? fix(entry.webmPreviewLow.trim())
-        : typeof entry?.webmPreviewMedium === 'string' && entry.webmPreviewMedium.trim()
-          ? fix(entry.webmPreviewMedium.trim())
-          : legacyUrl)
-    : '';
-  const url = selected ? selected.url : legacyUrl;
-  const lowUrl = selected ? selected.lowUrl : legacyLowUrl;
-  const poster = selected
-    ? selected.poster
-    : legacyDefault
-      ? String(entry?.webpPoster || entry?.thumbnailPoster || '')
-      : '';
-  const durationValue = selected
-    ? selected.duration
-    : legacyDefault
-      ? Number(entry?.previewDuration || 0)
-      : 0;
-
-  return {
-    name: chosen,
-    url,
-    lowUrl,
-    poster,
-    duration: Number.isFinite(durationValue) ? durationValue : 0,
-    isFallback: false,
-  };
+  const repair = origin
+    ? (value) => repairAnimationAssetUrl(entry, value, origin)
+    : undefined;
+  return resolvePublicPreviewTarget(entry, {
+    requestedAnimation,
+    repairAssetUrl: repair,
+  });
 }
 
 // Compact download picker for the sidebar.

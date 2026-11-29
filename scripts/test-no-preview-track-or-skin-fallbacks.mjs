@@ -4,6 +4,7 @@ import { resolveIndexedPreviewSet } from './lib/preview-set-selection.mjs';
 
 const read = (relative) => fs.readFileSync(new URL(relative, import.meta.url), 'utf8');
 const preview = read('../api/github-preview.js');
+const previewTarget = read('./lib/public-preview-target.mjs');
 const batch = read('./batch-export-all.mjs');
 const science = read('../lib/spine-data-science.js');
 const app = read('../src/SpineApp.tsx');
@@ -32,17 +33,16 @@ assert.match(preview, /if \(atlasPages\.length === 0 \|\| matchedTextures\.some\
 assert.doesNotMatch(preview, /data:image\/png;base64,/,
   'missing atlas pages must never be disguised by a synthetic 1x1 texture');
 
-const previewTargetStart = preview.indexOf('function resolvePreviewTarget(entry, origin = \'\', requestedAnimation = \'\') {');
-const previewTargetEnd = preview.indexOf('// Compact download picker for the sidebar.', previewTargetStart);
-assert.ok(previewTargetStart >= 0 && previewTargetEnd > previewTargetStart,
-  'the exact preview target resolver must exist');
-const previewTarget = preview.slice(previewTargetStart, previewTargetEnd);
+assert.match(preview, /return resolvePublicPreviewTarget\(entry,/,
+  'the public API must delegate preview selection to the tested exact resolver');
+assert.match(previewTarget, /const chosen = requested \|\| indexedDefault \|\| persistedPreviewAnimation;/,
+  'the persisted generated preview is selected only when there is no query or indexed source default');
 assert.match(previewTarget, /const selected = chosen \? pick\(chosen\) : null;/,
-  'the work page may resolve only the exact indexed default animation');
+  'the public page may resolve only the exact selected animation');
 assert.match(previewTarget, /isFallback: false/,
   'the resolver must never report or produce a substitute animation');
-assert.doesNotMatch(previewTarget, /for \(const a of animations\)|candidates\.find|fallback \|\| first|target\.name !== chosen/,
-  'a short or missing selected preview must not fall through to another animation');
+assert.doesNotMatch(previewTarget, /Object\.keys\(previews\)\[0\]|for \(const a of animations\)|candidates\.find|fallback \|\| first|target\.name !== chosen/,
+  'a missing or short selected preview must not fall through to another animation');
 
 assert.match(preview, /const contentUrl = entryVideoAsset\(target\.url, entry, 'webm'\);/,
   'video metadata must use only the selected animation URL');
@@ -227,7 +227,7 @@ assert.match(preview, /videoMetadataForEntry\(origin, entry, entryId, note, cano
   'dynamic preview must pass the selected animation to video metadata');
 assert.match(preview, /createDynamicPreview\(settings, path, origin, requestedAnimation\)/,
   'the request handler must pass the exact query selection through to the page');
-assert.match(preview, /const legacyDefault = Boolean\(chosen && chosen === indexedDefault && !previews\);/,
+assert.match(previewTarget, /const legacyDefault = Boolean\(chosen && chosen === indexedDefault && !previews\);/,
   'legacy single-preview fields may be used only for the exact indexed default');
 assert.doesNotMatch(preview, /setSelect\.onchange = \(\) => \{ activeSet\.value = sets\.find\(\(set\) => set\.label === setSelect\.value\) \|\| sets\[0\]/,
   'an invalid set selection must not switch to the first set');
