@@ -44,6 +44,7 @@ test('public Git commits contain only validated runtime outputs and a hidden tem
 test('the acceptance runs the local licensed Editor and does not dispatch a second public storage exporter', () => {
   assert.match(harness, /SPINE_CLI/);
   assert.match(harness, /SPINE_LICENSE/);
+  assert.match(harness, /delete process\.env\.GITHUB_TOKEN/);
   assert.match(harness, /runLicensedSpineExport\(/);
   assert.doesNotMatch(harness, /event_type:\s*['"]spine-project-export['"]/);
   assert.doesNotMatch(harness, /github\(['"]POST['"],\s*['"]\/dispatches/);
