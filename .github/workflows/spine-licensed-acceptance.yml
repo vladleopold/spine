@@ -27,7 +27,9 @@ jobs:
         with:
           node-version: '24'
       - name: Verify direct Actions-token acceptance contract
-        run: node --test tests/spine-licensed-acceptance.test.mjs
+        run: |
+          node --check scripts/spine-licensed-acceptance.mjs
+          node --test tests/spine-licensed-acceptance.test.mjs
 
   acceptance:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -44,8 +46,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Install pinned browser test dependency
-        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+      - name: Install pinned project and browser test dependencies
+        run: npm ci
       - name: Install Chromium and Linux dependencies
         run: npx playwright install --with-deps chromium
       - name: Fetch official Spine 4.3 Spineboy fixture
