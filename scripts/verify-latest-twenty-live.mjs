@@ -77,7 +77,8 @@ async function exactMediaFilesExist(work){
       'preview.webp','preview-medium.webp','preview-low.webp'].every(x=>names.has(x));
   }catch{return false;}
 }
-let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;\nconst browser=await chromium.launch({headless:true});\nconst page=await browser.newPage({viewport:{width:1365,height:900}});
+let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
+const browser=await chromium.launch({headless:true});\nconst page=await browser.newPage({viewport:{width:1365,height:900}});
 for(const work of snapshot){
   const index=await getIndex(work.basePath);
   const matching=index.filter(e=>e.id===work.id);
@@ -176,7 +177,8 @@ for(const work of snapshot){
 const renderableCandidates=snapshot.filter(work=>work.ready===true).length;
 const inventoryBlocked=snapshot.length-renderableCandidates;
 const expectedMedia=claimedReady*fields.length;
-await browser.close();\nconsole.log('LATEST_PRODUCTION_MEDIA_AUDIT='+JSON.stringify({limit:repairLimit,
+await browser.close();
+console.log('LATEST_PRODUCTION_MEDIA_AUDIT='+JSON.stringify({limit:repairLimit,
   total:snapshot.length,renderableCandidates,inventoryBlocked,ready,blocked,failed,mediaVerified:verifiedMedia,
   expectedMedia,pagesVerified:verifiedPages,mutatedSource
 }));
