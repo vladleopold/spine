@@ -166,7 +166,7 @@ async function registerTemporaryProject() {
     blobs.push({ ...item, sha, bytes });
   }
   for (let attempt = 0; attempt < 7; attempt++) {
-    const state = await latestRootState();
+    const state = await latestRootState(collection);
     collection = state.collection;
     uploadPath = collection + '/' + id;
     const entry = {
