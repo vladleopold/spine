@@ -77,7 +77,8 @@ async function exactMediaFilesExist(work){
       'preview.webp','preview-medium.webp','preview-low.webp'].every(x=>names.has(x));
   }catch{return false;}
 }
-let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;\nconst pageAudit={httpError:0,projectStatus:0,missingVideo:0,sourceMismatch:0};
+let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
+const pageAudit={httpError:0,projectStatus:0,missingVideo:0,sourceMismatch:0};
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1365,height:900}});
 for(const work of snapshot){
