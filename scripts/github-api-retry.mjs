@@ -59,6 +59,7 @@ export async function fetchWithGitHubRetry(fetchImpl, url, init = {}, {
   delayMs = 400,
   maxWaitMs = 8_000,
   sleep = wait,
+  now = Date.now,
 } = {}) {
   const method = String(init.method || 'GET').toUpperCase();
   const retryTransient = canRetryTransient(url, method);
@@ -79,7 +80,7 @@ export async function fetchWithGitHubRetry(fetchImpl, url, init = {}, {
     if ((!rateLimited && !transient) || attempt === attempts) return response;
 
     const backoff = rateLimited
-      ? githubRateLimitRetryAfterMs(response)
+      ? githubRateLimitRetryAfterMs(response, now())
       : delayMs * (2 ** (attempt - 1));
     if (backoff > maxWaitMs) return response;
 
