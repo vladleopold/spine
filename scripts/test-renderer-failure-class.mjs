@@ -338,6 +338,17 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
     type: "RotateTimeline", boneIndex: 1, slotIndex: -1,
     frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0],
   }],
+  noIkPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
   setupPose: {
     bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
     boundsFinite: true,
@@ -366,7 +377,7 @@ assert.equal(slot35Diagnostics.nonFiniteBoneCount, 1);
 assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
 assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
 assert.equal(slot35Diagnostics.boundsFinite, false);
-assert.deepEqual(slot35Diagnostics.setupPose, {
+assert.deepEqual(slot35Diagnostics.noIkPose, slot35Diagnostics.setupPose);\nassert.deepEqual(slot35Diagnostics.setupPose, {
   bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
   boundsFinite: true,
   boneCount: 2,
