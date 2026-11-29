@@ -69,3 +69,10 @@ test('credentials never enter the test harness or workflow diagnostics', () => {
   assert.doesNotMatch(workflow, /\$\{\{\s*secrets\.SPINE_LICENSE/);
   assert.doesNotMatch(workflow, /\$\{\{\s*secrets\.SPINE_LINUX_URL/);
 });
+
+test('cleanup remains pinned to the library shard that received the temporary project', () => {
+  assert.match(harness, /async function latestRootState\\(preferredCollection = ''\\)/);
+  assert.match(harness, /preferredCollection \\? folders\\.find\\(folder => folder\\.path === preferredCollection\\) : folders\\[0\\]/);
+  assert.match(harness, /const targetCollection = collection/);
+  assert.match(harness, /latestRootState\\(targetCollection\\)/);
+});
