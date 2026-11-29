@@ -55,13 +55,17 @@ const publicWorkflow = fs.readFileSync(
   'utf8',
 );
 
-test('public repository directly receives project export dispatch and executes on Ubuntu', () => {
-  assert.ok(publicWorkflow.includes('repository_dispatch:'));
-  assert.ok(publicWorkflow.includes('types: [spine-project-export]'));
+test('public storage repo validates exporter code while production dispatches to protected private runner', () => {
+  assert.ok(publicWorkflow.includes('name: Spine-Link project export code validation'));
   assert.ok(publicWorkflow.includes('runs-on: ubuntu-24.04'));
-  assert.ok(publicWorkflow.includes('STORAGE_GITHUB_TOKEN: ${{ github.token }}'));
-  assert.ok(!publicWorkflow.includes('workflow_call:'));
-  assert.ok(!publicWorkflow.includes('3Spine-core'));
+  assert.ok(!publicWorkflow.includes('repository_dispatch:'));
+  assert.ok(!publicWorkflow.includes('licensed-project-export:'));
+  assert.ok(!publicWorkflow.includes('SPINE_LICENSE:'));
+  assert.ok(!publicWorkflow.includes('SPINE_LINUX_URL:'));
+  const uploadApi = fs.readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.ok(uploadApi.includes('SPINE_LICENSED_EXPORT_REPO'));
+  assert.ok(uploadApi.includes("event_type: 'spine-project-export'"));
+  assert.ok(uploadApi.includes('dispatchOwner') && uploadApi.includes('dispatchRepo'));
 });
 
 test('missing licensed Editor is recorded but must fail the workflow instead of appearing successful', () => {
