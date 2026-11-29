@@ -2,7 +2,7 @@
 // Independent verification against the *published* gallery, not CI metadata.
 // Only aggregated counts are emitted: never print original filenames or pixels.
 import {previewSourceFingerprint} from './repair-manifest-guard.mjs';
-import {pageHasPublishedPreviewSource} from './lib/spine-link-page-preview.mjs';
+import {classifyPublicPagePreview} from './lib/public-page-preview-audit.mjs';
 import {chromium} from 'playwright';
 const repo='vladleopold/spine';
 const publishedSha=String(process.env.PUBLISHED_SHA||'');
@@ -77,7 +77,7 @@ async function exactMediaFilesExist(work){
       'preview.webp','preview-medium.webp','preview-low.webp'].every(x=>names.has(x));
   }catch{return false;}
 }
-let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;
+let ready=0,blocked=0,failed=0,verifiedMedia=0,verifiedPages=0,mutatedSource=0,claimedReady=0;\nconst pageAudit={httpError:0,projectStatus:0,missingVideo:0,sourceMismatch:0};
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1365,height:900}});
 for(const work of snapshot){
@@ -155,22 +155,32 @@ for(const work of snapshot){
     checkMedia(record[key],type,prefix)));
   verifiedMedia+=checks.filter(Boolean).length;
   let pageReady=false;
+  let pageState='http-error';
   try{
     const response=await page.goto('https://spine-link.vercel.app/p/'+encodeURIComponent(work.id),{
       waitUntil:'domcontentloaded',timeout:30000,
     });
-    if(response?.ok()){
-      // The public page is hydrated client-side. Wait for the real video DOM
-      // instead of requiring a <video> tag in the server-rendered app shell.
-      await page.locator('video').first().waitFor({state:'attached',timeout:15000});
-      const sources=await page.locator('video').evaluateAll((videos)=>videos.flatMap((video)=>[
+    const pageSnapshot=await page.evaluate(()=>{
+      const videos=Array.from(document.querySelectorAll('video'));
+      const sources=videos.flatMap((video)=>[
         video.currentSrc,video.src,video.getAttribute('src'),
         ...Array.from(video.querySelectorAll('source'),(source)=>source.getAttribute('src')),
-      ]).filter(Boolean));
-      pageReady=pageHasPublishedPreviewSource(sources,work.previewPath);
-    }
-  }catch{}
+      ]).filter(Boolean);
+      const bodyText=document.body?.innerText||'';
+      return {
+        videoCount:videos.length,
+        sources,
+        projectStatus:/Only licensed Spine Editor can export|Automatic Spine Editor export is not configured|Waiting for Spine Editor/i.test(bodyText),
+      };
+    });
+    pageState=classifyPublicPagePreview({responseOk:Boolean(response?.ok()),...pageSnapshot,previewPath:work.previewPath});
+    pageReady=pageState==='verified';
+  }catch{pageState='http-error';}
   if(pageReady)verifiedPages++;
+  else {
+    const key=({'http-error':'httpError','project-status':'projectStatus','missing-video':'missingVideo','source-mismatch':'sourceMismatch'})[pageState];
+    if(key)pageAudit[key]++;
+  }
   if(checks.every(Boolean)&&pageReady)ready++;
   else if(work.ready===false)blocked++;
   else failed++;
@@ -181,7 +191,7 @@ const expectedMedia=claimedReady*fields.length;
 await browser.close();
 console.log('LATEST_PRODUCTION_MEDIA_AUDIT='+JSON.stringify({limit:repairLimit,
   total:snapshot.length,renderableCandidates,inventoryBlocked,ready,blocked,failed,mediaVerified:verifiedMedia,
-  expectedMedia,pagesVerified:verifiedPages,mutatedSource
+  expectedMedia,pagesVerified:verifiedPages,pageAudit,mutatedSource
 }));
 // A failed render for one item is reported, but it must not stop the next
 // archive offset. Every record marked ready must still have all production media
