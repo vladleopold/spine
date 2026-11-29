@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {entryForUpload} from './resolve-library.mjs';
 import {collectSensitiveExportValues,escapeWorkflowCommandValue} from './lib/export-log-redaction.mjs';
@@ -9,6 +10,16 @@ if(uploadId)console.log('::add-mask::'+escapeWorkflowCommandValue(uploadId));
 const found=entryForUpload(process.cwd(),uploadId);
 if(!found)throw Error('Upload not found');
 const work=String(found.entry.previewPath||`${found.basePath}/${uploadId}`);
+const proofCandidates=[
+  found.entry.sourceProofPath,
+  found.entry.sourceProof?.proofPath,
+  found.entry.blockchainAnchor?.sourceProofPath,
+  found.entry.blockchainAnchor?.proofPath,
+  `${uploadId}/source-proof.json`,
+];
+const sourceProofPath=proofCandidates.map(value=>String(value||'').replace(/\\\\/g,'/'))
+  .find(value=>value&&!value.startsWith('/')&&!value.split('/').includes('..'))||'';
+const sourceProofDirectory=sourceProofPath?path.posix.dirname(sourceProofPath):'';
 const privateValues=new Set([
   uploadId,found.basePath,work,config.origin,config.owner,config.repo,config.branch,
   ...collectSensitiveExportValues(found.entry),
@@ -26,6 +37,11 @@ const skipRender=found.entry.testOnly===true &&
   /^spine-link-e2e-\d{4}-/.test(String(config.uploadId||''));
 if(!skipRender) {
   execFileSync('git',['sparse-checkout','add','--skip-checks',`/${work}/`],{stdio:'inherit'});
+  // The immutable source proof can live beside the indexed preview directory.
+  // Include its containing folder so the renderer can verify the manifest and
+  // hydrate only the exact source bundle it describes.
+  if(sourceProofDirectory&&sourceProofDirectory!=='.')
+    execFileSync('git',['sparse-checkout','add','--skip-checks',`/${sourceProofDirectory}/`],{stdio:'inherit'});
 } else {
   console.log('SKIP_TEST_ONLY_WEBM_RENDER');
 }
