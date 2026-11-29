@@ -12,14 +12,13 @@ function object(value) {
 }
 
 function normalizeRegionName(value) {
-  return String(value || '')
+  let normalized = String(value || '')
     .trim()
-    .replace(/\\/g, '/')
-    .replace(/^(?:\.\/)+/, '')
-    .replace(/\/+/g, '/')
-    .replace(imageExtension, '');
+    .replaceAll(String.fromCharCode(92), '/');
+  while (normalized.startsWith('./')) normalized = normalized.slice(2);
+  while (normalized.includes('//')) normalized = normalized.replaceAll('//', '/');
+  return normalized.replace(imageExtension, '');
 }
-
 function parseAtlas(atlasText) {
   const pages = [];
   const regions = new Set();
