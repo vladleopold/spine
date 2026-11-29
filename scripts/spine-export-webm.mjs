@@ -28,7 +28,7 @@ import { runtimeMinorForSpineSkeleton, spinePlayerSourceBlocker } from './lib/sp
 import { parseGameCamera, shouldUseGameCamera } from './lib/game-camera.mjs';
 import { setPlayerAnimation } from './lib/player-animation.mjs';
 import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
-import { sanitizeRuntimeDiagnostics } from './renderer-failure-class.mjs';
+import { sanitizeRuntimeDiagnostics, classifyRuntimeDiagnostics } from './renderer-failure-class.mjs';
 
 const args = {
   uploadId: '',
