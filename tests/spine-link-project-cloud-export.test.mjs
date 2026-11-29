@@ -249,6 +249,18 @@ test('missing Editor source images persist a safe aggregate failure and publish 
       '#!/usr/bin/env node',
       "const args = process.argv.slice(2);",
       "if (args[0] === '--install') process.exit(0);",
+      "const fs = require('node:fs');",
+      "const path = require('node:path');",
+      "const outputIndex = args.indexOf('--output');",
+      "const outputDirectory = args[outputIndex + 1];",
+      "fs.mkdirSync(outputDirectory, { recursive: true });",
+      "fs.writeFileSync(path.join(outputDirectory, 'fixture.json'), JSON.stringify({",
+      "  skeleton: { spine: '4.3.26' }, animations: { idle: {} }, bones: [{ name: 'root' }],",
+      "  skins: [{ name: 'default', attachments: { fx: {",
+      "    region_a: { path: 'private/fx_a', width: 30, height: 40, rotation: 0 },",
+      "    region_b: { path: 'private/fx_b', width: 50, height: 60, rotation: 0 },",
+      "  } } }],",
+      "}));",
       "console.error('Image for attachment [region: private_region_a, skeleton: fixture, slot: fx] not found: private/fx_a');",
       "console.error('Image for attachment [region: private_region_b, skeleton: fixture, slot: fx] not found: private/fx_b');",
       'process.exit(0);',
@@ -290,10 +302,27 @@ test('missing Editor source images persist a safe aggregate failure and publish 
     const captured = JSON.parse(fs.readFileSync(capturePath, 'utf8'));
     const blobWrites = captured.calls.filter(call =>
       call.method === 'POST' && call.pathname.endsWith('/git/blobs'));
-    assert.equal(blobWrites.length, 1, 'only the updated library index may be written');
-    const updatedIndex = JSON.parse(
-      Buffer.from(blobWrites[0].body.content, 'base64').toString('utf8'),
+    assert.equal(blobWrites.length, 2, 'only the source manifest and updated index may be written');
+    const decodedBlobs = blobWrites.map(call =>
+      JSON.parse(Buffer.from(call.body.content, 'base64').toString('utf8')),
     );
+    const manifest = decodedBlobs.find(value => value?.kind === 'spine-source-image-manifest');
+    const updatedIndex = decodedBlobs.find(Array.isArray);
+    assert.ok(manifest, 'a source-image diagnostic manifest must be persisted');
+    assert.deepEqual(manifest.missingImagePaths, ['private/fx_a', 'private/fx_b']);
+    assert.equal(manifest.references.length, 2);
+    assert.deepEqual(
+      manifest.references.map(({ path, width, height }) => ({ path, width, height })),
+      [
+        { path: 'private/fx_a', width: 30, height: 40 },
+        { path: 'private/fx_b', width: 50, height: 60 },
+      ],
+    );
+    const treeWrite = captured.calls.find(call =>
+      call.method === 'POST' && call.pathname.endsWith('/git/trees'));
+    assert.ok(treeWrite.body.tree.some(item =>
+      item.path === uploadPath + '/diagnostics/source-image-manifest.json'),
+    'diagnostic manifest is stored without becoming a public runtime asset');
     assert.equal(updatedIndex[0].conversionStatus, 'failed');
     assert.equal(updatedIndex[0].conversionError,
       'Runtime validation failed: 2 source image files are missing');
