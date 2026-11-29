@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ github.token }}
           # Full history is not needed, but the current library is: the
           # checkout must include every preview so the scan sees all of them.
           fetch-depth: 1
