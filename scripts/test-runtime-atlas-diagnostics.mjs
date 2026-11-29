@@ -28,13 +28,16 @@ assert.equal(classifyRuntimeDiagnostics({
 }),'ATLAS_TEXTURE_LOAD','asset-manager errors must be retained even if a page texture object exists');
 
 const sanitized=sanitizeRuntimeDiagnostics({
-  atlasPages:[{textureLoaded:false}],
+  atlasPages:[{textureLoaded:false,textureFieldPresent:true,rendererObjectPresent:false,rendererObjectType:'undefined',textureType:'undefined'}],
   atlasImageNetwork:{requests:1,responses:[404],failed:0,routeHits:0},
   privateUrl:'https://private.invalid/source.png',
 });
 assert.deepEqual(sanitized.atlasImageNetwork,{
   requestCount:1,responseStatuses:[404],failedCount:0,routeHitCount:0,
 });
+assert.equal(sanitized.atlasPageTextureFieldCount,1);
+assert.equal(sanitized.atlasPageRendererObjectCount,0);
+assert.deepEqual(sanitized.atlasPageRendererObjectTypes,['undefined']);
 assert.equal(JSON.stringify(sanitized).includes('private.invalid'),false,
   'runtime diagnostics must expose counters, never private asset URLs');
 
