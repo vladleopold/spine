@@ -49,6 +49,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/spine-export-full.yml
+      - .github/workflows/recover-yanshi-003-fanji.yml
       - .github/workflows/spine-link-project-export.yml
       - scripts/test-spine-link-public-export-workflow.mjs
       - tests/spine-link-project-queue.test.mjs
