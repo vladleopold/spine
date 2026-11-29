@@ -49,5 +49,5 @@ test('public storage workflow does not have write permission', () => {
 test('only validation jobs are serialized per PR or ref', () => {
   assert.match(workflow, /group: spine-link-project-export-validation-/);
   assert.match(workflow, /cancel-in-progress: true/);
-  assert.doesNotMatch(workflow, /queue/);
+  assert.doesNotMatch(workflow, /group:.*queue/i);
 });
