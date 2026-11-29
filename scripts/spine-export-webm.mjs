@@ -1180,6 +1180,10 @@ try {
               width: page.width || 0,
               height: page.height || 0,
               textureLoaded: Boolean(page.texture),
+              textureFieldPresent: Object.prototype.hasOwnProperty.call(page, 'texture'),
+              rendererObjectPresent: Boolean(page.rendererObject),
+              rendererObjectType: typeof page.rendererObject,
+              textureType: typeof page.texture,
               textureWidth: page.texture && page.texture._image
                 ? (page.texture._image.naturalWidth || page.texture._image.width || 0)
                 : 0,
