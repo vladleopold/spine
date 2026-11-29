@@ -41,6 +41,6 @@ test('permanent /p/:id links resolve the current sharded library folder', () => 
 test('licensed project export requires an explicit repository target', () => {
   assert.ok(api.includes("const exportRepository = String(process.env.SPINE_LICENSED_EXPORT_REPO || '').trim();"));
   assert.ok(api.includes('if (!exportRepository) {'));
-  assert.ok(api.includes('SPINE_LICENSED_EXPORT_REPO must explicitly target the protected private exporter repository'));
+  assert.ok(api.includes('SPINE_LICENSED_EXPORT_REPO must explicitly target the authorized export repository'));
   assert.ok(!api.includes('process.env.SPINE_LICENSED_EXPORT_REPO || `${settings.owner}/${settings.repo}`'));
 });
