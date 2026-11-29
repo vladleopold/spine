@@ -27,7 +27,7 @@ import { chooseSourceSet } from './lib/source-set-choice.mjs';
 import { runtimeMinorForSpineSkeleton, spinePlayerSourceBlocker } from './lib/spine-player-source-support.mjs';
 import { parseGameCamera, shouldUseGameCamera } from './lib/game-camera.mjs';
 import { setPlayerAnimation } from './lib/player-animation.mjs';
-import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
+import { normalizeSpineJsonForLegacy38Runtime, normalizeSpine38CurveArrays } from './lib/spine-json-runtime-compat.mjs';
 import { sanitizeRuntimeDiagnostics } from './renderer-failure-class.mjs';
 import { lookupRuntimeAtlas, resolveRuntimeViewport } from './lib/spine-runtime-diagnostics.mjs';
 
@@ -946,7 +946,10 @@ try {
       const sourceJson = JSON.stringify(skeletonDocument.data);
       const runtimeJson = normalizeSpineJsonForLegacy38Runtime(sourceJson, skeletonVersion);
       if (runtimeJson !== sourceJson) console.error('LEGACY_SPINE38_SKIN_MAP_NORMALIZED=1');
-      const reconciledAttachments = reconcileSpineJsonAttachmentPaths(runtimeJson, atlasContent);
+      const curveNormalization = normalizeSpine38CurveArrays(runtimeJson, skeletonVersion);
+      if (curveNormalization.normalizedCount > 0)
+        console.error('LEGACY_SPINE38_CURVE_ARRAYS_NORMALIZED=' + curveNormalization.normalizedCount);
+      const reconciledAttachments = reconcileSpineJsonAttachmentPaths(curveNormalization.json, atlasContent);
       body = reconciledAttachments.text;
       if (reconciledAttachments.aliases)
         console.error('SPINE_JSON_ATLAS_ATTACHMENT_PATHS_RECONCILED=' + reconciledAttachments.aliases);
