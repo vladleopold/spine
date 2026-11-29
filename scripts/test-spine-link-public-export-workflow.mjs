@@ -61,9 +61,13 @@ test('empty queue is explicitly reported as no-work, not confused with an export
   assert.ok(workflow.includes('NO_WORK: no pending Spine project was selected'));
 });
 
-test('unrelated exporter PRs do not fail on pre-existing preview-index drift', () => {
+test('unrelated exporter pushes and PRs do not fail on pre-existing preview-index drift', () => {
   assert.match(fullExportWorkflow, /PR_BASE_SHA/);
-  assert.match(fullExportWorkflow, /git diff --quiet "\$PR_BASE_SHA" HEAD -- library_01\/index\.json scripts\/build-library01-preview-index\.mjs library_01\/preview-index/);
+  assert.ok(fullExportWorkflow.includes('PUSH_BASE_SHA: ${{ github.event.before }}'));
+  assert.ok(fullExportWorkflow.includes('INDEX_BASE_SHA="$PR_BASE_SHA"'));
+  assert.ok(fullExportWorkflow.includes('INDEX_BASE_SHA="$PUSH_BASE_SHA"'));
+  assert.match(fullExportWorkflow, /git diff --quiet "\$INDEX_BASE_SHA" HEAD -- library_01\/index\.json scripts\/build-library01-preview-index\.mjs library_01\/preview-index/);
   assert.ok(fullExportWorkflow.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PR'));
+  assert.ok(fullExportWorkflow.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH'));
   assert.match(fullExportWorkflow, /node scripts\/build-library01-preview-index\.mjs[\s\S]*?git diff --exit-code -- library_01\/preview-index/);
 });
