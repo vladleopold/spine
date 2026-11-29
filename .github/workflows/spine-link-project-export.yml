@@ -13,11 +13,13 @@ on:
       - 'scripts/spine-editor-export.mjs'
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
+      - 'scripts/github-public-storage-read.mjs'
       - 'lib/github-actions-oidc.js'
       - 'workers/spine-license-relay/worker.js'
       - 'tests/github-actions-oidc.test.mjs'
       - 'tests/spine-license-relay.test.mjs'
       - 'tests/github-api-retry.test.mjs'
+      - 'tests/github-public-storage-read.test.mjs'
       - 'api/github-upload.js'
       - 'api/github-preview.js'
       - 'vercel.json'
@@ -37,11 +39,13 @@ on:
       - 'scripts/spine-editor-export.mjs'
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
+      - 'scripts/github-public-storage-read.mjs'
       - 'lib/github-actions-oidc.js'
       - 'workers/spine-license-relay/worker.js'
       - 'tests/github-actions-oidc.test.mjs'
       - 'tests/spine-license-relay.test.mjs'
       - 'tests/github-api-retry.test.mjs'
+      - 'tests/github-public-storage-read.test.mjs'
       - 'api/github-upload.js'
       - 'tests/spine-link-upload-contract.test.mjs'
       - 'tests/spine-link-project-cloud-export.test.mjs'
@@ -92,10 +96,11 @@ jobs:
           node --check scripts/spine-link-project-credentials.mjs
           node --check scripts/spine-editor-export.mjs
           node --check scripts/github-api-retry.mjs
+          node --check scripts/github-public-storage-read.mjs
           node --check lib/github-actions-oidc.js
           node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
+          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
 
   licensed_export:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'spine-project-export'
