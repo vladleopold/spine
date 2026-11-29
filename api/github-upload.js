@@ -409,7 +409,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
           uploadId: id,
           uploadPath,
           projectFile,
-          origin: String(origin || '').replace(/\\/+$/, ''),
+          origin: String(origin || '').replace(/\/+$/, ''),
         },
       }),
     },
