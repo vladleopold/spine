@@ -23,6 +23,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/spine-licensed-acceptance.yml
+            /scripts/spine-licensed-acceptance.mjs
+            /scripts/github-api-retry.mjs
+            /tests/spine-licensed-acceptance.test.mjs
+            /package.json
+            /package-lock.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -43,6 +53,16 @@ jobs:
       SPINE_SITE_ORIGIN: https://spine-link.vercel.app
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/spine-licensed-acceptance.yml
+            /scripts/spine-licensed-acceptance.mjs
+            /scripts/github-api-retry.mjs
+            /tests/spine-licensed-acceptance.test.mjs
+            /package.json
+            /package-lock.json
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
