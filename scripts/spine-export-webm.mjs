@@ -714,33 +714,6 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
     } catch (e) { return ''; }
   };
 
-  window.__captureSpineFrame = function () {
-    try {
-      var c = window.__captureCanvas();
-      if (!c) return '';
-      var g = c.getContext('webgl2') || c.getContext('webgl');
-      if (!g) return '';
-      var w = g.drawingBufferWidth, h = g.drawingBufferHeight;
-      if (!w || !h) return '';
-      g.finish();
-      var pixels = new Uint8Array(w * h * 4);
-      g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, pixels);
-      var flipped = new Uint8ClampedArray(pixels.length);
-      var rowBytes = w * 4;
-      for (var y = 0; y < h; y++) {
-        var sourceStart = (h - 1 - y) * rowBytes;
-        flipped.set(pixels.subarray(sourceStart, sourceStart + rowBytes), y * rowBytes);
-      }
-      var frame = document.createElement('canvas');
-      frame.width = w;
-      frame.height = h;
-      var context = frame.getContext('2d');
-      if (!context) return '';
-      context.putImageData(new ImageData(flipped, w, h), 0, 0);
-      return frame.toDataURL('image/png');
-    } catch (e) { return ''; }
-  };
-
   var config = {
     ${skeletonPlayerKey}: '${skeletonPlayerUrl}',
     ${atlasPlayerKey}: '${atlasRawUrl}',
@@ -1555,22 +1528,24 @@ try {
         window.__setPlayerAnimation(player, name);
       },targetAnimation);
       console.error('CANVAS_FALLBACK_CAPTURE=started');
-      console.error('DETERMINISTIC_CAPTURE_SOURCE=WEBGL_READPIXELS');
+      console.error('DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT');
       const canvasHost=page.locator('#player canvas').first();
       await canvasHost.waitFor({state:'visible',timeout:10000});
       let visibleFrames=0;
       const frameHashes=new Set();
       for(let frame=0;frame<frameCount;frame++){
         await new Promise(r=>setTimeout(r,Math.max(10,intervalMs)));
-        const peak=await page.evaluate(()=>typeof window.__framePeak==='function' ? window.__framePeak() : -1);
-        if(peak>=40)visibleFrames++;
-        // CDP screenshot captures the actual composited canvas, including
-        // graphics that do not survive canvas.toDataURL in headless WebGL.
-        const dataUrl=await page.evaluate(()=>window.__captureSpineFrame?.()||'');
-        if(!dataUrl.startsWith('data:image/png;base64,'))throw new Error('WEBGL_READPIXELS_CAPTURE_FAILED');
-        const png=Buffer.from(dataUrl.slice(dataUrl.indexOf(',')+1),'base64');
-        if(png.length<100)throw new Error('WEBGL_READPIXELS_CAPTURE_EMPTY');
-        if(!png||png.length<100)throw new Error('Real-time canvas screenshot failed');
+        // Capture the exact browser-composited canvas frame. WebGL readPixels
+        // may expose an empty back buffer even while Chromium displays the
+        // rendered Spine scene, so the PNG written here is the source of truth.
+        const png = await canvasHost.screenshot({ type: 'png', timeout: 15000 });
+        if (!Buffer.isBuffer(png) || png.length < 100)
+          throw new Error('CHROMIUM_COMPOSITOR_SCREENSHOT_EMPTY');
+        const rgb = execFileSync('ffmpeg', [
+          '-v', 'error', '-f', 'image2pipe', '-i', 'pipe:0',
+          '-vf', 'scale=64:64', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1',
+        ], { input: png, timeout: 20000, maxBuffer: 1024 * 1024 });
+        if (hasVisibleScreenshotPixels(rgb)) visibleFrames++;
         frameHashes.add(createHash('sha256').update(png).digest('hex'));
         fs.writeFileSync(path.join(framesDir,String(frame).padStart(6,'0')+'.png'),png);
       }
