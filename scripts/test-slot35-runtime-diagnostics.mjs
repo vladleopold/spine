@@ -54,9 +54,9 @@ assert.match(log, /LEGACY_SPINE38_CURVE_ARRAYS_NORMALIZED=116/,
   'all 116 Ranger Spine 3.8 Bezier arrays must be normalized');
 assert.match(log, /VISIBLE_COMPOSITED_SPINE_CANVAS/,
   'the rendered Spine canvas must contain visible pixels');
-assert.match(log, /REALTIME_CANVAS_CAPTURE_PASS VISIBLE_FRAMES=60 DISTINCT=\\d+/,
+assert.ok(log.includes('REALTIME_CANVAS_CAPTURE_PASS VISIBLE_FRAMES=60 DISTINCT='),
   'the compositor capture must contain 60 visible frames');
-assert.match(log, /PREVIEW_MOTION_ACCEPTED \\{\"decoded\":60,\"nonzero\":60,\"distinct\":60\\}/,
+assert.ok(log.includes('PREVIEW_MOTION_ACCEPTED {"decoded":60,"nonzero":60,"distinct":60}'),
   'the final decoded preview must contain 60 nonzero distinct frames');
 assert.match(log, /"ok":true/,
   'the local exporter must report a successful result');
