@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb x11-utils libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
+          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
           Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/tmp/spine-xvfb.log 2>&1 &
           for attempt in {1..30}; do
             if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi
@@ -171,6 +171,8 @@ jobs:
           SPINE_UPLOAD_PATH: ${{ github.event.client_payload.uploadPath }}
           SPINE_PROJECT_FILE: ${{ github.event.client_payload.projectFile }}
           SPINE_SITE_ORIGIN: ${{ github.event.client_payload.origin }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
         run: node scripts/spine-link-project-cloud-export.mjs
 
       - name: Deactivate licensed Spine Editor
