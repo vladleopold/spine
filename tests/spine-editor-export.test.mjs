@@ -48,7 +48,9 @@ test('rebind missing project images to uploaded images/ and retry the real CLI w
     writeFileSync(cli, `#!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
-const out = process.argv[process.argv.indexOf('--output') + 1];
+const args = process.argv.slice(2);
+if (args[0] === '--install') process.exit(0);
+const out = args[args.indexOf('--output') + 1];
 const counter = process.env.FAKE_SPINE_COUNTER;
 const n = Number(fs.existsSync(counter) ? fs.readFileSync(counter, 'utf8') : 0) + 1;
 fs.writeFileSync(counter, String(n));
@@ -72,6 +74,88 @@ fs.writeFileSync(path.join(out,'page.png'), 'png');
     assert.ok(fs.existsSync(path.join(output, 'spine.json')));
     assert.ok(fs.existsSync(path.join(output, 'spine.atlas')));
     assert.ok(fs.existsSync(path.join(output, 'page.png')));
+  } finally {
+    rmSync(root, {recursive:true,force:true});
+  }
+});
+
+
+test('installs the licensed activation code with the documented CLI command before exporting', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'spine-editor-activation-'));
+  try {
+    const projectDir = path.join(root, 'storage', 'library_02', 'activation-fixture');
+    const imagesDir = path.join(projectDir, 'images');
+    const output = path.join(projectDir, 'export');
+    mkdirSync(imagesDir, { recursive:true });
+    writeFileSync(path.join(projectDir, 'spine.spine'), 'source project');
+    const calls = path.join(root, 'calls.jsonl');
+    const cli = path.join(root, 'fake-spine');
+    writeFileSync(cli, `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const input = fs.readFileSync(0, 'utf8');
+fs.appendFileSync(process.env.FAKE_SPINE_CALLS, JSON.stringify({args, input}) + '\\n');
+if (args[0] === '--install') process.exit(0);
+process.exit(0);
+`);
+    chmodSync(cli, 0o755);
+
+    runLicensedSpineExport({
+      cli,
+      project:path.join(projectDir, 'spine.spine'),
+      output,
+      images:imagesDir,
+      workspaceRoot:root,
+      license:'test-activation-code',
+      timeoutMs:10000,
+      env:{FAKE_SPINE_CALLS:calls},
+    });
+
+    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+    assert.deepEqual(invocations.map(call => call.args), [
+      ['--install', 'test-activation-code'],
+      ['--update', '4.3.26', '--input', path.join(projectDir, 'spine.spine'),
+        '--output', output, '--export', 'json+pack'],
+    ]);
+    assert.equal(invocations[0].input, '');
+    assert.equal(invocations[1].input, '',
+      'the activation code must not be piped into the export command');
+  } finally {
+    rmSync(root, {recursive:true,force:true});
+  }
+});
+
+test('aborts before project export when licensed CLI activation fails', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'spine-editor-activation-failure-'));
+  try {
+    const projectDir = path.join(root, 'storage', 'library_02', 'activation-failure');
+    const imagesDir = path.join(projectDir, 'images');
+    mkdirSync(imagesDir, { recursive:true });
+    writeFileSync(path.join(projectDir, 'spine.spine'), 'source project');
+    const calls = path.join(root, 'calls.jsonl');
+    const cli = path.join(root, 'fake-spine');
+    writeFileSync(cli, `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+fs.appendFileSync(process.env.FAKE_SPINE_CALLS, JSON.stringify(args) + '\\n');
+process.exit(args[0] === '--install' ? 19 : 0);
+`);
+    chmodSync(cli, 0o755);
+
+    assert.throws(() => runLicensedSpineExport({
+      cli,
+      project:path.join(projectDir, 'spine.spine'),
+      output:path.join(projectDir, 'export'),
+      images:imagesDir,
+      workspaceRoot:root,
+      license:'test-activation-code',
+      timeoutMs:10000,
+      env:{FAKE_SPINE_CALLS:calls},
+    }), /Spine Editor activation failed, exit 19/);
+
+    const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
+    assert.deepEqual(invocations, [['--install', 'test-activation-code']],
+      'the project must not be exported when license activation fails');
   } finally {
     rmSync(root, {recursive:true,force:true});
   }
