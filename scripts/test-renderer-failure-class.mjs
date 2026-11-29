@@ -319,7 +319,7 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
     attachmentAlpha: 1,
   }],
   bones: [
-    { name: "BodyBone", active: true, finite: true, matrixFinite: true, transformMode: 0, transformModePresent: true, transformModeType: "number", transformModeMatchesNormal: true, normalEnumValue: 0, mathCosDeg0: 1, mathSinDeg0: 0, parentIndex: 0, parentMatrixFinite: true, matrixA: 1, matrixB: 0, matrixC: 0, matrixD: 1, localX: -23.45, localY: 438.26, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
+    { name: "BodyBone", active: true, finite: true, matrixFinite: true, rotationFinite: true, shearXFinite: true, shearYFinite: true, localTransformFinite: true, transformMode: 0, transformModePresent: true, transformModeType: "number", transformModeMatchesNormal: true, normalEnumValue: 0, mathCosDeg0: 1, mathSinDeg0: 0, parentIndex: 0, parentMatrixFinite: true, matrixA: 1, matrixB: 0, matrixC: 0, matrixD: 1, localX: -23.45, localY: 438.26, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
     { name: "HeadBone", active: false, finite: false, worldX: Number.NaN, worldY: 0, scaleX: 1, scaleY: 1 },
     { name: "RootBone", active: true, finite: true, worldX: 0, worldY: 0, scaleX: 1, scaleY: 1 },
   ],
@@ -330,13 +330,13 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   drawOrderCount: 19,
   skeletonScale: { x: 1, y: 1 },
   trackState: {
-    alpha: 1, mixBlend: 0, animationLast: -1,
+    alpha: 1, mixBlend: 0, animationLast: -1, animationTime: 0,
     animationStart: 0, animationEnd: 4, timeScale: 1,
     mixTime: 0, mixDuration: 0,
   },
   timelineDiagnostics: [{
     type: "RotateTimeline", boneIndex: 1, slotIndex: -1,
-    frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0],
+    frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0], curves: [0.25, 0, 0.75, 1], curveSample: 0,
   }],
   noIkDiagnosticError: false,
   noIkPose: {
@@ -398,6 +398,10 @@ assert.equal(slot35Diagnostics.boneDiagnostics[1].index, 1);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].rotation, 94.46);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].dataRotation, 94.46);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].matrixFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].rotationFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].shearXFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].shearYFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].localTransformFinite, true);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].transformMode, 0);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModePresent, true);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModeType, "number");
@@ -407,8 +411,11 @@ assert.equal(slot35Diagnostics.boneDiagnostics[0].mathCosDeg0, 1);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].mathSinDeg0, 0);
 assert.equal(slot35Diagnostics.boneDiagnostics[0].parentMatrixFinite, true);
 assert.equal(slot35Diagnostics.trackState.alpha, 1);
+assert.equal(slot35Diagnostics.trackState.animationTime, 0);
 assert.equal(slot35Diagnostics.timelineDiagnostics[0].type, "RotateTimeline");
 assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].frames, [0, 0, 2, -0.05, 4, 0]);
+assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].curves, [0.25, 0, 0.75, 1]);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curveSample, 0);
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
 assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
 
