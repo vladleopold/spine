@@ -597,6 +597,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/verify-latest-twenty-live.mjs
+            /scripts/lib/public-page-preview-audit.mjs
             /scripts/lib/spine-link-page-preview.mjs
             /scripts/lib/public-preview-target.mjs
             /scripts/test-spine-link-page-preview.mjs
