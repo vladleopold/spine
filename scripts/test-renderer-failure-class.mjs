@@ -379,7 +379,8 @@ assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
 assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
 assert.equal(slot35Diagnostics.boundsFinite, false);
 assert.deepEqual(slot35Diagnostics.noIkPose, slot35Diagnostics.setupPose);
-assert.equal(slot35Diagnostics.noIkDiagnosticError, false);\nassert.deepEqual(slot35Diagnostics.setupPose, {
+assert.equal(slot35Diagnostics.noIkDiagnosticError, false);
+assert.deepEqual(slot35Diagnostics.setupPose, {
   bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
   boundsFinite: true,
   boneCount: 2,
