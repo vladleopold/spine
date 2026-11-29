@@ -78,14 +78,12 @@ function inspectSourceTree(entry,record){
           catch{return false;}
         });
       }catch{}
-      if(selectedSkeleton){
-        const version=detectSkeletonVersion(path.join(directory,selectedSkeleton));
-        const blocker=spinePlayerSourceBlocker(version,selectedSkeleton);
-        if(blocker)return {complete:false,reason:blocker.code,authoritative:true,
-          selectedSkeleton,selectedAtlas:null,expectedAtlasPages:[],foundTextures:[],missingPaths:[],
-          missingComponents:[],version};
-      }
       const result=inspectAtlasSourceBundle(directory,files,selectedSkeleton);
+      if(result.selectedSkeleton){
+        const blocker=spinePlayerSourceBlocker(result.version,result.selectedSkeleton);
+        if(blocker)return {...result,complete:false,reason:blocker.code,authoritative:true,
+          directory:path.relative(root,directory)};
+      }
       const diagnostic={...result,directory:path.relative(root,directory)};
       if(result.complete)return diagnostic;
       if(!bestDiagnostic || priority.indexOf(result.reason)<priority.indexOf(bestDiagnostic.reason))
