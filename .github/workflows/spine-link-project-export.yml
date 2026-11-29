@@ -113,13 +113,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          configured=false
           if [[ -n "${SPINE_LICENSE:-}" && -n "${SPINE_LINUX_URL:-}" ]]; then
-            configured=true
-          fi
-          echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=$configured"
-          echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=$configured" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$configured" != true ]]; then
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true"
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=true" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false"
+            echo "SPINE_EDITOR_CREDENTIALS_CONFIGURED=false" >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Licensed Spine Editor credentials are unavailable to this workflow; eligible source projects will be held as needs-editor."
           fi
       - name: Report empty queue as NO_WORK
