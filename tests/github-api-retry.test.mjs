@@ -79,7 +79,7 @@ test('retries primary GitHub rate limits for idempotent reads using x-ratelimit-
   });
   assert.equal(result.status, 200);
   assert.equal(calls, 2);
-  assert.ok(sleeps[0] >= 1000 && sleeps[0] <= 3000, 'wait should follow x-ratelimit-reset');
+  assert.ok(sleeps[0] >= 500 && sleeps[0] <= 2500, 'wait should follow x-ratelimit-reset within whole-second header precision');
 });
 
 test('retries secondary GitHub rate limits on rejected content writes using Retry-After', async () => {
