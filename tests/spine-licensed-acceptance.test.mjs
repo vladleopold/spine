@@ -82,3 +82,10 @@ test('cleanup remains pinned to the library shard that received the temporary pr
   assert.match(harness, /const targetCollection = collection/);
   assert.ok(harness.includes('latestRootState(targetCollection)'));
 });
+
+test('cleanup failure is fatal and cannot produce a green acceptance result', () => {
+  assert.ok(harness.includes('let acceptanceError'));
+  assert.ok(harness.includes('new AggregateError([acceptanceError, cleanupError]'));
+  assert.ok(harness.includes('if (acceptanceError) throw acceptanceError'));
+  assert.ok(harness.includes('CLEANUP_FAILED:'));
+});
