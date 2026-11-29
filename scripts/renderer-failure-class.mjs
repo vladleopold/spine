@@ -156,6 +156,8 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
       frames:list(timeline?.frames).slice(0,16).map(numeric),
       curves:list(timeline?.curves).slice(0,16).map(numeric),
       curveSample:numeric(timeline?.curveSample),
+      framesFinite:Boolean(timeline?.framesFinite),curvesFinite:Boolean(timeline?.curvesFinite),
+      curveSampleFinite:Boolean(timeline?.curveSampleFinite),
     })),
     animationDuration:numeric(diagnostics.animationDuration),
     timelineCount:numeric(diagnostics.timelineCount),
