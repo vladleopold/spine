@@ -292,4 +292,11 @@ assert.ok(!workflow.includes('Upload ID |'));
 assert.ok(!workflow.includes('ls -lah "$DIR/"'));
 assert.match(workflow, /ARTIFACT_FILE_COUNT/);
 
+// A push caused only by workflow/test maintenance must not rebuild the historical
+// preview index. Rebuild validation is required when index inputs or shards change.
+assert.ok(validationJob.includes('GITHUB_EVENT_BEFORE'),
+  'push validation must compare the index inputs against the previous commit');
+assert.ok(validationJob.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH'),
+  'unrelated pushes must skip the historical index regeneration check');
+
 console.log('PASS full-export matrix uses numeric indexes and preserves the exact selected animation');
