@@ -82,6 +82,12 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     atlasLookupMethod,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    atlasPages:pages.map(page=>({
+      width:numeric(page?.width),height:numeric(page?.height),
+      textureLoaded:Boolean(page?.textureLoaded),
+      textureWidth:numeric(page?.textureWidth),textureHeight:numeric(page?.textureHeight),
+      glTextureCreated:Boolean(page?.glTextureCreated),
+    })),
     assetErrorCount:objectCount(diagnostics.assetErrors),
     assetManager:diagnostics.assetManager?{
       toLoad:numeric(diagnostics.assetManager.toLoad),
