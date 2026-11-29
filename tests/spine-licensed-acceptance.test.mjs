@@ -8,8 +8,11 @@ const harness = fs.readFileSync('scripts/spine-licensed-acceptance.mjs', 'utf8')
 test('acceptance workflow uses a public Ubuntu runner and automatic repository token', () => {
   assert.ok(workflow.includes('runs-on: ubuntu-24.04'));
   assert.ok(workflow.includes('GITHUB_TOKEN: ${{ github.token }}'));
-  assert.match(workflow, /^permissions:\\s*\\n  contents: read/m);
-  assert.match(workflow, /^    permissions:\\s*\\n      contents: write/m);
+  const workflowLines = workflow.split(String.fromCharCode(10));
+  assert.ok(workflowLines.some((line, index, lines) =>
+    line === 'permissions:' && lines[index + 1] === '  contents: read'));
+  assert.ok(workflowLines.some((line, index, lines) =>
+    line === '    permissions:' && lines[index + 1] === '      contents: write'));
   assert.ok(workflow.includes("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"));
   assert.ok(workflow.includes('workflow_dispatch:'));
   assert.ok(workflow.includes('branches: [main]'));
