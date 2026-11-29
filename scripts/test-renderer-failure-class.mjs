@@ -342,6 +342,21 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   noIkPose: {
     bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
     boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
+  manualNoIkPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
     bones: [{ active: true, finite: true }, { active: true, finite: true }],
     attachedSlots: [{
       isRegionAttachment: true,
@@ -353,6 +368,8 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   setupPose: {
     bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
     boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
     bones: [{ active: true, finite: true }, { active: true, finite: true }],
     attachedSlots: [{
       isRegionAttachment: true,
@@ -379,6 +396,7 @@ assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
 assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
 assert.equal(slot35Diagnostics.boundsFinite, false);
 assert.deepEqual(slot35Diagnostics.noIkPose, slot35Diagnostics.setupPose);
+assert.deepEqual(slot35Diagnostics.manualNoIkPose, slot35Diagnostics.setupPose);
 assert.equal(slot35Diagnostics.noIkDiagnosticError, false);
 assert.deepEqual(slot35Diagnostics.setupPose, {
   bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
