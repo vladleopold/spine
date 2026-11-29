@@ -326,6 +326,10 @@ assert.equal(slot35Diagnostics.renderableAttachmentCount, 1);
 assert.equal(slot35Diagnostics.atlasLookupMethod, "get");
 assert.equal(slot35Diagnostics.atlasPageCount, 1);
 assert.equal(slot35Diagnostics.loadedAtlasPageCount, 1);
+assert.deepEqual(slot35Diagnostics.atlasPages[0], {
+  width: 898, height: 898, textureLoaded: true,
+  textureWidth: 898, textureHeight: 898, glTextureCreated: true,
+});
 assert.equal(slot35Diagnostics.assetErrorCount, 1,
   "AssetManager.getErrors() is an object map, not an array");
 assert.equal(slot35Diagnostics.assetManager.loadingComplete, true);
