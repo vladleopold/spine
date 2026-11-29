@@ -1,0 +1,77 @@
+name: Slot 35 Ranger local renderer E2E
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/slot35-ranger-local-render-e2e.yml"
+      - "scripts/spine-export-webm.mjs"
+      - "scripts/lib/spine-runtime-diagnostics.mjs"
+      - "scripts/test-renderer-failure-class.mjs"
+      - "scripts/lib/spine-player-runtime-assets.mjs"
+      - "scripts/lib/spine-player-config.mjs"
+      - "public/vendor-spine-player-3.8.js"
+      - "public/vendor-spine-player-3.8.css"
+      - "library_02/index.json"
+      - "library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.json"
+      - "library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.atlas"
+      - "library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.png"
+
+permissions:
+  contents: read
+
+jobs:
+  local-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /scripts/
+            /public/vendor-spine-player-3.8.js
+            /public/vendor-spine-player-3.8.css
+            /library_02/index.json
+            /library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.json
+            /library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.atlas
+            /library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.png
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install local renderer dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Render slot 35 Ranger locally without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/spine-export-webm.mjs \
+            --upload-id=Ranger-2026-11-23T21-19-55-600Z \
+            --animation=IdleAnim \
+            --repo-path=. \
+            --base-path=library_02 \
+            --fps=30 \
+            --output=/tmp/slot35-ranger-IdleAnim.webm 2>&1 | tee /tmp/slot35-render.log
+          test -s /tmp/slot35-ranger-IdleAnim.webm
+          grep -q 'SPINE_RUNTIME_READY_DIAGNOSTICS=' /tmp/slot35-render.log
+          grep -q '"atlasLookupMethod":"get"' /tmp/slot35-render.log
+          grep -q '"loadedAtlasPageCount":1' /tmp/slot35-render.log
+          grep -q '"viewportFallbackApplied":true' /tmp/slot35-render.log
+          grep -q '"viewportFallbackReason":"declared-skeleton-bounds"' /tmp/slot35-render.log
+          grep -q '"valid":true' /tmp/slot35-render.log
+          echo "PASS slot 35 local WebM render; atlas page loaded and declared-bounds viewport fallback applied"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slot35-ranger-local-render
+          path: |
+            /tmp/slot35-ranger-IdleAnim.webm
+            /tmp/slot35-render.log
+          retention-days: 1
