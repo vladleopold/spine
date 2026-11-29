@@ -1,12 +1,7 @@
 name: Recover YanShi_003_fanji licensed Spine export
 
 on:
-  # This one-upload recovery requires a licensed Editor; config commits must not
-  # launch an export that cannot run without the encrypted license settings.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/recover-yanshi-003-fanji.yml'
+  # This one-upload recovery is intentionally manual; never export on config commits.
   workflow_dispatch:
 
 permissions:
