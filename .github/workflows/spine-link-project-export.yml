@@ -20,6 +20,10 @@ on:
       - 'scripts/spine-link-project-status.mjs'
       - 'scripts/github-api-retry.mjs'
       - 'tests/github-api-retry.test.mjs'
+      - 'api/github-upload.js'
+      - 'api/github-preview.js'
+      - 'vercel.json'
+      - 'tests/spine-link-upload-contract.test.mjs'
       - 'tests/spine-link-project-cloud-export.test.mjs'
       - 'tests/helpers/mock-github-storage-api.mjs'
       - 'scripts/test-spine-link-public-export-workflow.mjs'
@@ -63,6 +67,9 @@ jobs:
           sparse-checkout: |
             /scripts/
             /tests/
+            /api/github-upload.js
+            /api/github-preview.js
+            /vercel.json
             /.github/workflows/spine-link-project-export.yml
             /.github/workflows/spine-export-full.yml
       - uses: actions/setup-node@v7
@@ -75,12 +82,13 @@ jobs:
           node --check scripts/spine-link-project-cloud-export.mjs
           node --check scripts/spine-editor-export.mjs
           node --check scripts/github-api-retry.mjs
-          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs
+          node --check api/github-upload.js
+          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs
 
   licensed-project-export:
     name: Licensed Spine-Link project export • public Ubuntu 24.04
     needs: validate
-    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'push'
+    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:

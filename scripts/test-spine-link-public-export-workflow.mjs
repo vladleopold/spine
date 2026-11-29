@@ -20,10 +20,15 @@ test('public exporter uses its own least-privilege GitHub token for storage writ
   assert.ok(workflow.includes('STORAGE_GITHUB_TOKEN: ${{ github.token }}'));
 });
 
-test('new Spine project uploads automatically enter the public Ubuntu export queue', () => {
-  assert.ok(workflow.includes("'library_*/index.json'"));
-  assert.ok(workflow.includes("'library_*/**/*.spine'"));
-  assert.ok(workflow.includes("github.event_name == 'push'"));
+test('push and pull-request validation never starts a licensed project export', () => {
+  assert.ok(workflow.includes('pull_request:'));
+  assert.ok(workflow.includes('push:'));
+  const licensedJob = workflow.slice(workflow.indexOf('  licensed-project-export:'));
+  const gate = licensedJob.match(/^    if: (.+)$/m)?.[1] || '';
+  assert.match(gate, /github\.event_name == 'repository_dispatch'/);
+  assert.match(gate, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(gate, /github\.event_name == 'schedule'/);
+  assert.doesNotMatch(gate, /github\.event_name == 'push'/);
 });
 
 test('licensed Editor configuration is checked before any project is marked ready', () => {
