@@ -75,3 +75,159 @@ test('missing licensed Editor persists needs-editor and never publishes export a
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
 });
+
+
+import { inspectSpineAtlasIntegrity } from '../scripts/lib/spine-atlas-integrity.mjs';
+
+test('accepts ordinary texture attachments whose atlas regions are present', () => {
+  const skeleton = {
+    skins: [{
+      name: 'default',
+      attachments: {
+        body: {
+          torso: { path: 'images/torso.png', width: 64, height: 64 },
+          sleeve: { type: 'mesh', path: 'FX/sleeve' },
+        },
+      },
+    }],
+  };
+  const atlas = [
+    'page.png',
+    'size: 1024, 1024',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+    'images/torso',
+    'bounds: 0, 0, 64, 64',
+    'FX/sleeve',
+    'bounds: 64, 0, 64, 64',
+  ].join('\n');
+
+  const result = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.equal(result.ok, true);
+  assert.equal(result.pageCount, 1);
+  assert.equal(result.regionCount, 2);
+  assert.equal(result.missingCount, 0);
+  assert.deepEqual(result.missingRegions, []);
+});
+
+test('rejects sequence attachments when one or more numbered atlas regions are missing', () => {
+  const skeleton = {
+    skins: [{
+      name: 'default',
+      attachments: {
+        effects: {
+          spark: {
+            path: 'FX_1/spark_',
+            sequence: { count: 4, start: 0, digits: 2 },
+          },
+        },
+      },
+    }],
+  };
+  const atlas = [
+    'page.png',
+    'size: 1024, 1024',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+    'FX_1/spark_00',
+    'bounds: 0, 0, 16, 16',
+    'FX_1/spark_02',
+    'bounds: 16, 0, 16, 16',
+    'FX_1/spark_03',
+    'bounds: 32, 0, 16, 16',
+  ].join('\n');
+
+  const result = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.equal(result.ok, false);
+  assert.equal(result.missingCount, 1);
+  assert.deepEqual(result.missingRegions, ['FX_1/spark_01']);
+});
+
+test('supports object-shaped skins and ignores attachments that do not reference texture regions', () => {
+  const skeleton = {
+    skins: {
+      default: {
+        effects: {
+          bounds: { type: 'boundingbox', vertexCount: 8, vertices: [0, 0, 1, 1] },
+          clipping: { type: 'clipping', end: 'body', vertexCount: 6, vertices: [0, 0, 1, 1, 2, 2] },
+          path: { type: 'path', vertexCount: 2, vertices: [0, 0, 1, 1] },
+          point: { type: 'point', x: 0, y: 0 },
+          transform: { type: 'transform' },
+        },
+      },
+    },
+  };
+  const atlas = [
+    'page.png',
+    'size: 64, 64',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+  ].join('\n');
+
+  const result = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.equal(result.ok, true);
+  assert.equal(result.pageCount, 1);
+  assert.equal(result.regionCount, 0);
+  assert.equal(result.missingCount, 0);
+});
+
+test('reports every missing sequence frame but caps diagnostic examples', () => {
+  const skeleton = {
+    skins: [{
+      name: 'default',
+      attachments: {
+        effects: {
+          spark: {
+            path: 'FX_1/spark_',
+            sequence: { count: 60, start: 0, digits: 2 },
+          },
+        },
+      },
+    }],
+  };
+  const result = inspectSpineAtlasIntegrity(skeleton, [
+    'page.png',
+    'size: 1024, 1024',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+  ].join('\n'));
+
+  assert.equal(result.ok, false);
+  assert.equal(result.missingCount, 60);
+  assert.deepEqual(result.missingRegions, [
+    'FX_1/spark_00','FX_1/spark_01','FX_1/spark_02','FX_1/spark_03',
+    'FX_1/spark_04','FX_1/spark_05','FX_1/spark_06','FX_1/spark_07',
+    'FX_1/spark_08','FX_1/spark_09','FX_1/spark_10','FX_1/spark_11',
+  ]);
+});
+
+
+test('normalizes Windows separators and relative attachment paths before atlas comparison', () => {
+  const skeleton = {
+    skins: [{
+      name: 'default',
+      attachments: {
+        body: {
+          torso: { path: ['.', 'images', 'torso.png'].join(String.fromCharCode(92)) },
+        },
+      },
+    }],
+  };
+  const atlas = [
+    'page.png',
+    'size: 64, 64',
+    'format: RGBA8888',
+    'filter: Linear, Linear',
+    'repeat: none',
+    'images/torso',
+    'bounds: 0, 0, 32, 32',
+  ].join('\n');
+
+  const result = inspectSpineAtlasIntegrity(skeleton, atlas);
+  assert.equal(result.ok, true);
+  assert.equal(result.missingCount, 0);
+});
