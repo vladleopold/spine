@@ -3,7 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 
 function safeRelativePath(value){
-  const raw=String(value||'').replace(/\\\\/g,'/');
+  const raw=String(value||'').replace(/\\/g,'/');
   if(!raw||raw.startsWith('/')||/^[a-zA-Z]:/.test(raw))return '';
   const parts=raw.split('/');
   if(parts.some(part=>!part||part==='.'||part==='..'))return '';
