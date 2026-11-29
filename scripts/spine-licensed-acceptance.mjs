@@ -41,16 +41,9 @@ let collection = '';
 let uploadPath = '';
 let indexed = false;
 let cleaned = false;
-let initialBlobShas = new Map();
 
 function sha256(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
-}
-function pathSegment(value) {
-  return encodeURIComponent(String(value));
-}
-function rootPath(relative) {
-  return collection + '/' + relative;
 }
 function decodeBlob(blob) {
   if (blob?.encoding !== 'base64' || typeof blob.content !== 'string') {
@@ -171,7 +164,6 @@ async function registerTemporaryProject() {
     const bytes = fs.readFileSync(item.local);
     const sha = await createBlob(bytes);
     blobs.push({ ...item, sha, bytes });
-    initialBlobShas.set(item.relative, sha);
   }
   for (let attempt = 0; attempt < 7; attempt++) {
     const state = await latestRootState();
@@ -210,34 +202,43 @@ async function registerTemporaryProject() {
       type: 'blob',
       sha: indexBlobSha,
     });
+    // Set this before the ref update: a transport error can occur after GitHub
+    // commits main, in which case finally must still attempt a lookup and cleanup.
+    indexed = true;
     const committed = await commitTreeUpdate(
       state,
       treeEntries,
       'Licensed Spine Actions acceptance: register ' + id,
     );
     if (committed) {
-      indexed = true;
       console.log('TEMPORARY_PROJECT_REGISTERED id=' + id + ' collection=' + collection +
         ' source_files=' + inputFiles.length);
-      await verifyOriginalSourceBlobs(blobs);
+      await verifyCommittedOriginalSources();
       return;
     }
   }
   throw new Error('Could not register temporary project after concurrent main-branch updates');
 }
 
-async function verifyOriginalSourceBlobs(blobs) {
-  for (const item of [blobs[0], blobs.find(entry => entry.relative.startsWith('images/'))]) {
-    assert.ok(item, 'required original source file was not uploaded');
-    const stored = await github('/git/blobs/' + item.sha);
-    assert.equal(sha256(decodeBlob(stored)), sha256(item.bytes),
-      'source bytes changed in storage: ' + item.relative);
+async function verifyCommittedOriginalSources() {
+  const state = await latestRootState(collection);
+  const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
+  if (folderTree.truncated) throw new Error('Storage library tree was truncated after upload');
+  const files = new Map((folderTree.tree || []).map(entry => [entry.path, entry]));
+  const firstTexture = inputFiles.find(item => item.relative.startsWith('images/'));
+  for (const relative of [sourceFile, firstTexture.relative]) {
+    const node = files.get(id + '/' + relative);
+    assert.ok(node?.type === 'blob' && node.sha, 'uploaded source file not committed: ' + relative);
+    const stored = await github('/git/blobs/' + node.sha);
+    const expected = fs.readFileSync(inputFiles.find(item => item.relative === relative).local);
+    assert.equal(sha256(decodeBlob(stored)), sha256(expected),
+      'source bytes changed in committed storage: ' + relative);
   }
-  console.log('PASS: source .spine project and source texture preserved byte-for-byte');
+  console.log('PASS: committed .spine project and source texture preserved byte-for-byte');
 }
 
 async function readCurrentProjectAndTree() {
-  const state = await latestRootState();
+  const state = await latestRootState(collection);
   const folderTree = await github('/git/trees/' + state.collectionTreeSha + '?recursive=1');
   if (folderTree.truncated) throw new Error('Storage library tree was truncated during acceptance');
   const byPath = new Map((folderTree.tree || []).map(entry => [entry.path, entry]));
