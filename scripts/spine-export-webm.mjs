@@ -1100,8 +1100,96 @@ try {
     console.error('PLAYER_READY=1');
     console.error(Array.isArray(skin) ? 'SOURCE_SKIN_MODE=explicit-composite' : 'SOURCE_SKIN_MODE=default');
     console.error('SOURCE_SKIN_FALLBACK=runtime-discovered');
-    const runtimeReadyDiagnostics = await page.evaluate(() => {
+    const runtimeAnimations = await page.evaluate(() => window.__animationNames || []);
+    const pinnedAnimation = resolvePreviewAnimation(
+      runtimeAnimations,
+      autoAnimation ? '' : targetAnimation,
+      args.allowVisibleTrackFallback,
+    );
+    if (!autoAnimation && pinnedAnimation !== targetAnimation) {
+      console.error('REQUESTED_ANIMATION_FALLBACK=1');
+    }
+    if (!pinnedAnimation || !runtimeAnimations.includes(pinnedAnimation)) {
+      lastCaptureError = 'SELECTED_SPINE_ANIMATION_UNAVAILABLE';
+      console.error('SELECTED_SPINE_ANIMATION_UNAVAILABLE');
+      break;
+    }
+    targetAnimation = pinnedAnimation;
+    console.error('SPINE_SELECTED_ANIMATION_B64=' + Buffer.from(targetAnimation, 'utf8').toString('base64'));
+    const runtimeReadyDiagnostics = await page.evaluate(name => {
       const p = window.__exportPlayer;
+      const skeleton = p && p.skeleton;
+      const data = skeleton && skeleton.data || p && p.skeletonData;
+      try {
+        if (p && typeof window.__setPlayerAnimation === 'function') {
+          window.__setPlayerAnimation(p, name);
+          window.__selectedAnimation = name;
+        }
+      } catch {}
+      try {
+        if (p && p.animationState && skeleton) {
+          p.animationState.apply(skeleton);
+          skeleton.updateWorldTransform();
+        }
+      } catch {}
+      const animation = data && typeof data.findAnimation === 'function'
+        ? data.findAnimation(name) : null;
+      const track = p && p.animationState && p.animationState.getCurrent
+        ? p.animationState.getCurrent(0) : null;
+      const offset = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+      const size = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+      try {
+        if (skeleton && skeleton.getBounds) skeleton.getBounds(offset, size);
+      } catch {}
+      const spineRuntime = window.spine;
+      const attachedSlots = skeleton && Array.isArray(skeleton.slots)
+        ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => {
+            const attachment = slot.attachment;
+            let worldVertices = [];
+            let worldVertexError = false;
+            try {
+              if (spineRuntime && attachment instanceof spineRuntime.RegionAttachment) {
+                const vertices = new Float32Array(8);
+                attachment.computeWorldVertices(slot.bone, vertices, 0, 2);
+                worldVertices = Array.from(vertices);
+              } else if (spineRuntime && attachment instanceof spineRuntime.MeshAttachment) {
+                const length = Math.max(0, Number(attachment.worldVerticesLength) || 0);
+                const vertices = new Float32Array(length);
+                attachment.computeWorldVertices(slot, 0, length, vertices, 0, 2);
+                worldVertices = Array.from(vertices);
+              }
+            } catch {
+              worldVertexError = true;
+            }
+            return {
+              slot: slot.data && slot.data.name || '',
+              attachment: attachment.name || '',
+              attachmentType: attachment.constructor && attachment.constructor.name || '',
+              bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
+              boneActive: Boolean(slot.bone && slot.bone.active),
+              isRegionAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.RegionAttachment),
+              isMeshAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.MeshAttachment),
+              worldVertices,
+              worldVertexError,
+              regionPresent: Boolean(attachment.region),
+              regionPageTexture: Boolean(attachment.region && attachment.region.page && attachment.region.page.texture),
+              slotAlpha: slot.color && slot.color.a,
+              attachmentAlpha: attachment.color && attachment.color.a,
+            };
+          })
+        : [];
+      const bones = skeleton && Array.isArray(skeleton.bones)
+        ? skeleton.bones.map(bone => ({
+            name: bone.data && bone.data.name || '',
+            active: Boolean(bone.active),
+            worldX: bone.worldX,
+            worldY: bone.worldY,
+            scaleX: bone.worldScaleX,
+            scaleY: bone.worldScaleY,
+            finite: [bone.worldX, bone.worldY, bone.worldScaleX, bone.worldScaleY,
+              bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
+          }))
+        : [];
       const lookup = p && p.assetManager && p.config && p.config.atlasUrl &&
         typeof window.__lookupRuntimeAtlas === 'function'
         ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
@@ -1119,9 +1207,25 @@ try {
             glTextureCreated: Boolean(page.texture && page.texture.texture),
           }))
         : [];
+      const bounds = { x: offset.x, y: offset.y, width: size.x, height: size.y };
       return {
-        atlasLookupMethod: lookup.lookupMethod,
+        selectedAnimation: name || '',
+        trackAnimation: track && track.animation && track.animation.name || '',
+        trackTime: track && Number(track.trackTime) || 0,
+        defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
+        skinNames: data && Array.isArray(data.skins) ? data.skins.map(skin => skin.name) : [],
+        activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+        attachedSlots,
+        bones,
+        bounds,
+        boundsFinite: [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite),
+        declaredBounds: window.__declaredSkeletonBounds || null,
+        animationDuration: animation && Number(animation.duration) || 0,
+        timelineCount: animation && Array.isArray(animation.timelines) ? animation.timelines.length : 0,
+        drawOrderCount: skeleton && Array.isArray(skeleton.drawOrder) ? skeleton.drawOrder.length : 0,
+        skeletonScale: skeleton ? { x: skeleton.scaleX, y: skeleton.scaleY } : null,
         atlasPages: pages,
+        atlasLookupMethod: lookup.lookupMethod,
         assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
         assetManager: p && p.assetManager ? {
           toLoad: p.assetManager.getToLoad ? p.assetManager.getToLoad() : null,
@@ -1130,32 +1234,18 @@ try {
         } : null,
         viewportFallbackApplied: Boolean(window.__viewportFallbackApplied),
         viewportFallbackReason: window.__viewportFallbackReason || 'not-needed',
-        declaredBounds: window.__declaredSkeletonBounds || null,
+        gl: p && p.context && p.context.gl ? {
+          error: p.context.gl.getError(),
+          contextLost: p.context.gl.isContextLost(),
+        } : null,
+        canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
         viewport: p && p.currentViewport ? {
           x: p.currentViewport.x, y: p.currentViewport.y,
           width: p.currentViewport.width, height: p.currentViewport.height,
         } : null,
-        canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
       };
-    });
+    }, targetAnimation);
     console.error('SPINE_RUNTIME_READY_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeReadyDiagnostics)));
-
-    const runtimeAnimations = await page.evaluate(() => window.__animationNames || []);
-    const pinnedAnimation = resolvePreviewAnimation(
-      runtimeAnimations,
-      autoAnimation ? '' : targetAnimation,
-      args.allowVisibleTrackFallback,
-    );
-    if (!autoAnimation && pinnedAnimation !== targetAnimation) {
-      console.error('REQUESTED_ANIMATION_FALLBACK=1');
-    }
-    if (!pinnedAnimation || !runtimeAnimations.includes(pinnedAnimation)) {
-      lastCaptureError = 'SELECTED_SPINE_ANIMATION_UNAVAILABLE';
-      console.error('SELECTED_SPINE_ANIMATION_UNAVAILABLE');
-      break;
-    }
-    targetAnimation = pinnedAnimation;
-    console.error('SPINE_SELECTED_ANIMATION_B64=' + Buffer.from(targetAnimation, 'utf8').toString('base64'));
     if (!availableAnimations.length) availableAnimations.push(...runtimeAnimations);
     animDuration = await page.evaluate(() => window.__animDuration || 0);
     canvasWidth = await page.evaluate(() => window.__canvasWidth || 0) || videoWidth;
