@@ -71,6 +71,11 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     return {
       bounds:safeBounds(pose.bounds)||{x:0,y:0,width:0,height:0},
       boundsFinite:Boolean(pose.boundsFinite),
+      updateCacheLength:numeric(pose.updateCacheLength),
+      updateCacheBoneCount:numeric(pose.updateCacheBoneCount),
+      updateCacheIncludesFirstChild:Boolean(pose.updateCacheIncludesFirstChild),
+      updateCacheResetLength:numeric(pose.updateCacheResetLength),
+      sortedBoneCount:numeric(pose.sortedBoneCount),
       boneCount:poseBones.length,
       activeBoneCount:poseBones.filter(bone=>Boolean(bone?.active)).length,
       nonFiniteBoneCount:poseBones.filter(bone=>bone?.finite===false).length,
@@ -164,6 +169,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     drawOrderCount:numeric(diagnostics.drawOrderCount),
     setupPose:summarizePose(diagnostics.setupPose),
     noIkPose:summarizePose(diagnostics.noIkPose),
+    manualNoIkPose:summarizePose(diagnostics.manualNoIkPose),
     noIkDiagnosticError:Boolean(diagnostics.noIkDiagnosticError),
     skeletonScale:diagnostics.skeletonScale?{
       x:numeric(diagnostics.skeletonScale.x),y:numeric(diagnostics.skeletonScale.y),
