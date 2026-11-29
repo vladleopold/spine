@@ -1184,9 +1184,9 @@ try {
             active: Boolean(bone.active),
             worldX: bone.worldX,
             worldY: bone.worldY,
-            scaleX: bone.worldScaleX,
-            scaleY: bone.worldScaleY,
-            finite: [bone.worldX, bone.worldY, bone.worldScaleX, bone.worldScaleY,
+            scaleX: bone.scaleX,
+            scaleY: bone.scaleY,
+            finite: [bone.worldX, bone.worldY, bone.scaleX, bone.scaleY,
               bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
           }))
         : [];
