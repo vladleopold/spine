@@ -304,12 +304,31 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
   defaultSkin: "default",
   activeSkin: "default",
   attachedSlots: [{
+    slot: "BodySlot",
+    attachment: "BodyAtt",
+    attachmentType: "MeshAttachment",
+    bone: "BodyBone",
     boneActive: true,
-    isRegionAttachment: true,
-    worldVertices: [1, 2, 3, 4],
+    isRegionAttachment: false,
+    isMeshAttachment: true,
+    worldVertices: [1, 2, Number.NaN, 4],
+    worldVertexError: false,
+    regionPresent: true,
+    regionPageTexture: true,
+    slotAlpha: 1,
+    attachmentAlpha: 1,
   }],
-  bones: [{ active: true }, { active: false }, { active: true }],
+  bones: [
+    { name: "BodyBone", active: true, finite: true, worldX: 10, worldY: 20, scaleX: 1, scaleY: 1 },
+    { name: "HeadBone", active: false, finite: false, worldX: Number.NaN, worldY: 0, scaleX: 1, scaleY: 1 },
+    { name: "RootBone", active: true, finite: true, worldX: 0, worldY: 0, scaleX: 1, scaleY: 1 },
+  ],
   bounds: { x: 0, y: 0, width: 0, height: 0 },
+  boundsFinite: false,
+  animationDuration: 4,
+  timelineCount: 12,
+  drawOrderCount: 19,
+  skeletonScale: { x: 1, y: 1 },
   declaredBounds: { x: -304.64, y: -47, width: 614, height: 1342 },
   atlasPages: [{ width: 898, height: 898, textureLoaded: true, textureWidth: 898, textureHeight: 898, glTextureCreated: true }],
   atlasLookupMethod: "get",
@@ -322,6 +341,19 @@ const slot35Diagnostics = sanitizeRuntimeDiagnostics({
 assert.equal(slot35Diagnostics.boneCount, 3,
   "bone diagnostics must count the complete skeleton, not a hard-coded sample of bone names");
 assert.equal(slot35Diagnostics.activeBoneCount, 2);
+
+assert.equal(slot35Diagnostics.nonFiniteBoneCount, 1);
+assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
+assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
+assert.equal(slot35Diagnostics.boundsFinite, false);
+assert.equal(slot35Diagnostics.animationDuration, 4);
+assert.equal(slot35Diagnostics.timelineCount, 12);
+assert.equal(slot35Diagnostics.drawOrderCount, 19);
+assert.deepEqual(slot35Diagnostics.skeletonScale, { x: 1, y: 1 });
+assert.equal(slot35Diagnostics.boneDiagnostics[1].name, "HeadBone");
+assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
+assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
+
 assert.equal(slot35Diagnostics.activeAttachedSlotCount, 1);
 assert.equal(slot35Diagnostics.renderableAttachmentCount, 1);
 assert.equal(slot35Diagnostics.atlasLookupMethod, "get");
