@@ -8,7 +8,7 @@ const EXPECTED = {
   repositoryId: '1224577144',
   workflowRef: 'vladleopold/spine/.github/workflows/spine-link-project-export.yml@refs/heads/main',
 };
-const NOW = 1_800_000_000;
+const NOW = Math.floor(Date.now() / 1000);
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'relay-test-key', use: 'sig', alg: 'RS256' };
 
@@ -111,7 +111,7 @@ for (const [name, claims] of [
   test('rejects ' + name + ' without fetching the license portal', async () => {
     const { response, calls } = await callWorker({ claims });
     assert.equal(response.status, 401);
-    assert.deepEqual(calls, ['https://token.actions.githubusercontent.com/.well-known/jwks']);
+    assert.deepEqual(calls, []);
   });
 }
 
