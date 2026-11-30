@@ -36,11 +36,49 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
     # plausible sprite groups. This is diagnostic only; it never names a crop.
     cluster_sweep = []
     foreground = alpha > 8
-    for radius in (1, 2, 3, 4, 6, 8, 12, 16):
-        footprint = np.ones((radius * 2 + 1, radius * 2 + 1), dtype=np.uint8)
-        merged = ndimage.binary_dilation(foreground, structure=footprint)
-        _, merged_count = ndimage.label(merged, structure=np.ones((3, 3), dtype=np.uint8))
-        cluster_sweep.append({"dilation_radius": radius, "cluster_count": int(merged_count)})
+
+    def summarize(mask):
+        found_labels, _ = ndimage.label(mask, structure=np.ones((3, 3), dtype=np.uint8))
+        found_objects = ndimage.find_objects(found_labels)
+        boxes = []
+        for found_id, found_bounds in enumerate(found_objects, start=1):
+            if found_bounds is None:
+                continue
+            ys, xs = found_bounds
+            area = int(np.count_nonzero(found_labels[ys, xs] == found_id))
+            if area < min_area:
+                continue
+            boxes.append((int(xs.start), int(ys.start), int(xs.stop), int(ys.stop), area))
+        return boxes
+
+    for shape_name in ("square", "diamond", "disk"):
+        for radius in (1, 2, 3, 4, 5, 6, 8, 12):
+            axis = np.arange(-radius, radius + 1)
+            yy, xx = np.meshgrid(axis, axis, indexing="ij")
+            if shape_name == "square":
+                footprint = np.ones((radius * 2 + 1, radius * 2 + 1), dtype=np.uint8)
+            elif shape_name == "diamond":
+                footprint = (np.abs(xx) + np.abs(yy) <= radius).astype(np.uint8)
+            else:
+                footprint = (xx * xx + yy * yy <= radius * radius).astype(np.uint8)
+            merged = ndimage.binary_dilation(foreground, structure=footprint)
+            cluster_sweep.append({
+                "shape": shape_name,
+                "dilation_radius": radius,
+                "cluster_count": len(summarize(merged)),
+            })
+
+    closest_cluster = min(cluster_sweep, key=lambda item: abs(item["cluster_count"] - 205))
+    axis = np.arange(-closest_cluster["dilation_radius"], closest_cluster["dilation_radius"] + 1)
+    yy, xx = np.meshgrid(axis, axis, indexing="ij")
+    radius = closest_cluster["dilation_radius"]
+    if closest_cluster["shape"] == "square":
+        best_footprint = np.ones((radius * 2 + 1, radius * 2 + 1), dtype=np.uint8)
+    elif closest_cluster["shape"] == "diamond":
+        best_footprint = (np.abs(xx) + np.abs(yy) <= radius).astype(np.uint8)
+    else:
+        best_footprint = (xx * xx + yy * yy <= radius * radius).astype(np.uint8)
+    best_boxes = summarize(ndimage.binary_dilation(foreground, structure=best_footprint))
 
     regions = []
     for label_id, bounds in enumerate(objects, start=1):
@@ -91,6 +129,46 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
             exact[0] if len(exact) == 1 and len(path_candidates.get(exact[0], [])) == 1 else None
         )
 
+    # Save diagnostic crops for the dilation/shape whose cluster count is
+    # closest to the known 205 source paths. These are candidates only.
+    cluster_dir = output_dir / "best-cluster-candidates"
+    cluster_dir.mkdir(parents=True, exist_ok=True)
+    cluster_regions = []
+    for index, (x0, y0, x1, y1, area) in enumerate(best_boxes, start=1):
+        width, height = x1 - x0, y1 - y0
+        crop_name = f"cluster_{index:04d}.png"
+        rgba.crop((x0, y0, x1, y1)).save(cluster_dir / crop_name)
+        dims = (width, height)
+        rotated = (height, width)
+        exact = sorted(path for path, sizes in references.items() if dims in sizes)
+        rotated_matches = sorted(path for path, sizes in references.items()
+                                 if rotated in sizes and dims not in sizes)
+        cluster_regions.append({
+            "id": index,
+            "file": crop_name,
+            "bbox": [x0, y0, x1, y1],
+            "width": width,
+            "height": height,
+            "dilated_area": area,
+            "exact_size_candidates": exact,
+            "rotated_size_candidates": rotated_matches,
+        })
+
+    columns, cell_w, cell_h = 8, 180, 210
+    cluster_rows = max(1, (len(cluster_regions) + columns - 1) // columns)
+    cluster_sheet = Image.new("RGBA", (columns * cell_w, cluster_rows * cell_h), (36, 36, 36, 255))
+    cluster_draw = ImageDraw.Draw(cluster_sheet)
+    for index, region in enumerate(cluster_regions):
+        crop = Image.open(cluster_dir / region["file"]).convert("RGBA")
+        crop.thumbnail((cell_w - 16, cell_h - 48), Image.Resampling.LANCZOS)
+        col, row = index % columns, index // columns
+        x = col * cell_w + (cell_w - crop.width) // 2
+        y = row * cell_h + 4
+        cluster_sheet.alpha_composite(crop, (x, y))
+        cluster_draw.text((col * cell_w + 6, row * cell_h + cell_h - 38),
+                          f'#{region["id"]} {region["width"]}x{region["height"]}', fill=(255, 255, 255, 255))
+    cluster_sheet.save(output_dir / "best-cluster-contact-sheet.png")
+
     # A labeled contact sheet makes visual review possible without mutating originals.
     columns, cell_w, cell_h = 8, 180, 210
     rows = max(1, (len(regions) + columns - 1) // columns)
@@ -117,7 +195,9 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         "min_component_area": min_area,
         "region_count_after_filter": len(regions),
         "cluster_sweep": cluster_sweep,
-        "closest_cluster_count_to_expected_205": min(cluster_sweep, key=lambda item: abs(item["cluster_count"] - 205)),
+        "closest_cluster_count_to_expected_205": closest_cluster,
+        "best_cluster_candidate_count": len(cluster_regions),
+        "best_cluster_candidates": cluster_regions,
         "manifest_missing_path_count": manifest.get("missingImagePathCount"),
         "manifest_unique_reference_path_count": len(references),
         "unique_exact_size_matches": len(unique_exact),
