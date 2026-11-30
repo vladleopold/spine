@@ -10,6 +10,7 @@ test('computes Spine 3.8 RegionAttachment vertices with the bone-based signature
   const bone = { data: { name: 'root' } };
   const attachment = {
     name: 'region',
+    region: {},
     computeWorldVertices(receivedBone, vertices, offset, stride) {
       assert.equal(receivedBone, bone);
       assert.equal(offset, 0);
