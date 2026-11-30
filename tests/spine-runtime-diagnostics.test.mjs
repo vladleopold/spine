@@ -70,3 +70,58 @@ test('refuses non-finite vertex output for attached slots', () => {
   };
   assert.deepEqual(computeSpineAttachmentWorldVertices(slot.attachment, slot), []);
 });
+
+import { sanitizeRuntimeDiagnostics } from '../scripts/renderer-failure-class.mjs';
+
+test('preserves bounded per-slot geometry, atlas state, bounds origin, and viewport sentinels without private names', () => {
+  const sanitized = sanitizeRuntimeDiagnostics({
+    attachedSlots: [{
+      slotIndex: 4,
+      attachmentType: 'mesh',
+      worldVertices: [10, 20, 30, 40, 50, 60],
+      slotColor: { a: 1 },
+      attachmentColor: { a: 0.5 },
+      regionSize: { width: 128, height: 64, originalWidth: 256, originalHeight: 128 },
+      image: { width: 1024, height: 1024 },
+      pageLoaded: true,
+      slot: 'private-slot-name',
+      attachment: 'private-attachment-name',
+    }],
+    bones: [{ name: 'private-bone-name', x: 2, y: 3, scaleX: 1, scaleY: 1 }],
+    bounds: { x: -12, y: -24, width: 300, height: 400 },
+    atlasPages: [{ textureLoaded: true, textureWidth: 1024, textureHeight: 1024, name: 'private-atlas' }],
+    viewport: { x: 0, y: 0, width: -200000000, height: -200000000 },
+  });
+
+  assert.deepEqual(sanitized.bounds, { x: -12, y: -24, width: 300, height: 400 });
+  assert.deepEqual(sanitized.viewport, { x: 0, y: 0, width: -200000000, height: -200000000 });
+  assert.equal(sanitized.slotGeometry.length, 1);
+  assert.deepEqual(sanitized.slotGeometry[0], {
+    slotIndex: 4,
+    attachmentType: 'mesh',
+    vertexCount: 3,
+    finiteVertices: true,
+    worldBounds: { minX: 10, minY: 20, maxX: 50, maxY: 60, width: 40, height: 40 },
+    slotAlpha: 1,
+    attachmentAlpha: 0.5,
+    regionSize: { width: 128, height: 64, originalWidth: 256, originalHeight: 128 },
+    imageSize: { width: 1024, height: 1024 },
+    pageLoaded: true,
+  });
+  assert.equal(sanitized.boneCount, 1);
+  assert.deepEqual(sanitized.boneWorldBounds, { minX: 2, minY: 3, maxX: 2, maxY: 3 });
+  assert.deepEqual(sanitized.atlasPages, [{ pageIndex: 0, textureLoaded: true, textureWidth: 1024, textureHeight: 1024 }]);
+  assert.doesNotMatch(JSON.stringify(sanitized), /private-slot-name|private-attachment-name|private-bone-name|private-atlas/);
+});
+
+test('caps slot geometry and marks non-finite vertices instead of treating them as visible', () => {
+  const slots = Array.from({ length: 80 }, (_, slotIndex) => ({
+    slotIndex,
+    attachmentType: 'region',
+    worldVertices: slotIndex === 0 ? [0, Number.NaN, 1, 2] : [0, 0, 1, 1],
+  }));
+  const sanitized = sanitizeRuntimeDiagnostics({ attachedSlots: slots });
+  assert.equal(sanitized.slotGeometry.length, 64);
+  assert.equal(sanitized.slotGeometry[0].finiteVertices, false);
+  assert.equal(sanitized.slotGeometry[0].vertexCount, 2);
+});
