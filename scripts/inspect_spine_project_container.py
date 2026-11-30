@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import bz2
-import gzip
 import hashlib
 import json
 import lzma
@@ -68,11 +67,13 @@ def inspect_project_container(path: Path) -> dict:
             except zlib.error:
                 pass
 
-    for algorithm, decoder in (("bz2", bz2.decompress), ("lzma", lzma.decompress), ("gzip", gzip.decompress)):
+    for algorithm, decoder in (
+        ("bz2", lambda value: bz2.BZ2Decompressor().decompress(value, max_length=MAX_DECODED_BYTES + 1)),
+        ("lzma", lambda value: lzma.LZMADecompressor().decompress(value, max_length=MAX_DECODED_BYTES + 1)),
+    ):
         try:
-            decoded = decoder(data, max_length=MAX_DECODED_BYTES + 1) if algorithm == "bz2" else decoder(data)
+            decoded = decoder(data)
             if decoded:
-                decoded = decoded[:MAX_DECODED_BYTES + 1]
                 candidates.append({
                     "algorithm": algorithm,
                     "offset": 0,
@@ -87,7 +88,11 @@ def inspect_project_container(path: Path) -> dict:
 
     try:
         is_zip = zipfile.is_zipfile(path)
-        zip_members = zipfile.ZipFile(path).namelist()[:100] if is_zip else []
+        if is_zip:
+            with zipfile.ZipFile(path) as archive:
+                zip_members = archive.namelist()[:100]
+        else:
+            zip_members = []
     except (OSError, zipfile.BadZipFile):
         is_zip, zip_members = False, []
 
