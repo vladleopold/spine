@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/spine-link-project-export.yml'
+      - '.github/workflows/recover-yanshi-003-fanji.yml'
       - 'scripts/spine-link-project-queue.mjs'
       - 'scripts/spine-link-project-cloud-export.mjs'
       - 'scripts/spine-link-project-credentials.mjs'
@@ -86,6 +87,7 @@ jobs:
             /api/github-preview.js
             /vercel.json
             /.github/workflows/spine-link-project-export.yml
+            /.github/workflows/recover-yanshi-003-fanji.yml
             /.github/workflows/spine-export-full.yml
       - uses: actions/setup-node@v7
         with:
