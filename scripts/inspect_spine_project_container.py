@@ -18,6 +18,7 @@ from pathlib import Path
 
 
 MAX_DECODED_BYTES = 2_000_000
+MIN_DECODED_BYTES = 128
 
 
 def _signature(data: bytes) -> str:
@@ -54,12 +55,13 @@ def inspect_project_container(path: Path) -> dict:
             try:
                 decoder = zlib.decompressobj(wbits)
                 decoded = decoder.decompress(payload, MAX_DECODED_BYTES + 1)
-                if decoded and decoder.eof:
+                if decoded and decoder.eof and len(decoded) >= MIN_DECODED_BYTES:
                     candidates.append({
                         "algorithm": algorithm,
                         "offset": offset,
                         "decoded_bytes": len(decoded),
                         "truncated_at_limit": len(decoded) > MAX_DECODED_BYTES,
+                        "decoded_preview_hex": decoded[:128].hex(),
                         "decoded_signature": _signature(decoded),
                         "decoded_sha256": hashlib.sha256(decoded).hexdigest(),
                         "printable_strings": _printable_strings(decoded)[:30],
@@ -73,12 +75,13 @@ def inspect_project_container(path: Path) -> dict:
     ):
         try:
             decoded = decoder(data)
-            if decoded:
+            if decoded and len(decoded) >= MIN_DECODED_BYTES:
                 candidates.append({
                     "algorithm": algorithm,
                     "offset": 0,
                     "decoded_bytes": len(decoded),
                     "truncated_at_limit": len(decoded) > MAX_DECODED_BYTES,
+                    "decoded_preview_hex": decoded[:128].hex(),
                     "decoded_signature": _signature(decoded),
                     "decoded_sha256": hashlib.sha256(decoded).hexdigest(),
                     "printable_strings": _printable_strings(decoded)[:30],
@@ -106,8 +109,16 @@ def inspect_project_container(path: Path) -> dict:
         "zip_members": zip_members,
         "printable_strings": _printable_strings(data),
         "standard_compression_candidates": candidates,
+        "project_version_candidates": sorted({
+            version
+            for candidate in candidates
+            for value in candidate.get("printable_strings", [])
+            for version in re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", value)
+        }),
+        "decoded_preview_hex": candidates[0].get("decoded_preview_hex") if candidates else None,
         "conclusion": (
-            "standard container detected" if is_zip or candidates else
+            "ZIP archive detected" if is_zip else
+            "compressed stream detected" if candidates else
             "no common ZIP, zlib/deflate, gzip, bzip2 or LZMA stream detected; format remains opaque"
         ),
         "safety": "No decryption, project rewrite, export, or source-image restoration was attempted.",
