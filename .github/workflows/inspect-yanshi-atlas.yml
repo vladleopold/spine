@@ -7,6 +7,8 @@ on:
       - '.github/workflows/inspect-yanshi-atlas.yml'
       - 'scripts/inspect_spine_atlas_regions.py'
       - 'tests/test_inspect_spine_atlas_regions.py'
+      - 'scripts/inspect_spine_atlas_regions.py'
+      - 'tests/test_inspect_spine_atlas_regions.py'
 
 permissions:
   contents: read
