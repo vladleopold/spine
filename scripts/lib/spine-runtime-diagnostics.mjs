@@ -18,10 +18,12 @@ export function computeSpineAttachmentWorldVertices(attachment, slot) {
       if (count % 2 !== 0) return [];
       vertices = new Float32Array(count);
       attachment.computeWorldVertices(slot, 0, count, vertices, 0, 2);
-    } else {
+    } else if (attachment.region) {
       // RegionAttachment: (bone, worldVertices, offset, stride)
       vertices = new Float32Array(8);
       attachment.computeWorldVertices(slot.bone || slot, vertices, 0, 2);
+    } else {
+      return [];
     }
 
     const result = Array.from(vertices);
