@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/spine-link-project-export.yml'
+      - '.github/workflows/recover-yanshi-003-fanji.yml'
       - 'scripts/spine-link-project-queue.mjs'
       - 'scripts/spine-link-project-cloud-export.mjs'
       - 'scripts/spine-link-project-credentials.mjs'
@@ -29,6 +30,8 @@ on:
       - 'scripts/test-spine-link-public-export-workflow.mjs'
       - 'tests/spine-link-project-queue.test.mjs'
       - 'tests/spine-editor-export.test.mjs'
+      - 'scripts/spine-source-image-preflight.mjs'
+      - 'tests/spine-source-image-preflight.test.mjs'
   push:
     branches: [main]
     paths:
@@ -84,6 +87,7 @@ jobs:
             /api/github-preview.js
             /vercel.json
             /.github/workflows/spine-link-project-export.yml
+            /.github/workflows/recover-yanshi-003-fanji.yml
             /.github/workflows/spine-export-full.yml
       - uses: actions/setup-node@v7
         with:
@@ -100,7 +104,7 @@ jobs:
           node --check lib/github-actions-oidc.js
           node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
+          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
 
   licensed_export:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'spine-project-export'
@@ -130,6 +134,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+
+      - name: Preflight previously missing source images before obtaining a license
+        env:
+          SPINE_UPLOAD_PATH: ${{ github.event.client_payload.uploadPath }}
+          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}
+        run: node scripts/spine-source-image-preflight.mjs
 
       - name: Install isolated Linux graphics dependencies
         shell: bash

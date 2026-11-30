@@ -9,6 +9,7 @@ import { conversionExitCode } from './spine-link-project-status.mjs';
 import { fetchWithGitHubRetry } from './github-api-retry.mjs';
 import { fetchPublicStorageRead } from './github-public-storage-read.mjs';
 import { inspectSpineAtlasIntegrity } from './lib/spine-atlas-integrity.mjs';
+import { inspectSourceImageManifest } from './spine-source-image-preflight.mjs';
 
 const eventPath = process.env.GITHUB_EVENT_PATH;
 const event = eventPath ? JSON.parse(await fs.readFile(eventPath, 'utf8')) : {};
@@ -128,9 +129,21 @@ const projectExists = await fs.stat(project).then(s => s.isFile()).catch(() => f
 const imagesExist = await fs.stat(images).then(s => s.isDirectory()).catch(() => false);
 if (!projectExists || !imagesExist) {
   status = 'failed'; errorMessage = 'Missing stored project or images folder';
-} else if (!license || !cli || !await fs.stat(cli).then(s=>s.isFile()).catch(()=>false)) {
-  status = 'needs-editor'; errorMessage = 'Licensed Spine Editor 4.3.26 cloud exporter is not configured';
 } else {
+  const sourceImagePreflight = inspectSourceImageManifest({ projectRoot: folder });
+  if (!sourceImagePreflight.ok) {
+    status = 'failed';
+    errorMessage = sourceImagePreflight.status === 'invalid'
+      ? 'Runtime validation failed: source image manifest is invalid'
+      : 'Runtime validation failed: ' +
+        (sourceImagePreflight.unresolvedPaths.length || sourceImagePreflight.missingImagePathCount) +
+        ' source image files are missing';
+    console.error('Source-image preflight blocked licensed Editor activation:', sourceImagePreflight.reason);
+  }
+}
+if (status === 'ready' && (!license || !cli || !await fs.stat(cli).then(s=>s.isFile()).catch(()=>false))) {
+  status = 'needs-editor'; errorMessage = 'Licensed Spine Editor 4.3.26 cloud exporter is not configured';
+} else if (status === 'ready') {
   await fs.mkdir(output, { recursive: true });
   try {
     const result = runLicensedSpineExport({
