@@ -54,7 +54,7 @@ def inspect_project_container(path: Path) -> dict:
             try:
                 decoder = zlib.decompressobj(wbits)
                 decoded = decoder.decompress(payload, MAX_DECODED_BYTES + 1)
-                if decoded and (decoder.eof or len(decoded) > 64):
+                if decoded and decoder.eof:
                     candidates.append({
                         "algorithm": algorithm,
                         "offset": offset,
