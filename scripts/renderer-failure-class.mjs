@@ -55,12 +55,14 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const bones=list(diagnostics.bones);
   const slotGeometry=slots.slice(0,64).map((slot,index)=>{
     const vertices=list(slot?.worldVertices);
-    const finiteVertices=vertices.every(Number.isFinite) && vertices.length%2===0;
+    const finiteVertices=vertices.length>=4 && vertices.length%2===0 && vertices.every(Number.isFinite);
     let worldBounds=null;
     if(finiteVertices&&vertices.length>=2){
-      const xs=[],ys=[];
-      for(let i=0;i<vertices.length;i+=2){xs.push(vertices[i]);ys.push(vertices[i+1]);}
-      const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(let i=0;i<vertices.length;i+=2){
+        minX=Math.min(minX,vertices[i]);minY=Math.min(minY,vertices[i+1]);
+        maxX=Math.max(maxX,vertices[i]);maxY=Math.max(maxY,vertices[i+1]);
+      }
       worldBounds={minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY};
     }
     return {
@@ -79,8 +81,12 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const bonePoints=bones.filter(bone=>Number.isFinite(bone?.x)&&Number.isFinite(bone?.y));
   let boneWorldBounds=null;
   if(bonePoints.length){
-    const xs=bonePoints.map(bone=>bone.x),ys=bonePoints.map(bone=>bone.y);
-    boneWorldBounds={minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys)};
+    const bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+    for(const bone of bonePoints){
+      bounds.minX=Math.min(bounds.minX,bone.x);bounds.minY=Math.min(bounds.minY,bone.y);
+      bounds.maxX=Math.max(bounds.maxX,bone.x);bounds.maxY=Math.max(bounds.maxY,bone.y);
+    }
+    boneWorldBounds=bounds;
   }
   return {
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
@@ -90,7 +96,10 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     skinCount:list(diagnostics.skinNames).length,
     activeSkinPresent:Boolean(diagnostics.activeSkin),
     attachedSlotCount:slots.length,
-    attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4&&list(slot?.worldVertices).every(Number.isFinite)).length,
+    attachedSlotWithWorldVerticesCount:slots.filter(slot=>{
+      const vertices=list(slot?.worldVertices);
+      return vertices.length>=4&&vertices.length%2===0&&vertices.every(Number.isFinite);
+    }).length,
     slotGeometry,
     slotGeometryTruncated:slots.length>slotGeometry.length,
     bounds:diagnostics.bounds?{
