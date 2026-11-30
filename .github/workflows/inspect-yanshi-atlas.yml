@@ -60,7 +60,7 @@ jobs:
                   "alpha_extrema": alpha.getextrema(),
               }
               Path("diagnostics/texture-inspection.json").write_text(
-                  json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+                  json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                   encoding="utf-8",
               )
               rgba.thumbnail((2400, 2400))
