@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: yanshi-atlas-inspection
-  cancel-in-progress: false
+  group: yanshi-atlas-inspection-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   inspect:
