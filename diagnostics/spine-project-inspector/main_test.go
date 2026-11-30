@@ -53,6 +53,20 @@ func TestInspectProjectMatchesOnlyExactManifestPaths(t *testing.T) {
 	}
 }
 
+func TestInspectProjectReportsShortEncodedPathWithoutClaimingItAsExactMatch(t *testing.T) {
+	payload := append(kryoString("3.8.9"), kryoString("xx")...)
+	report, err := inspectProject(rawDeflate(t, payload), []string{"xx"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.MatchedMissingPathCount != 0 {
+		t.Fatalf("matched = %d, want 0; the pinned scanner filters strings shorter than 3", report.MatchedMissingPathCount)
+	}
+	if len(report.ShortPathEvidence) != 1 || report.ShortPathEvidence[0].EncodedTokenOccurrences != 1 {
+		t.Fatalf("short-path evidence = %#v, want one encoded xx token", report.ShortPathEvidence)
+	}
+}
+
 func TestInspectProjectDoesNotTreatSubstringsAsExactPaths(t *testing.T) {
 	payload := append(kryoString("3.8.9"), kryoString("images/baozha/baozha_02.png")...)
 	report, err := inspectProject(rawDeflate(t, payload), []string{"baozha/baozha_02"})
