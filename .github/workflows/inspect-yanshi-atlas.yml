@@ -19,7 +19,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Download the exact uploaded PNG
+      - name: Checkout read-only atlas inspection utility
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download the exact uploaded PNG and source manifest
         shell: bash
         run: |
           set -euo pipefail
@@ -30,12 +35,13 @@ jobs:
           test "$(stat -c '%s' diagnostics/YanShi_003_fanji.png)" -eq 3008866
           file diagnostics/YanShi_003_fanji.png
           sha256sum diagnostics/YanShi_003_fanji.png
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/diagnostics/source-image-manifest.json' -o diagnostics/source-image-manifest.json
 
       - name: Inspect PNG dimensions, alpha and visual bounds
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --quiet pillow
+          python -m pip install --quiet pillow numpy scipy
           python - <<'PY'
           from PIL import Image
           from pathlib import Path
@@ -67,6 +73,13 @@ jobs:
               rgba.save("diagnostics/YanShi_003_fanji-preview.png")
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
+
+      - name: Segment atlas page and rank source-image candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_atlas_regions.py' -v
+          python scripts/inspect_spine_atlas_regions.py --image diagnostics/YanShi_003_fanji.png --manifest diagnostics/source-image-manifest.json --output diagnostics/atlas-regions
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
