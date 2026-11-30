@@ -31,6 +31,17 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
     labels, label_count = ndimage.label(alpha > 8, structure=np.ones((3, 3), dtype=np.uint8))
     objects = ndimage.find_objects(labels)
 
+    # A packed sprite can contain several disconnected opaque islands. Sweep
+    # small dilation radii to estimate whether those islands cluster into
+    # plausible sprite groups. This is diagnostic only; it never names a crop.
+    cluster_sweep = []
+    foreground = alpha > 8
+    for radius in (1, 2, 3, 4, 6, 8, 12, 16):
+        footprint = np.ones((radius * 2 + 1, radius * 2 + 1), dtype=np.uint8)
+        merged = ndimage.binary_dilation(foreground, structure=footprint)
+        _, merged_count = ndimage.label(merged, structure=np.ones((3, 3), dtype=np.uint8))
+        cluster_sweep.append({"dilation_radius": radius, "cluster_count": int(merged_count)})
+
     regions = []
     for label_id, bounds in enumerate(objects, start=1):
         if bounds is None:
@@ -105,6 +116,8 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         "connected_component_count_before_area_filter": int(label_count),
         "min_component_area": min_area,
         "region_count_after_filter": len(regions),
+        "cluster_sweep": cluster_sweep,
+        "closest_cluster_count_to_expected_205": min(cluster_sweep, key=lambda item: abs(item["cluster_count"] - 205)),
         "manifest_missing_path_count": manifest.get("missingImagePathCount"),
         "manifest_unique_reference_path_count": len(references),
         "unique_exact_size_matches": len(unique_exact),
