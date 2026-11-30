@@ -1,0 +1,143 @@
+name: Spine 3.8 Ranger diagnostics only
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/spine38-ranger-diagnostics.yml'
+      - 'scripts/spine-export-webm.mjs'
+      - 'scripts/renderer-failure-class.mjs'
+      - 'scripts/lib/spine-runtime-diagnostics.mjs'
+      - 'library_02/Ranger-2026-11-23T21-19-55-600Z/**'
+      - 'public/vendor-spine-player-3.8.js'
+      - 'public/vendor-spine-player-3.8.css'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spine38-ranger-diagnostics
+  cancel-in-progress: true
+
+jobs:
+  ranger-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ENTRY_ID: Ranger-2026-11-23T21-19-55-600Z
+      SOURCE_DIR: library_02/Ranger-2026-11-23T21-19-55-600Z
+      ANIMATION: IdleAnim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/spine38-ranger-diagnostics.yml
+            /scripts/
+            /public/vendor-spine-player-3.8.js
+            /public/vendor-spine-player-3.8.css
+            /library_02/index.json
+            /library_02/Ranger-2026-11-23T21-19-55-600Z/
+            /package.json
+            /package-lock.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install browser and media runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright@1.59.1
+          npx playwright install chromium
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          node --check scripts/spine-export-webm.mjs
+          node --check scripts/lib/spine-runtime-diagnostics.mjs
+          node --check scripts/renderer-failure-class.mjs
+
+      - name: Create ephemeral index entry for the exact Ranger source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$SOURCE_DIR/Ranger.json"
+          test -s "$SOURCE_DIR/Ranger.atlas"
+          test -s "$SOURCE_DIR/Ranger.png"
+          cat > library_02/index.json <<'JSON'
+          [
+            {
+              "id": "Ranger-2026-11-23T21-19-55-600Z",
+              "previewPath": "library_02/Ranger-2026-11-23T21-19-55-600Z",
+              "skeleton": "Ranger.json",
+              "atlas": "Ranger.atlas",
+              "textures": ["Ranger.png"],
+              "defaultAnimation": "IdleAnim",
+              "animations": ["CallAnim", "IdleAnim", "TalkAnim", "TalkingRefAnim"]
+            }
+          ]
+          JSON
+
+      - name: Fingerprint immutable Ranger source files
+        id: source_fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$SOURCE_DIR"
+          test -z "$(git status --porcelain -- "$SOURCE_DIR")"
+          find "$SOURCE_DIR" -type f -print0 | LC_ALL=C sort -z > "$RUNNER_TEMP/ranger-files.before"
+          test -s "$RUNNER_TEMP/ranger-files.before"
+          xargs -0 -r sha256sum < "$RUNNER_TEMP/ranger-files.before" > "$RUNNER_TEMP/ranger-hashes.before"
+          echo "captured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Render exact default animation and emit sanitized diagnostics only
+        id: render
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/spine-export-webm.mjs \
+            --upload-id="$ENTRY_ID" \
+            --animation="$ANIMATION" \
+            --default-animation="$ANIMATION" \
+            --repo-path="$GITHUB_WORKSPACE" \
+            --output="$RUNNER_TEMP/ranger-diagnostic.webm" \
+            > "$RUNNER_TEMP/ranger-render.log" 2>&1
+          code=$?
+          set -e
+          grep '^SPINE_RUNTIME_DIAGNOSTICS=' "$RUNNER_TEMP/ranger-render.log" | tail -n 1 || true
+          if (( code != 0 )); then
+            node scripts/renderer-failure-class.mjs "$RUNNER_TEMP/ranger-render.log"
+          else
+            echo "RANGER_IDLE_ANIM_RENDER_PASS"
+          fi
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Verify original Ranger source files remain byte-identical
+        if: always() && steps.source_fingerprint.outputs.captured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "$SOURCE_DIR" -type f -print0 | LC_ALL=C sort -z > "$RUNNER_TEMP/ranger-files.after"
+          cmp -s "$RUNNER_TEMP/ranger-files.before" "$RUNNER_TEMP/ranger-files.after"
+          sha256sum -c "$RUNNER_TEMP/ranger-hashes.before" >/dev/null
+          test -z "$(git status --porcelain -- "$SOURCE_DIR")"
+          echo "RANGER_SOURCE_PRESERVATION_PASS"
+
+      - name: Restore tracked library index
+        if: always()
+        shell: bash
+        run: git checkout -- library_02/index.json
+
+      - name: Enforce exact animation render result
+        if: always()
+        shell: bash
+        env:
+          RENDER_EXIT_CODE: ${{ steps.render.outputs.exit_code }}
+        run: |
+          set -euo pipefail
+          test "$RENDER_EXIT_CODE" = "0"
