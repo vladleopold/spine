@@ -1239,8 +1239,11 @@ try {
             defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+            bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
             attachedSlots: skeleton && Array.isArray(skeleton.slots)
-              ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => ({
+              ? skeleton.slots.map((slot, slotIndex) => slot && slot.attachment ? ({
+                  slotIndex,
+                  attachmentType: Number.isInteger(slot.attachment.worldVerticesLength) ? 'mesh' : 'region',
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
@@ -1255,7 +1258,7 @@ try {
                     u2: slot.attachment.region.u2 || 0,
                     v2: slot.attachment.region.v2 || 0,
                   } : null,
-                  page: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.name || '',
+                  pageLoaded: Boolean(slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.texture),
                   image: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.texture && slot.attachment.region.page.texture._image
                     ? {
                         width: slot.attachment.region.page.texture._image.naturalWidth || slot.attachment.region.page.texture._image.width || 0,
@@ -1268,7 +1271,7 @@ try {
                     : null,
                   worldVertices: computeSpineAttachmentWorldVertices(slot.attachment, slot),
                   bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
-                }))
+                }) : null).filter(Boolean)
               : [],
             ...summarizeSpineRuntimeSkeleton(skeleton),
             atlasPages,
