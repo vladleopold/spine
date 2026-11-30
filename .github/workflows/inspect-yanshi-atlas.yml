@@ -9,6 +9,7 @@ on:
       - 'tests/test_inspect_spine_atlas_regions.py'
       - 'scripts/inspect_spine_project_container.py'
       - 'tests/test_inspect_spine_project_container.py'
+      - 'diagnostics/spine-project-inspector/**'
 
 permissions:
   contents: read
@@ -28,12 +29,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p diagnostics scripts tests
+          mkdir -p diagnostics scripts tests "$RUNNER_TEMP/spine-project-inspector"
           SOURCE_REF="${{ github.event.pull_request.head.sha || github.sha }}"
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_atlas_regions.py" -o scripts/inspect_spine_atlas_regions.py
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_atlas_regions.py" -o tests/test_inspect_spine_atlas_regions.py
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_project_container.py" -o scripts/inspect_spine_project_container.py
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_project_container.py" -o tests/test_inspect_spine_project_container.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/go.mod" -o "$RUNNER_TEMP/spine-project-inspector/go.mod"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/go.sum" -o "$RUNNER_TEMP/spine-project-inspector/go.sum"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/main.go" -o "$RUNNER_TEMP/spine-project-inspector/main.go"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/main_test.go" -o "$RUNNER_TEMP/spine-project-inspector/main_test.go"
           curl --fail --location --silent --show-error --retry 3 --max-time 60 'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/YanShi_003_fanji.spine' -o "$RUNNER_TEMP/YanShi_003_fanji.spine"
           test "$(stat -c '%s' "$RUNNER_TEMP/YanShi_003_fanji.spine")" -eq 36726
           file "$RUNNER_TEMP/YanShi_003_fanji.spine"
@@ -90,6 +95,18 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_*.py' -v
           python scripts/inspect_spine_atlas_regions.py --image diagnostics/YanShi_003_fanji.png --manifest diagnostics/source-image-manifest.json --output diagnostics/atlas-regions
           python scripts/inspect_spine_project_container.py --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --output diagnostics/project-container-inspection.json
+
+      - name: Test and inspect Spine project metadata with pinned read-only parser
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+      - name: Run project metadata parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/spine-project-inspector"
+          go test ./...
+          go run . --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --manifest "$GITHUB_WORKSPACE/diagnostics/source-image-manifest.json" --output "$GITHUB_WORKSPACE/diagnostics/project-string-inspection.json"
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
