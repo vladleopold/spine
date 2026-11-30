@@ -32,6 +32,8 @@ class AtlasRegionInspectionTests(unittest.TestCase):
 
             report = inspect_atlas(image_path, manifest_path, output)
             self.assertEqual(report["region_count_after_filter"], 2)
+            self.assertEqual(report["cluster_sweep"][0]["cluster_count"], 2)
+            self.assertEqual(report["closest_cluster_count_to_expected_205"]["dilation_radius"], 1)
             self.assertEqual(report["unique_exact_size_matches"], 1)
             self.assertEqual(report["regions"][0]["unambiguous_exact_match"], "unique")
             self.assertIsNone(report["regions"][1]["unambiguous_exact_match"])
