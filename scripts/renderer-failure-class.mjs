@@ -67,7 +67,9 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     }
     return {
       slotIndex:Number.isInteger(slot?.slotIndex)?slot.slotIndex:index,
-      attachmentType:slot?.attachmentType==="mesh"?"mesh":slot?.attachmentType==="region"?"region":"other",
+      attachmentType:["mesh","region","vertex"].includes(slot?.attachmentType)?slot.attachmentType:"other",
+      attachmentSize:dimensions(slot?.attachmentSize),
+      regionUV:slot?.regionUV?{u:numeric(slot.regionUV.u),v:numeric(slot.regionUV.v),u2:numeric(slot.regionUV.u2),v2:numeric(slot.regionUV.v2)}:null,
       vertexCount:Math.floor(vertices.length/2),
       finiteVertices,
       worldBounds,
@@ -78,6 +80,13 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
       pageLoaded:Boolean(slot?.pageLoaded),
     };
   });
+  const boneGeometry=bones.slice(0,256).map((bone,boneIndex)=>({
+    boneIndex,
+    x:Number.isFinite(bone?.x)?bone.x:null,
+    y:Number.isFinite(bone?.y)?bone.y:null,
+    scaleX:Number.isFinite(bone?.scaleX)?bone.scaleX:null,
+    scaleY:Number.isFinite(bone?.scaleY)?bone.scaleY:null,
+  }));
   const bonePoints=bones.filter(bone=>Number.isFinite(bone?.x)&&Number.isFinite(bone?.y));
   let boneWorldBounds=null;
   if(bonePoints.length){
@@ -108,6 +117,8 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     }:null,
     boneCount:bones.length,
     boneWorldBounds,
+    boneGeometry,
+    boneGeometryTruncated:bones.length>boneGeometry.length,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
     atlasPages:pages.slice(0,16).map((page,pageIndex)=>({
