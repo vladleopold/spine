@@ -42,10 +42,12 @@ jobs:
           node --check scripts/spine-link-project-cloud-export.mjs
           node --check scripts/spine-editor-export.mjs
           node --check scripts/github-api-retry.mjs
+          node --check scripts/spine-source-image-preflight.mjs
           node --test \
             tests/spine-link-project-queue.test.mjs \
             tests/spine-editor-export.test.mjs \
             tests/github-api-retry.test.mjs \
+            tests/spine-source-image-preflight.test.mjs \
             tests/spine-link-project-cloud-export.test.mjs
 
       - name: Require encrypted licensed Editor configuration
@@ -90,6 +92,13 @@ jobs:
           test -d "storage/$UPLOAD_PATH/images"
           test "$(find "storage/$UPLOAD_PATH/images" -maxdepth 1 -type f | wc -l)" -gt 0
           sha256sum "storage/$UPLOAD_PATH/$PROJECT_FILE"
+
+      - name: Preflight previously missing source images before licensed Editor
+        if: steps.pick.outputs.found == 'true'
+        env:
+          SPINE_UPLOAD_PATH: ${{ steps.pick.outputs.uploadPath }}
+          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}/storage
+        run: node scripts/spine-source-image-preflight.mjs
 
       - name: Install Spine Editor 4.3.26 and Linux display dependencies
         if: steps.pick.outputs.found == 'true'
