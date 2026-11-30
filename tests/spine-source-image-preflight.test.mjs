@@ -152,3 +152,48 @@ test('fails closed on unsafe paths and inconsistent diagnostic manifests', () =>
     f.cleanup();
   }
 });
+
+
+import { readFileSync } from 'node:fs';
+
+test('manual YanShi recovery blocks before downloading or activating the licensed Editor', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/recover-yanshi-003-fanji.yml', import.meta.url),
+    'utf8',
+  );
+  const verify = workflow.indexOf('name: Verify exact source project and uploaded images');
+  const preflight = workflow.indexOf('name: Preflight previously missing source images before licensed Editor');
+  const install = workflow.indexOf('name: Install Spine Editor 4.3.26 and Linux display dependencies');
+  assert.ok(verify >= 0 && preflight > verify && install > preflight);
+  const step = workflow.slice(preflight, install);
+  assert.match(step, /node scripts\/spine-source-image-preflight\.mjs/);
+  assert.doesNotMatch(step, /continue-on-error:\s*true/);
+});
+
+test('automatic project export preflights source images before graphics setup, OIDC and Editor download', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/spine-link-project-export.yml', import.meta.url),
+    'utf8',
+  );
+  const checkout = workflow.indexOf('name: Checkout exact stored project and exporter');
+  const preflight = workflow.indexOf('name: Preflight previously missing source images before obtaining a license');
+  const graphics = workflow.indexOf('name: Install isolated Linux graphics dependencies');
+  const credentials = workflow.indexOf('name: Obtain license through exact-workflow OIDC relay');
+  const editor = workflow.indexOf('name: Download and install official licensed Spine Linux Editor');
+  assert.ok(checkout >= 0 && preflight > checkout && graphics > preflight &&
+    credentials > graphics && editor > credentials);
+  const step = workflow.slice(preflight, graphics);
+  assert.match(step, /node scripts\/spine-source-image-preflight\.mjs/);
+  assert.doesNotMatch(step, /continue-on-error:\s*true/);
+});
+
+test('cloud exporter independently blocks known incomplete source manifests before calling Spine Editor', () => {
+  const exporter = readFileSync(
+    new URL('../scripts/spine-link-project-cloud-export.mjs', import.meta.url),
+    'utf8',
+  );
+  const importAt = exporter.indexOf("from './spine-source-image-preflight.mjs'");
+  const inspectAt = exporter.indexOf('inspectSourceImageManifest({ projectRoot: folder })');
+  const licensedExportAt = exporter.indexOf('runLicensedSpineExport({');
+  assert.ok(importAt >= 0 && inspectAt > importAt && licensedExportAt > inspectAt);
+});
