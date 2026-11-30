@@ -38,7 +38,7 @@ type projectReport struct {
 	MissingImagePathCount int `json:"missingImagePathCount"`
 	MatchedMissingPathCount int `json:"matchedMissingPathCount"`
 	MatchedMissingPaths []pathMatch `json:"matchedMissingPaths"`
-	ShortPathEvidence []shortPathEvidence `json:"shortPathEvidence,omitempty"
+	ShortPathEvidence []shortPathEvidence `json:"shortPathEvidence,omitempty"`
 	UnmatchedMissingPathCount int `json:"unmatchedMissingPathCount"`
 	UnmatchedMissingPathSample []string `json:"unmatchedMissingPathSample"`
 	RegionAttachmentParser string `json:"regionAttachmentParser"`
