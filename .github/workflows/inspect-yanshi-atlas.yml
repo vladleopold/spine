@@ -7,6 +7,8 @@ on:
       - '.github/workflows/inspect-yanshi-atlas.yml'
       - 'scripts/inspect_spine_atlas_regions.py'
       - 'tests/test_inspect_spine_atlas_regions.py'
+      - 'scripts/inspect_spine_project_container.py'
+      - 'tests/test_inspect_spine_project_container.py'
 
 permissions:
   contents: read
@@ -30,6 +32,12 @@ jobs:
           SOURCE_REF="${{ github.event.pull_request.head.sha || github.sha }}"
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_atlas_regions.py" -o scripts/inspect_spine_atlas_regions.py
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_atlas_regions.py" -o tests/test_inspect_spine_atlas_regions.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_project_container.py" -o scripts/inspect_spine_project_container.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_project_container.py" -o tests/test_inspect_spine_project_container.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/YanShi_003_fanji.spine' -o "$RUNNER_TEMP/YanShi_003_fanji.spine"
+          test "$(stat -c '%s' "$RUNNER_TEMP/YanShi_003_fanji.spine")" -eq 36726
+          file "$RUNNER_TEMP/YanShi_003_fanji.spine"
+          sha256sum "$RUNNER_TEMP/YanShi_003_fanji.spine"
           curl --fail --location --silent --show-error --retry 3 --max-time 180 \
             'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/images/YanShi_003_fanji.png' \
             -o diagnostics/YanShi_003_fanji.png
@@ -79,8 +87,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_atlas_regions.py' -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_*.py' -v
           python scripts/inspect_spine_atlas_regions.py --image diagnostics/YanShi_003_fanji.png --manifest diagnostics/source-image-manifest.json --output diagnostics/atlas-regions
+          python scripts/inspect_spine_project_container.py --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --output diagnostics/project-container-inspection.json
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
