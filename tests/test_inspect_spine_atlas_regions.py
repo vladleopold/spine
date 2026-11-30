@@ -9,7 +9,7 @@ from inspect_spine_atlas_regions import inspect_atlas
 
 
 class AtlasRegionInspectionTests(unittest.TestCase):
-    def test_extracts_disconnected_regions_and_only_marks_unique_dimension_matches(self):
+    def test_reports_alpha_components_without_guessing_sprite_count_or_source_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             image_path = root / "atlas.png"
@@ -33,7 +33,10 @@ class AtlasRegionInspectionTests(unittest.TestCase):
             report = inspect_atlas(image_path, manifest_path, output)
             self.assertEqual(report["region_count_after_filter"], 2)
             self.assertEqual(report["cluster_sweep"][0]["cluster_count"], 2)
-            self.assertEqual(report["closest_cluster_count_to_expected_205"]["dilation_radius"], 1)
+            self.assertNotIn("closest_cluster_count_to_expected_205", report)
+            self.assertNotIn("best_cluster_candidates", report)
+            self.assertEqual(report["segmentation_method"], "8-connected alpha components (threshold > 8)")
+            self.assertTrue(any("Touching sprites" in item for item in report["segmentation_limitations"]))
             self.assertEqual(report["unique_dimension_candidate_count"], 1)
             self.assertIsNone(report["regions"][0]["verified_source_path"])
             self.assertIsNone(report["regions"][1]["verified_source_path"])
