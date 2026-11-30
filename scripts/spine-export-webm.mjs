@@ -1243,11 +1243,21 @@ try {
             attachedSlots: skeleton && Array.isArray(skeleton.slots)
               ? skeleton.slots.map((slot, slotIndex) => slot && slot.attachment ? ({
                   slotIndex,
-                  attachmentType: Number.isInteger(slot.attachment.worldVerticesLength) ? 'mesh' : 'region',
+                  attachmentType: window.spine && window.spine.MeshAttachment && slot.attachment instanceof window.spine.MeshAttachment
+                    ? 'mesh'
+                    : window.spine && window.spine.RegionAttachment && slot.attachment instanceof window.spine.RegionAttachment
+                      ? 'region'
+                      : Number.isInteger(slot.attachment.worldVerticesLength) ? 'vertex' : 'other',
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
                   attachmentSize: slot.attachment ? { width: slot.attachment.width || 0, height: slot.attachment.height || 0 } : null,
+                  regionUV: slot.attachment && slot.attachment.region ? {
+                    u: slot.attachment.region.u || 0,
+                    v: slot.attachment.region.v || 0,
+                    u2: slot.attachment.region.u2 || 0,
+                    v2: slot.attachment.region.v2 || 0,
+                  } : null,
                   regionSize: slot.attachment && slot.attachment.region ? {
                     width: slot.attachment.region.width || 0,
                     height: slot.attachment.region.height || 0,
