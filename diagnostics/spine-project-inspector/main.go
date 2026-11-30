@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -22,6 +23,11 @@ type pathMatch struct {
 	MatchedString string `json:"matchedString"`
 }
 
+type shortPathEvidence struct {
+	ManifestPath string `json:"manifestPath"`
+	EncodedTokenOccurrences int `json:"encodedTokenOccurrences"`
+}
+
 type projectReport struct {
 	ProjectVersion string `json:"projectVersion,omitempty"`
 	Compression string `json:"compression"`
@@ -32,6 +38,7 @@ type projectReport struct {
 	MissingImagePathCount int `json:"missingImagePathCount"`
 	MatchedMissingPathCount int `json:"matchedMissingPathCount"`
 	MatchedMissingPaths []pathMatch `json:"matchedMissingPaths"`
+	ShortPathEvidence []shortPathEvidence `json:"shortPathEvidence,omitempty"
 	UnmatchedMissingPathCount int `json:"unmatchedMissingPathCount"`
 	UnmatchedMissingPathSample []string `json:"unmatchedMissingPathSample"`
 	RegionAttachmentParser string `json:"regionAttachmentParser"`
@@ -66,7 +73,18 @@ func inspectProject(source []byte, missing []string) (projectReport, error) {
 
 	matches := make([]pathMatch, 0)
 	unmatched := make([]string, 0)
+	shortEvidence := make([]shortPathEvidence, 0)
 	for _, sourcePath := range missing {
+		if len(sourcePath) < 3 {
+			encoded := []byte(sourcePath)
+			if len(encoded) > 0 {
+				encoded[len(encoded)-1] |= 0x80
+			}
+			shortEvidence = append(shortEvidence, shortPathEvidence{
+				ManifestPath: sourcePath,
+				EncodedTokenOccurrences: bytes.Count(doc.Payload, encoded),
+			})
+		}
 		candidates := []string{sourcePath, sourcePath + ".png", sourcePath + ".jpg", sourcePath + ".webp"}
 		matched := ""
 		for _, candidate := range candidates {
@@ -92,6 +110,7 @@ func inspectProject(source []byte, missing []string) (projectReport, error) {
 		MissingImagePathCount: len(missing),
 		MatchedMissingPathCount: len(matches),
 		MatchedMissingPaths: matches,
+		ShortPathEvidence: shortEvidence,
 		UnmatchedMissingPathCount: len(unmatched),
 		UnmatchedMissingPathSample: unmatched,
 		Safety: "Read-only string inventory. A string match is not proof that the matching texture pixels were recovered.",
