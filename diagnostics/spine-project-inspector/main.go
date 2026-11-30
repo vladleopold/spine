@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -97,18 +96,14 @@ func inspectProject(source []byte, missing []string) (projectReport, error) {
 		UnmatchedMissingPathSample: unmatched,
 		Safety: "Read-only string inventory. A string match is not proof that the matching texture pixels were recovered.",
 	}
-	if directory, parseErr := spineparser.DiscoverProjectRegionAttachments(doc.Payload); parseErr == nil {
-		report.RegionAttachmentParser = fmt.Sprintf("parsed %d region attachments; referencesComplete=%t", directory.Count, directory.ReferencesComplete)
-	} else {
-		report.RegionAttachmentParser = "unsupported or unproven for this project layout: " + parseErr.Error()
-	}
+	report.RegionAttachmentParser = "not exposed by the pinned parser version; no region-to-atlas coordinates are inferred"
 	if directory, parseErr := spineparser.DiscoverProjectAnimations(doc.Payload); parseErr == nil {
 		report.AnimationParser = fmt.Sprintf("parsed %d animation records (%s)", directory.Count, directory.Format)
 	} else {
 		report.AnimationParser = "unsupported or unproven for this project layout: " + parseErr.Error()
 	}
 	if directory, parseErr := spineparser.DiscoverProjectBones(doc.Payload); parseErr == nil {
-		report.BoneParser = fmt.Sprintf("parsed %d bones (%s); referencesComplete=%t", directory.Count, directory.Format, directory.ReferencesComplete)
+		report.BoneParser = fmt.Sprintf("parsed %d bones (%s)", directory.Count, directory.Format)
 	} else {
 		report.BoneParser = "unsupported or unproven for this project layout: " + parseErr.Error()
 	}
