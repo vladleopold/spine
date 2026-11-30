@@ -96,6 +96,49 @@ jobs:
           python scripts/inspect_spine_atlas_regions.py --image diagnostics/YanShi_003_fanji.png --manifest diagnostics/source-image-manifest.json --output diagnostics/atlas-regions
           python scripts/inspect_spine_project_container.py --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --output diagnostics/project-container-inspection.json
 
+      - name: Build compact visual atlas previews for forensic review
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, json, math
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          root = Path("diagnostics/atlas-regions")
+          report = json.loads((root / "atlas-region-candidates.json").read_text(encoding="utf-8"))
+          page = Image.open("diagnostics/YanShi_003_fanji.png").convert("RGBA")
+          page.thumbnail((512, 512), Image.Resampling.LANCZOS)
+          page_preview = Image.new("RGB", page.size, (28, 28, 28))
+          page_preview.paste(page, mask=page.getchannel("A"))
+          page_preview.save("diagnostics/atlas-page-preview.jpg", quality=65, optimize=True)
+
+          regions = report.get("best_cluster_candidates", [])
+          columns, cell_w, cell_h = 16, 64, 80
+          rows = max(1, math.ceil(len(regions) / columns))
+          sheet = Image.new("RGB", (columns * cell_w, rows * cell_h), (28, 28, 28))
+          draw = ImageDraw.Draw(sheet)
+          for index, region in enumerate(regions):
+              crop = Image.open(root / "best-cluster-candidates" / region["file"]).convert("RGBA")
+              crop.thumbnail((56, 56), Image.Resampling.LANCZOS)
+              col, row = index % columns, index // columns
+              x = col * cell_w + (cell_w - crop.width) // 2
+              y = row * cell_h + 2
+              sheet.paste(crop, (x, y), crop)
+              draw.text((col * cell_w + 3, row * cell_h + 61), f'#{region["id"]}', fill=(255, 255, 255))
+          sheet.save("diagnostics/atlas-cluster-contact-sheet.jpg", quality=60, optimize=True)
+
+          for label, path in (
+              ("ATLAS_PAGE", Path("diagnostics/atlas-page-preview.jpg")),
+              ("ATLAS_CLUSTERS", Path("diagnostics/atlas-cluster-contact-sheet.jpg")),
+          ):
+              encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+              print(f"BEGIN_{label}")
+              for offset in range(0, len(encoded), 3000):
+                  print(f"{label}_B64:{encoded[offset:offset + 3000]}")
+              print(f"END_{label}")
+          PY
+
       - name: Test and inspect Spine project metadata with pinned read-only parser
         uses: actions/setup-go@v5
         with:
