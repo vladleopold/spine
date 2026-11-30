@@ -111,23 +111,17 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         if isinstance(path, str) and isinstance(width, int) and isinstance(height, int):
             references[path].add((width, height))
 
-    path_candidates = {}
     for region in regions:
         dims = (region["width"], region["height"])
         rotated = (region["height"], region["width"])
         exact = sorted(path for path, sizes in references.items() if dims in sizes)
         rotated_matches = sorted(path for path, sizes in references.items()
                                  if rotated in sizes and dims not in sizes)
-        region["exact_size_candidates"] = exact
-        region["rotated_size_candidates"] = rotated_matches
-        for path in exact:
-            path_candidates.setdefault(path, []).append(region["id"])
-
-    for region in regions:
-        exact = region["exact_size_candidates"]
-        region["unambiguous_exact_match"] = (
-            exact[0] if len(exact) == 1 and len(path_candidates.get(exact[0], [])) == 1 else None
-        )
+        region["dimension_only_candidates"] = exact
+        region["rotated_dimension_only_candidates"] = rotated_matches
+        # Attachment dimensions are not packed atlas-region dimensions. Never
+        # infer source identity from a size match, even when it is unique.
+        region["verified_source_path"] = None
 
     # Save diagnostic crops for the dilation/shape whose cluster count is
     # closest to the known 205 source paths. These are candidates only.
@@ -186,7 +180,7 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
     sheet.save(output_dir / "atlas-contact-sheet.png")
 
     exact_counts = Counter((r["width"], r["height"]) for r in regions)
-    unique_exact = [r for r in regions if r["unambiguous_exact_match"]]
+    unique_dimension_candidates = [r for r in regions if len(r["dimension_only_candidates"]) == 1]
     report = {
         "image": image_path.name,
         "image_size": list(rgba.size),
@@ -200,13 +194,13 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         "best_cluster_candidates": cluster_regions,
         "manifest_missing_path_count": manifest.get("missingImagePathCount"),
         "manifest_unique_reference_path_count": len(references),
-        "unique_exact_size_matches": len(unique_exact),
+        "unique_dimension_candidate_count": len(unique_dimension_candidates),
         "regions": regions,
         "region_dimension_frequencies": [
             {"width": width, "height": height, "count": count}
             for (width, height), count in exact_counts.most_common()
         ],
-        "safety": "All crops are diagnostic candidates. No source path is restored automatically; atlas coordinates/names must be independently verified.",
+        "safety": "All crops and dimension matches are diagnostic candidates only. Attachment dimensions are not atlas-region dimensions. No source identity or source path is inferred; atlas metadata, coordinates, rotation and image content require independent verification.",
     }
     (output_dir / "atlas-region-candidates.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
