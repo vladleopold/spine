@@ -34,6 +34,7 @@ jobs:
             'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/images/YanShi_003_fanji.png' \
             -o diagnostics/YanShi_003_fanji.png
           test "$(stat -c '%s' diagnostics/YanShi_003_fanji.png)" -eq 3008866
+          test "$(git hash-object diagnostics/YanShi_003_fanji.png)" = "1953b361e29f1ae8593f48ff22e5d5c9aec4bf3d"
           file diagnostics/YanShi_003_fanji.png
           sha256sum diagnostics/YanShi_003_fanji.png
           curl --fail --location --silent --show-error --retry 3 --max-time 60 'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/diagnostics/source-image-manifest.json' -o diagnostics/source-image-manifest.json
