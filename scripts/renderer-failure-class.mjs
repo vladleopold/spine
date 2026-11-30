@@ -44,8 +44,44 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
+  const dimensions=value=>value?{
+    width:numeric(value.width),
+    height:numeric(value.height),
+    ...(typeof value.originalWidth!=="undefined"?{originalWidth:numeric(value.originalWidth)}:{}),
+    ...(typeof value.originalHeight!=="undefined"?{originalHeight:numeric(value.originalHeight)}:{}),
+  }:null;
   const slots=list(diagnostics.attachedSlots);
   const pages=list(diagnostics.atlasPages);
+  const bones=list(diagnostics.bones);
+  const slotGeometry=slots.slice(0,64).map((slot,index)=>{
+    const vertices=list(slot?.worldVertices);
+    const finiteVertices=vertices.every(Number.isFinite) && vertices.length%2===0;
+    let worldBounds=null;
+    if(finiteVertices&&vertices.length>=2){
+      const xs=[],ys=[];
+      for(let i=0;i<vertices.length;i+=2){xs.push(vertices[i]);ys.push(vertices[i+1]);}
+      const minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+      worldBounds={minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY};
+    }
+    return {
+      slotIndex:Number.isInteger(slot?.slotIndex)?slot.slotIndex:index,
+      attachmentType:slot?.attachmentType==="mesh"?"mesh":slot?.attachmentType==="region"?"region":"other",
+      vertexCount:Math.floor(vertices.length/2),
+      finiteVertices,
+      worldBounds,
+      slotAlpha:slot?.slotColor?numeric(slot.slotColor.a):null,
+      attachmentAlpha:slot?.attachmentColor?numeric(slot.attachmentColor.a):null,
+      regionSize:dimensions(slot?.regionSize),
+      imageSize:slot?.image?{width:numeric(slot.image.width),height:numeric(slot.image.height)}:null,
+      pageLoaded:Boolean(slot?.pageLoaded),
+    };
+  });
+  const bonePoints=bones.filter(bone=>Number.isFinite(bone?.x)&&Number.isFinite(bone?.y));
+  let boneWorldBounds=null;
+  if(bonePoints.length){
+    const xs=bonePoints.map(bone=>bone.x),ys=bonePoints.map(bone=>bone.y);
+    boneWorldBounds={minX:Math.min(...xs),minY:Math.min(...ys),maxX:Math.max(...xs),maxY:Math.max(...ys)};
+  }
   return {
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
@@ -54,15 +90,30 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     skinCount:list(diagnostics.skinNames).length,
     activeSkinPresent:Boolean(diagnostics.activeSkin),
     attachedSlotCount:slots.length,
-    attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
-    bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
-    boneCount:list(diagnostics.bones).length,
+    attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4&&list(slot?.worldVertices).every(Number.isFinite)).length,
+    slotGeometry,
+    slotGeometryTruncated:slots.length>slotGeometry.length,
+    bounds:diagnostics.bounds?{
+      x:numeric(diagnostics.bounds.x),y:numeric(diagnostics.bounds.y),
+      width:numeric(diagnostics.bounds.width),height:numeric(diagnostics.bounds.height),
+    }:null,
+    boneCount:bones.length,
+    boneWorldBounds,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    atlasPages:pages.slice(0,16).map((page,pageIndex)=>({
+      pageIndex,
+      textureLoaded:Boolean(page?.textureLoaded),
+      textureWidth:numeric(page?.textureWidth),
+      textureHeight:numeric(page?.textureHeight),
+    })),
     assetErrorCount:list(diagnostics.assetErrors).length,
     gl:diagnostics.gl?{error:numeric(diagnostics.gl.error),contextLost:Boolean(diagnostics.gl.contextLost)}:null,
     canvas:diagnostics.canvas?{width:numeric(diagnostics.canvas.width),height:numeric(diagnostics.canvas.height)}:null,
-    viewport:diagnostics.viewport?{width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height)}:null,
+    viewport:diagnostics.viewport?{
+      x:numeric(diagnostics.viewport.x),y:numeric(diagnostics.viewport.y),
+      width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height),
+    }:null,
   };
 }
 
