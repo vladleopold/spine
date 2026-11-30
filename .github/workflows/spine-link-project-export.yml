@@ -133,6 +133,12 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Preflight previously missing source images before obtaining a license
+        env:
+          SPINE_UPLOAD_PATH: ${{ github.event.client_payload.uploadPath }}
+          SPINE_STORAGE_WORKSPACE: ${{ github.workspace }}
+        run: node scripts/spine-source-image-preflight.mjs
+
       - name: Install isolated Linux graphics dependencies
         shell: bash
         run: |
