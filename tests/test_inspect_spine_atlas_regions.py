@@ -46,5 +46,33 @@ class AtlasRegionInspectionTests(unittest.TestCase):
             self.assertTrue((output / "atlas-region-candidates.json").is_file())
 
 
+    def test_documents_touching_sprite_merge_and_transparent_hole_behavior(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            image_path = root / "atlas.png"
+            manifest_path = root / "manifest.json"
+            output = root / "out"
+
+            image = Image.new("RGBA", (32, 18), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(image)
+            # Two touching opaque sprites become one connected component.
+            draw.rectangle((1, 1, 5, 5), fill=(255, 0, 0, 255))
+            draw.rectangle((6, 1, 10, 5), fill=(0, 255, 0, 255))
+            # A transparent hole does not split the surrounding component.
+            draw.rectangle((15, 2, 25, 12), fill=(0, 0, 255, 255))
+            draw.rectangle((18, 5, 22, 9), fill=(0, 0, 0, 0))
+            image.save(image_path)
+            manifest_path.write_text(json.dumps({
+                "missingImagePathCount": 0,
+                "references": [],
+            }), encoding="utf-8")
+
+            report = inspect_atlas(image_path, manifest_path, output)
+            self.assertEqual(report["region_count_after_filter"], 2)
+            boxes = [region["bbox"] for region in report["regions"]]
+            self.assertIn([1, 1, 11, 6], boxes)
+            self.assertIn([15, 2, 26, 13], boxes)
+
+
 if __name__ == "__main__":
     unittest.main()
