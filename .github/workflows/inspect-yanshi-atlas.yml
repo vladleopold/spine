@@ -2,6 +2,9 @@ name: Inspect YanShi atlas texture (diagnostic only)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/inspect-yanshi-atlas.yml'
 
 permissions:
   contents: read
