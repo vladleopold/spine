@@ -113,7 +113,7 @@ def inspect_project_container(path: Path) -> dict:
             version
             for candidate in candidates
             for value in candidate.get("printable_strings", [])
-            for version in re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", value)
+            for version in re.findall(r"\b\d+\.\d+\.\d+\b", value)
         }),
         "decoded_preview_hex": candidates[0].get("decoded_preview_hex") if candidates else None,
         "conclusion": (
