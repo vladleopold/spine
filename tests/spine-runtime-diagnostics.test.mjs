@@ -78,6 +78,8 @@ test('preserves bounded per-slot geometry, atlas state, bounds origin, and viewp
     attachedSlots: [{
       slotIndex: 4,
       attachmentType: 'mesh',
+      attachmentSize: { width: 80, height: 90 },
+      regionUV: { u: 0.1, v: 0.2, u2: 0.9, v2: 0.8 },
       worldVertices: [10, 20, 30, 40, 50, 60],
       slotColor: { a: 1 },
       attachmentColor: { a: 0.5 },
@@ -104,11 +106,14 @@ test('preserves bounded per-slot geometry, atlas state, bounds origin, and viewp
     worldBounds: { minX: 10, minY: 20, maxX: 50, maxY: 60, width: 40, height: 40 },
     slotAlpha: 1,
     attachmentAlpha: 0.5,
+    attachmentSize: { width: 80, height: 90 },
     regionSize: { width: 128, height: 64, originalWidth: 256, originalHeight: 128 },
+    regionUV: { u: 0.1, v: 0.2, u2: 0.9, v2: 0.8 },
     imageSize: { width: 1024, height: 1024 },
     pageLoaded: true,
   });
   assert.equal(sanitized.boneCount, 1);
+  assert.deepEqual(sanitized.boneGeometry, [{ boneIndex: 0, x: 2, y: 3, scaleX: 1, scaleY: 1 }]);
   assert.deepEqual(sanitized.boneWorldBounds, { minX: 2, minY: 3, maxX: 2, maxY: 3 });
   assert.deepEqual(sanitized.atlasPages, [{ pageIndex: 0, textureLoaded: true, textureWidth: 1024, textureHeight: 1024 }]);
   assert.doesNotMatch(JSON.stringify(sanitized), /private-slot-name|private-attachment-name|private-bone-name|private-atlas/);
