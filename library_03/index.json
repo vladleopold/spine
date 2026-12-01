@@ -55,13 +55,12 @@
       "export/spineboy-ess.json",
       "export/spineboy-ess.png"
     ],
-    "skeleton": "export/spineboy-ess.json",
-    "atlas": "export/spineboy-ess.atlas",
+    "skeleton": "spineboy-ess.json",
+    "atlas": "spineboy-ess.atlas",
     "textures": [
-      "export/spineboy-ess.png"
+      "spineboy-ess.png"
     ],
     "animations": [
-      "aim",
       "death",
       "hit",
       "idle",
@@ -70,15 +69,37 @@
       "shoot",
       "walk"
     ],
-    "defaultAnimation": "aim",
+    "defaultAnimation": "idle",
     "uploadedFilesCount": 42,
     "showOwnerLibrary": false,
     "portfolioMode": false,
-    "webmStatus": "pending",
+    "webmStatus": "ready",
     "publicOwnerId": "u_5d0be20868254281455a",
     "ownerAnonId": "anon_licensed_e2e_63cd08a9ef4e84",
     "conversionError": "",
-    "dispatchStatus": "pending"
+    "dispatchStatus": "rendered",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview-low.webm",
+    "webmPreviewPath": "library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-01T02-28-43-917Z-39152b56/preview-low.webp",
+    "previewWidth": 602,
+    "previewHeight": 936,
+    "previewDuration": 1.6666666,
+    "previewFrameCount": 25,
+    "qualityWidths": {
+      "high": 602,
+      "medium": 396,
+      "low": 198
+    },
+    "previewAnimation": "idle",
+    "webmGeneratedAt": "2026-12-01T02:31:10.022Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-01T02:31:23.627Z"
   },
   {
     "id": "Spine-animation-2026-11-30T09-27-32-026Z",
