@@ -104,12 +104,13 @@ jobs:
             --upload-id="$ENTRY_ID" \
             --animation="$ANIMATION" \
             --default-animation="$ANIMATION" \
+            --allow-visible-track-fallback \
             --repo-path="$GITHUB_WORKSPACE" \
             --output="$RUNNER_TEMP/ranger-diagnostic.webm" \
             > "$RUNNER_TEMP/ranger-render.log" 2>&1
           code=$?
           set -e
-          grep '^SPINE_RUNTIME_DIAGNOSTICS=' "$RUNNER_TEMP/ranger-render.log" | tail -n 1 || true
+          grep -E '^(SPINE_RUNTIME_DIAGNOSTICS=|SANITIZED_RENDER_RESULT=|REQUESTED_TRACK_VISIBLE_AND_MOVING=|SOURCE_TRACK_FALLBACK_VISIBLE_AND_MOVING=|NO_VISIBLE_MOVING_SOURCE_TRACK|Skin .*frame peak=)' "$RUNNER_TEMP/ranger-render.log" | tail -n 20 || true
           if (( code != 0 )); then
             node scripts/renderer-failure-class.mjs "$RUNNER_TEMP/ranger-render.log"
           else
