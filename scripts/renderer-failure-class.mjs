@@ -97,8 +97,19 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     }
     boneWorldBounds=bounds;
   }
+  const ready=diagnostics.playerReadySnapshot&&typeof diagnostics.playerReadySnapshot==='object'?diagnostics.playerReadySnapshot:{};
   return {
+    playerReadySnapshotPresent:Boolean(diagnostics.playerReadySnapshot),
     playerPresent:Boolean(diagnostics.playerPresent),
+    readyPlayerPresent:Boolean(ready.playerPresent),
+    readySkeletonPresent:Boolean(ready.playerSkeletonPresent),
+    readySkeletonDataPresent:Boolean(ready.playerSkeletonDataPresent),
+    readyCanvasPresent:Boolean(ready.playerCanvasPresent),
+    readyAssetManagerPresent:Boolean(ready.playerAssetManagerPresent),
+    readyAnimationCount:numeric(ready.runtimeAnimationCount),
+    readyBoneCount:numeric(ready.runtimeBoneCount),
+    readySlotCount:numeric(ready.runtimeSlotCount),
+    readySkinCount:numeric(ready.runtimeSkinCount),
     spineRuntimePresent:Boolean(diagnostics.spineRuntimePresent),
     playerElementPresent:Boolean(diagnostics.playerElementPresent),
     captureCanvasPresent:Boolean(diagnostics.captureCanvasPresent),
