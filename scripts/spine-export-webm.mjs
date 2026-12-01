@@ -1232,7 +1232,19 @@ try {
               p.config.debug.bounds = true;
             }
           } catch {}
+          const runtimeBones = data && Array.isArray(data.bones) ? data.bones : [];
+          const runtimeSlots = data && Array.isArray(data.slots) ? data.slots : [];
+          const runtimeSkins = data && Array.isArray(data.skins) ? data.skins : [];
           return {
+            playerPresent: Boolean(p),
+            playerSkeletonPresent: Boolean(p && p.skeleton),
+            playerSkeletonDataPresent: Boolean(data),
+            playerCanvasPresent: Boolean(p && p.canvas),
+            playerAssetManagerPresent: Boolean(p && p.assetManager),
+            runtimeAnimationNames: data && Array.isArray(data.animations) ? data.animations.map(item => item && item.name).filter(Boolean) : [],
+            runtimeBoneCount: runtimeBones.length,
+            runtimeSlotCount: runtimeSlots.length,
+            runtimeSkinCount: runtimeSkins.length,
             selectedAnimation: window.__selectedAnimation || '',
             trackAnimation: track && track.animation && track.animation.name || '',
             trackTime: track && Number(track.trackTime) || 0,
