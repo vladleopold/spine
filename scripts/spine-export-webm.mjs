@@ -1247,6 +1247,7 @@ try {
           const runtimeSlots = data && Array.isArray(data.slots) ? data.slots : [];
           const runtimeSkins = data && Array.isArray(data.skins) ? data.skins : [];
           return {
+            playerReadySnapshot: window.__playerReadySnapshot || null,
             playerPresent: Boolean(p),
             spineRuntimePresent: Boolean(window.spine && typeof window.spine.SpinePlayer === 'function'),
             playerElementPresent: Boolean(document.getElementById('player')),
