@@ -18,7 +18,7 @@
     ],
     "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
-    "webmStatus": "blocked-unsupported-runtime",
+    "webmStatus": "blocked-missing-source",
     "dispatchStatus": "pending",
     "previewStatus": "blocked",
     "previewBlockedAnimation": "__SPINE_AUTO__",
@@ -26,7 +26,7 @@
     "previewBlockedSkin": "",
     "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
     "previewBlockedAt": "2026-12-01T15:48:12.770Z",
-    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "previewError": "Incomplete skeleton, atlas page, or texture bundle",
     "lastPreviewRetryError": ""
   },
   {
@@ -48,7 +48,7 @@
     ],
     "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
-    "webmStatus": "blocked-unsupported-runtime",
+    "webmStatus": "blocked-missing-source",
     "dispatchStatus": "pending",
     "previewStatus": "blocked",
     "previewBlockedAnimation": "__SPINE_AUTO__",
@@ -56,7 +56,7 @@
     "previewBlockedSkin": "",
     "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
     "previewBlockedAt": "2026-12-01T15:47:44.904Z",
-    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "previewError": "Incomplete skeleton, atlas page, or texture bundle",
     "lastPreviewRetryError": ""
   },
   {
@@ -78,7 +78,7 @@
     ],
     "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
-    "webmStatus": "blocked-unsupported-runtime",
+    "webmStatus": "blocked-missing-source",
     "dispatchStatus": "pending",
     "previewStatus": "blocked",
     "previewBlockedAnimation": "__SPINE_AUTO__",
@@ -86,7 +86,7 @@
     "previewBlockedSkin": "",
     "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
     "previewBlockedAt": "2026-12-01T15:45:30.952Z",
-    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "previewError": "Incomplete skeleton, atlas page, or texture bundle",
     "lastPreviewRetryError": ""
   },
   {
@@ -136,7 +136,7 @@
     "webmGeneratedAt": "2026-12-01T06:48:07.690Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-01T06:48:19.105Z",
+    "previewUpdatedAt": "2026-12-01T20:13:08.952Z",
     "allAnimationPreviews": {
       "attack_001": {
         "qualityWidths": {
@@ -170,7 +170,9 @@
       }
     },
     "fullExportStatus": "partial",
-    "fullExportGeneratedAt": "2026-12-01T06:51:18.431Z"
+    "fullExportGeneratedAt": "2026-12-01T06:51:18.431Z",
+    "posterGeneratedAt": "2026-12-01T20:13:08.952Z",
+    "previewAnimation": "attack_001"
   },
   {
     "id": "Spine-animation-2026-12-01T04-10-15-211Z",
@@ -220,7 +222,7 @@
     "webmGeneratedAt": "2026-12-01T04:12:43.848Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-01T04:12:58.866Z",
+    "previewUpdatedAt": "2026-12-01T20:13:09.334Z",
     "allAnimationPreviews": {
       "attack": {
         "qualityWidths": {
@@ -254,7 +256,9 @@
       }
     },
     "fullExportStatus": "partial",
-    "fullExportGeneratedAt": "2026-12-01T04:16:36.773Z"
+    "fullExportGeneratedAt": "2026-12-01T04:16:36.773Z",
+    "posterGeneratedAt": "2026-12-01T20:13:09.334Z",
+    "previewAnimation": "attack"
   },
   {
     "id": "Spine-animation-2026-12-01T04-09-10-865Z",
@@ -304,7 +308,7 @@
     "webmGeneratedAt": "2026-12-01T04:10:32.533Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-01T04:10:47.442Z",
+    "previewUpdatedAt": "2026-12-01T20:13:09.719Z",
     "allAnimationPreviews": {
       "attack": {
         "qualityWidths": {
@@ -338,7 +342,9 @@
       }
     },
     "fullExportStatus": "partial",
-    "fullExportGeneratedAt": "2026-12-01T04:14:21.144Z"
+    "fullExportGeneratedAt": "2026-12-01T04:14:21.144Z",
+    "posterGeneratedAt": "2026-12-01T20:13:09.718Z",
+    "previewAnimation": "attack"
   },
   {
     "id": "Spine-animation-2026-11-30T09-27-32-026Z",
@@ -421,7 +427,7 @@
     "webmGeneratedAt": "2026-11-30T09:29:22.548Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-01T02:52:03.540Z",
+    "previewUpdatedAt": "2026-12-01T20:13:10.406Z",
     "allAnimationPreviews": {
       "Idle_01": {
         "qualityWidths": {
@@ -526,7 +532,7 @@
     "webmGeneratedAt": "2026-11-30T07:40:30.229Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-01T02:52:04.210Z",
+    "previewUpdatedAt": "2026-12-01T20:13:10.930Z",
     "allAnimationPreviews": {
       "animation": {
         "qualityWidths": {
