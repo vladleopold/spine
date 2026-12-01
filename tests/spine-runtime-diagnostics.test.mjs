@@ -156,3 +156,25 @@ test('reports runtime player and decoded skeleton-data presence without leaking 
   assert.equal(sanitized.runtimeSkinCount, 3);
   assert.doesNotMatch(JSON.stringify(sanitized), /IdleAnim|TalkAnim/);
 });
+
+
+test('reports bounded player bootstrap signals when the Spine success callback never exposes a player', () => {
+  const sanitized = sanitizeRuntimeDiagnostics({
+    playerPresent: false,
+    spineRuntimePresent: true,
+    playerElementPresent: true,
+    captureCanvasPresent: true,
+    canvasElementCount: 1,
+    captureErrorPresent: true,
+    warmupPlayerPresent: false,
+    warmupErrorPresent: false,
+  });
+  assert.equal(sanitized.playerPresent, false);
+  assert.equal(sanitized.spineRuntimePresent, true);
+  assert.equal(sanitized.playerElementPresent, true);
+  assert.equal(sanitized.captureCanvasPresent, true);
+  assert.equal(sanitized.canvasElementCount, 1);
+  assert.equal(sanitized.captureErrorPresent, true);
+  assert.equal(sanitized.warmupPlayerPresent, false);
+  assert.equal(sanitized.warmupErrorPresent, false);
+});
