@@ -40,8 +40,16 @@
     ],
     "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "__SPINE_AUTO__",
+    "previewBlockedSourceFingerprint": "b06c90b69d1056169c438f7b8d93e4c72dc69e7d3c59d9b7b4e8cc418ca273ac",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
+    "previewBlockedAt": "2026-12-01T15:45:30.952Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "Spine-animation-2026-12-01T06-46-55-091Z",
