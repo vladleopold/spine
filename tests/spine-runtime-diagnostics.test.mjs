@@ -131,3 +131,28 @@ test('caps slot geometry and marks non-finite vertices instead of treating them 
   assert.equal(sanitized.slotGeometry[0].finiteVertices, false);
   assert.equal(sanitized.slotGeometry[0].vertexCount, 2);
 });
+
+
+test('reports runtime player and decoded skeleton-data presence without leaking asset names', () => {
+  const sanitized = sanitizeRuntimeDiagnostics({
+    playerPresent: true,
+    playerSkeletonPresent: false,
+    playerSkeletonDataPresent: true,
+    playerCanvasPresent: true,
+    playerAssetManagerPresent: true,
+    runtimeAnimationNames: ['IdleAnim', 'TalkAnim'],
+    runtimeBoneCount: 12,
+    runtimeSlotCount: 8,
+    runtimeSkinCount: 3,
+  });
+  assert.equal(sanitized.playerPresent, true);
+  assert.equal(sanitized.playerSkeletonPresent, false);
+  assert.equal(sanitized.playerSkeletonDataPresent, true);
+  assert.equal(sanitized.playerCanvasPresent, true);
+  assert.equal(sanitized.playerAssetManagerPresent, true);
+  assert.equal(sanitized.runtimeAnimationCount, 2);
+  assert.equal(sanitized.runtimeBoneCount, 12);
+  assert.equal(sanitized.runtimeSlotCount, 8);
+  assert.equal(sanitized.runtimeSkinCount, 3);
+  assert.doesNotMatch(JSON.stringify(sanitized), /IdleAnim|TalkAnim/);
+});
