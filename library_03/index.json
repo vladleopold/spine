@@ -10,16 +10,44 @@
       "410870.png"
     ],
     "skeleton": "410870.skel",
-    "animations": [],
-    "defaultAnimation": "__SPINE_AUTO__",
+    "animations": [
+      "attack_001",
+      "deadskill_001",
+      "deadskill_002",
+      "deadskill_003",
+      "skill_001"
+    ],
+    "defaultAnimation": "attack_001",
     "atlas": "410870.atlas",
     "textures": [
       "410870.png"
     ],
     "publicOwnerId": "u_d847112371a034c015fd",
     "ownerAnonId": "anon_t2zosi24_d0amfn84cd",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "ready",
+    "dispatchStatus": "rendered",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview-low.webm",
+    "webmPreviewPath": "library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/Spine-animation-2026-12-01T06-46-55-091Z/preview-low.webp",
+    "previewWidth": 960,
+    "previewHeight": 720,
+    "previewDuration": 0.5333333611488342,
+    "previewFrameCount": 9,
+    "qualityWidths": {
+      "high": 960,
+      "medium": 634,
+      "low": 316
+    },
+    "previewAnimation": "attack_001",
+    "webmGeneratedAt": "2026-12-01T06:48:07.690Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-01T06:48:19.105Z"
   },
   {
     "id": "Spine-animation-2026-12-01T04-10-15-211Z",
