@@ -1237,6 +1237,13 @@ try {
           const runtimeSkins = data && Array.isArray(data.skins) ? data.skins : [];
           return {
             playerPresent: Boolean(p),
+            spineRuntimePresent: Boolean(window.spine && typeof window.spine.SpinePlayer === 'function'),
+            playerElementPresent: Boolean(document.getElementById('player')),
+            captureCanvasPresent: typeof window.__captureCanvas === 'function' && Boolean(window.__captureCanvas()),
+            canvasElementCount: document.querySelectorAll('canvas').length,
+            captureErrorPresent: Boolean(window.__captureError),
+            warmupPlayerPresent: Boolean(window.__warmup),
+            warmupErrorPresent: Boolean(window.__warmupError),
             playerSkeletonPresent: Boolean(p && p.skeleton),
             playerSkeletonDataPresent: Boolean(data),
             playerCanvasPresent: Boolean(p && p.canvas),
