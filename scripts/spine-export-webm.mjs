@@ -730,6 +730,17 @@ ${skinLine}    showLoading: false,
       player = p;
       window.__exportPlayer = p;
       var runtimeData = player.skeleton && player.skeleton.data || player.skeletonData;
+      window.__playerReadySnapshot = {
+        playerPresent: Boolean(player),
+        playerSkeletonPresent: Boolean(player && player.skeleton),
+        playerSkeletonDataPresent: Boolean(runtimeData),
+        playerCanvasPresent: Boolean(player && player.canvas),
+        playerAssetManagerPresent: Boolean(player && player.assetManager),
+        runtimeAnimationCount: runtimeData && Array.isArray(runtimeData.animations) ? runtimeData.animations.length : 0,
+        runtimeBoneCount: runtimeData && Array.isArray(runtimeData.bones) ? runtimeData.bones.length : 0,
+        runtimeSlotCount: runtimeData && Array.isArray(runtimeData.slots) ? runtimeData.slots.length : 0,
+        runtimeSkinCount: runtimeData && Array.isArray(runtimeData.skins) ? runtimeData.skins.length : 0
+      };
       window.__animationNames = runtimeData && runtimeData.animations ? runtimeData.animations.map(function(a) { return a.name; }) : [];
       var runtimeSkins = runtimeData && runtimeData.skins;
       window.__skinNames = Array.isArray(runtimeSkins) ? runtimeSkins.map(function(s) { return s && s.name; }).filter(Boolean) : (runtimeSkins && typeof runtimeSkins === 'object' ? Object.keys(runtimeSkins) : []);
