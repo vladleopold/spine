@@ -99,6 +99,13 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   }
   return {
     playerPresent:Boolean(diagnostics.playerPresent),
+    spineRuntimePresent:Boolean(diagnostics.spineRuntimePresent),
+    playerElementPresent:Boolean(diagnostics.playerElementPresent),
+    captureCanvasPresent:Boolean(diagnostics.captureCanvasPresent),
+    canvasElementCount:Math.min(64,Math.max(0,Math.floor(numeric(diagnostics.canvasElementCount)))),
+    captureErrorPresent:Boolean(diagnostics.captureErrorPresent),
+    warmupPlayerPresent:Boolean(diagnostics.warmupPlayerPresent),
+    warmupErrorPresent:Boolean(diagnostics.warmupErrorPresent),
     playerSkeletonPresent:Boolean(diagnostics.playerSkeletonPresent),
     playerSkeletonDataPresent:Boolean(diagnostics.playerSkeletonDataPresent),
     playerCanvasPresent:Boolean(diagnostics.playerCanvasPresent),
