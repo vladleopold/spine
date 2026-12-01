@@ -98,6 +98,15 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     boneWorldBounds=bounds;
   }
   return {
+    playerPresent:Boolean(diagnostics.playerPresent),
+    playerSkeletonPresent:Boolean(diagnostics.playerSkeletonPresent),
+    playerSkeletonDataPresent:Boolean(diagnostics.playerSkeletonDataPresent),
+    playerCanvasPresent:Boolean(diagnostics.playerCanvasPresent),
+    playerAssetManagerPresent:Boolean(diagnostics.playerAssetManagerPresent),
+    runtimeAnimationCount:list(diagnostics.runtimeAnimationNames).length,
+    runtimeBoneCount:numeric(diagnostics.runtimeBoneCount),
+    runtimeSlotCount:numeric(diagnostics.runtimeSlotCount),
+    runtimeSkinCount:numeric(diagnostics.runtimeSkinCount),
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
     trackTime:numeric(diagnostics.trackTime),
