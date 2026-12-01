@@ -1,5 +1,27 @@
 [
   {
+    "id": "Spine-animation-2026-12-01T15-47-07-703Z",
+    "uploadedAt": "2026-12-01T15:47:07.703Z",
+    "previewPath": "library_03/Spine-animation-2026-12-01T15-47-07-703Z",
+    "title": "Spine animation",
+    "files": [
+      "Serona.sprite.attack_chengui.atlas",
+      "Serona.sprite.attack_chengui.png",
+      "Serona.sprite.attack_chengui.skel"
+    ],
+    "skeleton": "Serona.sprite.attack_chengui.skel",
+    "animations": [],
+    "defaultAnimation": "__SPINE_AUTO__",
+    "atlas": "Serona.sprite.attack_chengui.atlas",
+    "textures": [
+      "Serona.sprite.attack_chengui.png"
+    ],
+    "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
+    "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
+    "webmStatus": "pending",
+    "dispatchStatus": "pending"
+  },
+  {
     "id": "Spine-animation-2026-12-01T15-44-58-860Z",
     "uploadedAt": "2026-12-01T15:44:58.860Z",
     "previewPath": "library_03/Spine-animation-2026-12-01T15-44-58-860Z",
@@ -18,8 +40,16 @@
     ],
     "publicOwnerId": "u_b99ffc33e2fd57da8b1e",
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "__SPINE_AUTO__",
+    "previewBlockedSourceFingerprint": "dc9429f988d15d220bd0f6ed9018290dbbbb16538e4e5bdf5c9df88785c102c8",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
+    "previewBlockedAt": "2026-12-01T15:45:55.727Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "Spine-animation-2026-12-01T15-44-23-033Z",
