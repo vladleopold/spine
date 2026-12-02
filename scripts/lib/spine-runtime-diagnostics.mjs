@@ -33,9 +33,10 @@ export function computeSpineAttachmentWorldVertices(attachment, slot) {
   }
 }
 
-const finiteOrNull = value => Number.isFinite(value) ? value : null;
-
 export function summarizeSpineRuntimeSkeleton(skeleton) {
+  // Keep this helper self-contained: the renderer serializes it into the
+  // browser page for diagnostics, where module-scope bindings do not exist.
+  const finiteOrNull = value => Number.isFinite(value) ? value : null;
   const bones = Array.isArray(skeleton && skeleton.bones) ? skeleton.bones : [];
   return {
     boneCount: bones.length,
