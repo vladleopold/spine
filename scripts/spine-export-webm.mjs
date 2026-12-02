@@ -741,6 +741,13 @@ ${skinLine}    showLoading: false,
         runtimeSlotCount: runtimeData && Array.isArray(runtimeData.slots) ? runtimeData.slots.length : 0,
         runtimeSkinCount: runtimeData && Array.isArray(runtimeData.skins) ? runtimeData.skins.length : 0
       };
+      // Mirror the success-time snapshot into Node immediately. If a later
+      // setContent/navigation replaces this document, the evidence survives.
+      try {
+        if (typeof window.__reportPlayerReadySnapshot === 'function') {
+          window.__reportPlayerReadySnapshot(window.__playerReadySnapshot).catch(function () {});
+        }
+      } catch {}
       window.__animationNames = runtimeData && runtimeData.animations ? runtimeData.animations.map(function(a) { return a.name; }) : [];
       var runtimeSkins = runtimeData && runtimeData.skins;
       window.__skinNames = Array.isArray(runtimeSkins) ? runtimeSkins.map(function(s) { return s && s.name; }).filter(Boolean) : (runtimeSkins && typeof runtimeSkins === 'object' ? Object.keys(runtimeSkins) : []);
@@ -903,6 +910,26 @@ try {
     reducedMotion: 'no-preference',
   });
   const page = await context.newPage();
+  const pageLifecycle = {
+    closeCount: 0,
+    crashCount: 0,
+    mainFrameNavigationCount: 0,
+    domContentLoadedCount: 0,
+  };
+  let playerReadySnapshotFromNode = null;
+  let playerReadySnapshotNavigationCount = -1;
+  page.on('close', () => { pageLifecycle.closeCount++; });
+  page.on('crash', () => { pageLifecycle.crashCount++; });
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) pageLifecycle.mainFrameNavigationCount++;
+  });
+  page.on('domcontentloaded', () => { pageLifecycle.domContentLoadedCount++; });
+  await page.exposeFunction('__reportPlayerReadySnapshot', snapshot => {
+    if (snapshot && typeof snapshot === 'object') {
+      playerReadySnapshotFromNode = snapshot;
+      playerReadySnapshotNavigationCount = pageLifecycle.mainFrameNavigationCount;
+    }
+  });
   const webglProbe = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
@@ -1331,7 +1358,17 @@ try {
             configuredViewport: p && p.config ? p.config.viewport : null,
           };
         }).catch(error => ({ diagnosticError: String(error && error.message || error) }));
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(50);
+        runtimeDiagnostics.playerReadySnapshot =
+          runtimeDiagnostics.playerReadySnapshot || playerReadySnapshotFromNode;
+        runtimeDiagnostics.pageLifecycle = {
+          ...pageLifecycle,
+          pageClosed: page.isClosed(),
+          contextPageCount: context.pages().length,
+        };
+        runtimeDiagnostics.readySnapshotCurrentDocument =
+          Boolean(playerReadySnapshotFromNode) &&
+          playerReadySnapshotNavigationCount === pageLifecycle.mainFrameNavigationCount;
         console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeDiagnostics)));
         lastCaptureError = 'No source animation produced visible changing frames';
         console.error('NO_VISIBLE_MOVING_SOURCE_TRACK');
