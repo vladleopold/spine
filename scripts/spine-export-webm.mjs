@@ -1439,6 +1439,91 @@ try {
     // original source defaultAnimation remains untouched in the index.
     console.error(`Skin ${label}: frame peak=${framePeak}, canvas=${canvasWidth}x${canvasHeight}, duration=${animDuration}s`);
     if (framePeak < FRAME_PEAK_MIN) {
+      // The selected track exists but produces no visible pixels. Capture the
+      // same structural snapshot as the no-moving-track path so this failure
+      // class cannot silently omit the geometry/viewport evidence.
+      const visibilityDiagnostics = await page.evaluate(() => {
+        const p = window.__exportPlayer;
+        const skeleton = p && p.skeleton;
+        const offset = { x: 0, y: 0 }, size = { x: 0, y: 0 };
+        try {
+          skeleton && skeleton.updateWorldTransform && skeleton.updateWorldTransform();
+          skeleton && skeleton.getBounds && skeleton.getBounds(offset, size);
+        } catch {}
+        const attachedSlots = skeleton && Array.isArray(skeleton.slots)
+          ? skeleton.slots.map((slot, slotIndex) => {
+              if (!slot || !slot.attachment) return null;
+              const attachment = slot.attachment;
+              const vertices = [];
+              try {
+                if (typeof attachment.computeWorldVertices === 'function') {
+                  const count = Number.isInteger(attachment.worldVerticesLength)
+                    ? attachment.worldVerticesLength : 8;
+                  const world = new Float32Array(Math.max(8, count));
+                  attachment.computeWorldVertices(slot, 0, world.length, world, 0, 2);
+                  vertices.push(...world);
+                } else if (attachment.region && typeof attachment.computeWorldVertices === 'function') {
+                  const world = new Float32Array(8);
+                  attachment.computeWorldVertices(slot.bone || slot, world, 0, 2);
+                  vertices.push(...world);
+                }
+              } catch {}
+              const region = attachment.region || null;
+              const page = region && region.page || null;
+              const image = page && page.texture && page.texture._image || null;
+              return {
+                slotIndex,
+                attachmentType: window.spine && window.spine.MeshAttachment && attachment instanceof window.spine.MeshAttachment
+                  ? 'mesh'
+                  : window.spine && window.spine.RegionAttachment && attachment instanceof window.spine.RegionAttachment
+                    ? 'region' : Number.isInteger(attachment.worldVerticesLength) ? 'vertex' : 'other',
+                attachmentSize: { width: attachment.width || 0, height: attachment.height || 0 },
+                regionUV: region ? { u: region.u || 0, v: region.v || 0, u2: region.u2 || 0, v2: region.v2 || 0 } : null,
+                regionSize: region ? { width: region.width || 0, height: region.height || 0,
+                  originalWidth: region.originalWidth || 0, originalHeight: region.originalHeight || 0 } : null,
+                pageLoaded: Boolean(page && page.texture),
+                image: image ? { width: image.naturalWidth || image.width || 0, height: image.naturalHeight || image.height || 0 } : null,
+                slotColor: slot.color ? { a: slot.color.a } : null,
+                attachmentColor: attachment.color ? { a: attachment.color.a } : null,
+                worldVertices: vertices,
+              };
+            }).filter(Boolean) : [];
+        const bones = skeleton && Array.isArray(skeleton.bones)
+          ? skeleton.bones.map(bone => ({ x: bone.worldX, y: bone.worldY,
+              scaleX: bone.a, scaleY: bone.d })) : [];
+        let atlasPages = [];
+        try {
+          const atlas = p && p.assetManager && p.config && p.config.atlasUrl
+            ? p.assetManager.require(p.config.atlasUrl) : null;
+          atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
+            textureLoaded: Boolean(page.texture),
+            textureWidth: page.texture && page.texture._image
+              ? page.texture._image.naturalWidth || page.texture._image.width || 0 : 0,
+            textureHeight: page.texture && page.texture._image
+              ? page.texture._image.naturalHeight || page.texture._image.height || 0 : 0,
+          })) : [];
+        } catch {}
+        const track = p && p.animationState && p.animationState.getCurrent(0);
+        return {
+          selectedAnimation: window.__selectedAnimation || '',
+          trackAnimation: track && track.animation && track.animation.name || '',
+          trackTime: track && Number(track.trackTime) || 0,
+          defaultSkin: skeleton && skeleton.data && skeleton.data.defaultSkin ? 'present' : '',
+          skinNames: window.__skinNames || [],
+          activeSkin: skeleton && skeleton.skin ? 'present' : '',
+          bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
+          attachedSlots, bones, atlasPages,
+          gl: p && p.context && p.context.gl ? {
+            error: p.context.gl.getError(), contextLost: p.context.gl.isContextLost()
+          } : null,
+          canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
+          viewport: p && p.currentViewport ? {
+            x: p.currentViewport.x, y: p.currentViewport.y,
+            width: p.currentViewport.width, height: p.currentViewport.height
+          } : null,
+        };
+      }).catch(() => ({ diagnosticCaptureFailed: true }));
+      console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(visibilityDiagnostics)));
       lastCaptureError = 'No visible pixels from the selected source skin';
       console.error('NO_VISIBLE_SPINE_FRAME');
       continue;
