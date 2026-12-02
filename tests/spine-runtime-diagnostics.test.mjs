@@ -211,4 +211,6 @@ test('rejects a player-ready snapshot from a previous setContent document', () =
   assert.equal(sanitized.playerReadySnapshotPresent, true);
   assert.equal(sanitized.readyPlayerPresent, true);
   assert.equal(sanitized.readySnapshotCurrentDocument, false);
+  assert.equal(sanitized.playerReadySnapshotGeneration, 1);
+  assert.equal(sanitized.currentDocumentGeneration, 2);
 });
