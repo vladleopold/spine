@@ -51,7 +51,7 @@ test('serializes as a self-contained browser-evaluable runtime diagnostic helper
       active: true, appliedValid: true, parent: null,
     }],
   };
-  assert.deepEqual(browserHelper(skeleton), summarizeSpineRuntimeSkeleton(skeleton));
+  assert.deepEqual(JSON.parse(JSON.stringify(browserHelper(skeleton))), summarizeSpineRuntimeSkeleton(skeleton));
 });
 
 test('reports every skeleton bone rather than a hard-coded name allowlist', () => {
