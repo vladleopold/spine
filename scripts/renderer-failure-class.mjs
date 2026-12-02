@@ -41,6 +41,19 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 }
 
 
+export function sanitizePageLifecycleDiagnostics(lifecycle={}) {
+  const count=value=>Number.isFinite(Number(value))
+    ? Math.min(100000,Math.max(0,Math.floor(Number(value)))):0;
+  return {
+    closeCount:count(lifecycle.closeCount),
+    crashCount:count(lifecycle.crashCount),
+    mainFrameNavigationCount:count(lifecycle.mainFrameNavigationCount),
+    domContentLoadedCount:count(lifecycle.domContentLoadedCount),
+    pageClosed:Boolean(lifecycle.pageClosed),
+    contextPageCount:count(lifecycle.contextPageCount),
+  };
+}
+
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
@@ -99,6 +112,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   }
   const ready=diagnostics.playerReadySnapshot&&typeof diagnostics.playerReadySnapshot==='object'?diagnostics.playerReadySnapshot:{};
   return {
+    pageLifecycle:sanitizePageLifecycleDiagnostics(diagnostics.pageLifecycle),
     playerReadySnapshotPresent:Boolean(diagnostics.playerReadySnapshot),
     playerPresent:Boolean(diagnostics.playerPresent),
     readyPlayerPresent:Boolean(ready.playerPresent),
