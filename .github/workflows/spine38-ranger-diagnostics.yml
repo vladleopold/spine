@@ -100,6 +100,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
+          echo "RANGER_DIAGNOSTIC_MODE=visible-track-fallback"
           node scripts/spine-export-webm.mjs \
             --upload-id="$ENTRY_ID" \
             --animation="$ANIMATION" \
