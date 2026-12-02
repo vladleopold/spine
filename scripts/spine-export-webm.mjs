@@ -1513,6 +1513,11 @@ try {
           activeSkin: skeleton && skeleton.skin ? 'present' : '',
           bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
           attachedSlots, bones, atlasPages,
+          // Include the exact Spine 3.8 Bone matrix/local-transform snapshot in
+          // the visibility-failure path too. The no-moving-track path already
+          // uses this helper; omitting it here hid the actual cause of NaN
+          // attachment vertices behind a list of world positions only.
+          ...summarizeSpineRuntimeSkeleton(skeleton),
           gl: p && p.context && p.context.gl ? {
             error: p.context.gl.getError(), contextLost: p.context.gl.isContextLost()
           } : null,
