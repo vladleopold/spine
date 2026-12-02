@@ -56,6 +56,37 @@ test('reports every skeleton bone rather than a hard-coded name allowlist', () =
   assert.deepEqual(result.bones.map(bone => bone.name), ['root', 'Ranger_Arm_L', 'Ranger_Head']);
 });
 
+test('reports Spine 3.8 world matrices, local transforms, active state, and parent indices', () => {
+  const root = {
+    worldX: 10, worldY: 20, a: 1, b: 0, c: 0, d: 1,
+    x: 10, y: 20, rotation: 0, scaleX: 1, scaleY: 1,
+    active: true, appliedValid: true, parent: null,
+  };
+  const child = {
+    worldX: 12, worldY: 24, a: 0, b: -1, c: 1, d: 0,
+    x: 2, y: 4, rotation: 90, scaleX: 1, scaleY: 1,
+    active: true, appliedValid: true, parent: root,
+  };
+  const invalid = {
+    worldX: Number.NaN, worldY: Number.NaN, a: Number.NaN, b: 0, c: 0, d: 1,
+    x: 1, y: 2, rotation: 0, scaleX: 1, scaleY: 1,
+    active: false, appliedValid: false, parent: child,
+  };
+  const result = summarizeSpineRuntimeSkeleton({ bones: [root, child, invalid] });
+  assert.equal(result.boneCount, 3);
+  assert.deepEqual(result.bones[0].matrix, { a: 1, b: 0, c: 0, d: 1 });
+  assert.deepEqual(result.bones[1].matrix, { a: 0, b: -1, c: 1, d: 0 });
+  assert.equal(result.bones[1].parentIndex, 0);
+  assert.equal(result.bones[1].active, true);
+  assert.equal(result.bones[1].appliedValid, true);
+  assert.equal(result.bones[1].local.rotation, 90);
+  assert.equal(result.bones[2].matrix.a, null);
+  assert.equal(result.bones[2].x, null);
+  assert.equal(result.bones[2].parentIndex, 1);
+  assert.equal(result.bones[2].active, false);
+  assert.equal(result.bones[2].appliedValid, false);
+});
+
 test('refuses non-finite vertex output for attached slots', () => {
   const slot = {
     data: { name: 'body-slot' },
@@ -114,7 +145,15 @@ test('preserves bounded per-slot geometry, atlas state, bounds origin, and viewp
     pageLoaded: true,
   });
   assert.equal(sanitized.boneCount, 1);
-  assert.deepEqual(sanitized.boneGeometry, [{ boneIndex: 0, x: 2, y: 3, scaleX: 1, scaleY: 1 }]);
+  assert.equal(sanitized.invalidBoneMatrixCount, 1);
+  assert.deepEqual(sanitized.boneGeometry, [{
+    boneIndex: 0, x: 2, y: 3, scaleX: 1, scaleY: 1,
+    matrixFinite: false,
+    matrix: { a: null, b: null, c: null, d: null },
+    matrixDeterminant: null,
+    local: { x: null, y: null, rotation: null, scaleX: null, scaleY: null },
+    parentIndex: null, active: false, appliedValid: false,
+  }]);
   assert.deepEqual(sanitized.boneWorldBounds, { minX: 2, minY: 3, maxX: 2, maxY: 3 });
   assert.deepEqual(sanitized.atlasPages, [{ pageIndex: 0, textureLoaded: true, textureWidth: 1024, textureHeight: 1024 }]);
   assert.doesNotMatch(JSON.stringify(sanitized), /private-slot-name|private-attachment-name|private-bone-name|private-atlas/);
