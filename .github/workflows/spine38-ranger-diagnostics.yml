@@ -59,6 +59,7 @@ jobs:
           fi
           node --check scripts/spine-export-webm.mjs
           node --check scripts/lib/spine-runtime-diagnostics.mjs
+          node scripts/test-spine-runtime-diagnostics.mjs
           node --check scripts/renderer-failure-class.mjs
 
       - name: Create ephemeral index entry for the exact Ranger source
