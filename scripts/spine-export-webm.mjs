@@ -1456,15 +1456,15 @@ try {
               const attachment = slot.attachment;
               const vertices = [];
               try {
-                if (typeof attachment.computeWorldVertices === 'function') {
-                  const count = Number.isInteger(attachment.worldVerticesLength)
-                    ? attachment.worldVerticesLength : 8;
-                  const world = new Float32Array(Math.max(8, count));
-                  attachment.computeWorldVertices(slot, 0, world.length, world, 0, 2);
-                  vertices.push(...world);
-                } else if (attachment.region && typeof attachment.computeWorldVertices === 'function') {
+                if (window.spine && window.spine.RegionAttachment &&
+                    attachment instanceof window.spine.RegionAttachment) {
                   const world = new Float32Array(8);
                   attachment.computeWorldVertices(slot.bone || slot, world, 0, 2);
+                  vertices.push(...world);
+                } else if (typeof attachment.computeWorldVertices === 'function' &&
+                    Number.isInteger(attachment.worldVerticesLength)) {
+                  const world = new Float32Array(attachment.worldVerticesLength);
+                  attachment.computeWorldVertices(slot, 0, world.length, world, 0, 2);
                   vertices.push(...world);
                 }
               } catch {}
