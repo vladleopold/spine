@@ -200,3 +200,15 @@ test('sanitizes page lifecycle telemetry without exposing URLs or browser detail
   });
   assert.doesNotMatch(JSON.stringify(sanitized), /private|token|secret|https/);
 });
+
+test('rejects a player-ready snapshot from a previous setContent document', () => {
+  const sanitized = sanitizeRuntimeDiagnostics({
+    playerReadySnapshot: { playerPresent: true, playerSkeletonPresent: true },
+    readySnapshotCurrentDocument: true,
+    playerReadySnapshotGeneration: 1,
+    currentDocumentGeneration: 2,
+  });
+  assert.equal(sanitized.playerReadySnapshotPresent, true);
+  assert.equal(sanitized.readyPlayerPresent, true);
+  assert.equal(sanitized.readySnapshotCurrentDocument, false);
+});
