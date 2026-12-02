@@ -119,6 +119,8 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
         ? Number(diagnostics.playerReadySnapshotGeneration) === Number(diagnostics.currentDocumentGeneration)
         : Boolean(diagnostics.readySnapshotCurrentDocument),
     playerReadySnapshotPresent:Boolean(diagnostics.playerReadySnapshot),
+    playerReadySnapshotGeneration:Number.isFinite(Number(diagnostics.playerReadySnapshotGeneration))?Number(diagnostics.playerReadySnapshotGeneration):null,
+    currentDocumentGeneration:Number.isFinite(Number(diagnostics.currentDocumentGeneration))?Number(diagnostics.currentDocumentGeneration):null,
     playerPresent:Boolean(diagnostics.playerPresent),
     readyPlayerPresent:Boolean(ready.playerPresent),
     readySkeletonPresent:Boolean(ready.playerSkeletonPresent),
