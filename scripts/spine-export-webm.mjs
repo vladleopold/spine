@@ -656,6 +656,7 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
 
   var player;
   window.__resolveSpinePlayerCanvas = (${resolveSpinePlayerCanvas.toString()});
+  window.__summarizeSpineRuntimeSkeleton = (${summarizeSpineRuntimeSkeleton.toString()});
   window.__captureCanvas = function () {
     var resolved = window.__resolveSpinePlayerCanvas(player, document);
     window.__captureCanvasSource = resolved.source;
@@ -1374,7 +1375,7 @@ try {
                   bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
                 }) : null).filter(Boolean)
               : [],
-            ...summarizeSpineRuntimeSkeleton(skeleton),
+            ...window.__summarizeSpineRuntimeSkeleton(skeleton),
             atlasPages,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
             gl: p && p.context && p.context.gl ? {
@@ -1517,7 +1518,7 @@ try {
           // the visibility-failure path too. The no-moving-track path already
           // uses this helper; omitting it here hid the actual cause of NaN
           // attachment vertices behind a list of world positions only.
-          ...summarizeSpineRuntimeSkeleton(skeleton),
+          ...window.__summarizeSpineRuntimeSkeleton(skeleton),
           gl: p && p.context && p.context.gl ? {
             error: p.context.gl.getError(), contextLost: p.context.gl.isContextLost()
           } : null,
