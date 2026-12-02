@@ -93,13 +93,38 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
       pageLoaded:Boolean(slot?.pageLoaded),
     };
   });
-  const boneGeometry=bones.slice(0,256).map((bone,boneIndex)=>({
-    boneIndex,
-    x:Number.isFinite(bone?.x)?bone.x:null,
-    y:Number.isFinite(bone?.y)?bone.y:null,
-    scaleX:Number.isFinite(bone?.scaleX)?bone.scaleX:null,
-    scaleY:Number.isFinite(bone?.scaleY)?bone.scaleY:null,
-  }));
+  const boneGeometry=bones.slice(0,256).map((bone,boneIndex)=>{
+    const matrix=bone?.matrix&&typeof bone.matrix==="object"?bone.matrix:{};
+    const local=bone?.local&&typeof bone.local==="object"?bone.local:{};
+    const matrixValues=[matrix.a,matrix.b,matrix.c,matrix.d];
+    const matrixFinite=matrixValues.every(Number.isFinite);
+    return {
+      boneIndex,
+      x:Number.isFinite(bone?.x)?bone.x:null,
+      y:Number.isFinite(bone?.y)?bone.y:null,
+      scaleX:Number.isFinite(bone?.scaleX)?bone.scaleX:null,
+      scaleY:Number.isFinite(bone?.scaleY)?bone.scaleY:null,
+      matrixFinite,
+      matrix: {
+        a:Number.isFinite(matrix.a)?matrix.a:null,
+        b:Number.isFinite(matrix.b)?matrix.b:null,
+        c:Number.isFinite(matrix.c)?matrix.c:null,
+        d:Number.isFinite(matrix.d)?matrix.d:null,
+      },
+      matrixDeterminant:matrixFinite?matrix.a*matrix.d-matrix.b*matrix.c:null,
+      local: {
+        x:Number.isFinite(local.x)?local.x:null,
+        y:Number.isFinite(local.y)?local.y:null,
+        rotation:Number.isFinite(local.rotation)?local.rotation:null,
+        scaleX:Number.isFinite(local.scaleX)?local.scaleX:null,
+        scaleY:Number.isFinite(local.scaleY)?local.scaleY:null,
+      },
+      parentIndex:Number.isInteger(bone?.parentIndex)?bone.parentIndex:null,
+      active:Boolean(bone?.active),
+      appliedValid:Boolean(bone?.appliedValid),
+    };
+  });
+  const invalidBoneMatrixCount=boneGeometry.filter(bone=>!bone.matrixFinite).length;
   const bonePoints=bones.filter(bone=>Number.isFinite(bone?.x)&&Number.isFinite(bone?.y));
   let boneWorldBounds=null;
   if(bonePoints.length){
@@ -164,6 +189,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
       width:numeric(diagnostics.bounds.width),height:numeric(diagnostics.bounds.height),
     }:null,
     boneCount:bones.length,
+    invalidBoneMatrixCount,
     boneWorldBounds,
     boneGeometry,
     boneGeometryTruncated:bones.length>boneGeometry.length,
