@@ -54,6 +54,19 @@ export function sanitizePageLifecycleDiagnostics(lifecycle={}) {
   };
 }
 
+export function sanitizePageLifecycleDiagnostics(diagnostics={}) {
+  const count = value => Number.isFinite(Number(value))
+    ? Math.max(0, Math.min(1000000, Math.floor(Number(value)))) : 0;
+  return {
+    closeCount: count(diagnostics.closeCount),
+    crashCount: count(diagnostics.crashCount),
+    mainFrameNavigationCount: count(diagnostics.mainFrameNavigationCount),
+    domContentLoadedCount: count(diagnostics.domContentLoadedCount),
+    pageClosed: Boolean(diagnostics.pageClosed),
+    contextPageCount: count(diagnostics.contextPageCount),
+  };
+}
+
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
