@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
 
 const source = {
@@ -138,5 +139,36 @@ assert.throws(
   /Invalid Spine 3.8 animation curve/,
   'malformed cubic curves must fail closed rather than inject NaN into runtime rotations',
 );
+
+const rangerPath = new URL('../library_02/Ranger-2026-11-23T21-19-55-600Z/Ranger.json', import.meta.url);
+const rangerSourceText = readFileSync(rangerPath, 'utf8');
+const rangerNormalized = JSON.parse(normalizeSpineJsonForLegacy38Runtime(
+  rangerSourceText,
+  '3.8.11-beta',
+));
+let rangerCurveArrays = 0;
+let rangerRemainingCurveArrays = 0;
+function countRangerCurveArrays(value) {
+  if (Array.isArray(value)) {
+    value.forEach(countRangerCurveArrays);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  if (Array.isArray(value.curve)) rangerRemainingCurveArrays++;
+  if (typeof value.curve === 'number') rangerCurveArrays++;
+  Object.values(value).forEach(countRangerCurveArrays);
+}
+countRangerCurveArrays(rangerNormalized.animations);
+assert.equal(rangerRemainingCurveArrays, 0,
+  'the real Ranger 3.8 animation must not retain unsupported curve arrays');
+assert.ok(rangerCurveArrays >= 100,
+  'the real Ranger fixture must exercise the full set of cubic timeline conversions');
+const rangerBodyRotation = rangerNormalized.animations.IdleAnim.bones.BodyBone.rotate[0];
+assert.equal(rangerBodyRotation.curve, 0.25);
+assert.equal(rangerBodyRotation.c2, 0);
+assert.equal(rangerBodyRotation.c3, 0.75);
+assert.equal(rangerBodyRotation.c4, 1);
+assert.equal(readFileSync(rangerPath, 'utf8'), rangerSourceText,
+  'the original Ranger JSON fixture must remain byte-identical');
 
 console.log('SPINE_JSON_RUNTIME_COMPAT_TESTS_PASSED');
