@@ -16,8 +16,13 @@
       "2 拆分_SkeletonData.json"
     ],
     "skeleton": "2 拆分.skel",
-    "animations": [],
-    "defaultAnimation": "__SPINE_AUTO__",
+    "animations": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "defaultAnimation": "1",
     "atlas": "2 拆分.atlas",
     "textures": [
       "2 拆分.png",
@@ -28,8 +33,30 @@
     ],
     "publicOwnerId": "u_f01544c419709a67061a",
     "ownerAnonId": "anon_26jw11cd_9xvkzj78zl",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "ready",
+    "dispatchStatus": "rendered",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview-low.webm",
+    "webmPreviewPath": "library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/2-_Atlas-2026-12-02T04-54-00-263Z/preview-low.webp",
+    "previewWidth": 960,
+    "previewHeight": 720,
+    "previewDuration": 2,
+    "previewFrameCount": 30,
+    "qualityWidths": {
+      "high": 960,
+      "medium": 634,
+      "low": 316
+    },
+    "previewAnimation": "1",
+    "webmGeneratedAt": "2026-12-02T04:55:11.075Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-02T04:55:25.774Z"
   },
   {
     "id": "1-_SkeletonData-2026-12-02T04-38-37-598Z",
