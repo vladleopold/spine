@@ -1113,6 +1113,28 @@ try {
 
     // Stable, non-sensitive stage markers distinguish startup from later visibility failure.
     console.error('PLAYER_READY=1');
+    // Emit a bounded structural snapshot before capture probes. Spine Player 3.8
+    // exposes runtime objects differently across builds; distinguish a missing
+    // skeleton instance from a missing skeleton data graph.
+    const runtimeStructure = await page.evaluate(() => {
+      const p = window.__exportPlayer;
+      const s = p && p.skeleton;
+      const d = s && s.data || p && p.skeletonData;
+      const keys = value => value && typeof value === 'object' ? Object.keys(value).slice(0, 48) : [];
+      return {
+        playerKeys: keys(p), skeletonPresent: Boolean(s), skeletonKeys: keys(s),
+        skeletonDataPresent: Boolean(d), skeletonDataKeys: keys(d),
+        boneCount: Array.isArray(d && d.bones) ? d.bones.length : -1,
+        slotCount: Array.isArray(d && d.slots) ? d.slots.length : -1,
+        skinCount: Array.isArray(d && d.skins) ? d.skins.length : -1,
+        animationCount: Array.isArray(d && d.animations) ? d.animations.length : -1,
+        runtimeBones: Array.isArray(s && s.bones) ? s.bones.length : -1,
+        runtimeSlots: Array.isArray(s && s.slots) ? s.slots.length : -1,
+        runtimeDrawOrder: Array.isArray(s && s.drawOrder) ? s.drawOrder.length : -1,
+        assetManagerKeys: keys(p && p.assetManager), configKeys: keys(p && p.config),
+      };
+    }).catch(error => ({ snapshotError: String(error && error.message || error) }));
+    console.error('SPINE_RUNTIME_STRUCTURE=' + JSON.stringify(runtimeStructure));
     console.error(Array.isArray(skin) ? 'SOURCE_SKIN_MODE=explicit-composite' : 'SOURCE_SKIN_MODE=default');
     console.error('SOURCE_SKIN_FALLBACK=runtime-discovered');
 
