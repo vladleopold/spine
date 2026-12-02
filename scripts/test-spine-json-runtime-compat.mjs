@@ -77,4 +77,66 @@ assert.throws(
   'invalid skin-map values must fail closed rather than produce a partial skeleton',
 );
 
+const curveSource = {
+  skeleton: { spine: '3.8.11-beta' },
+  skins: [{ name: 'default', attachments: {} }],
+  animations: {
+    IdleAnim: {
+      bones: {
+        BodyBone: {
+          rotate: [
+            { time: 0, angle: 0, curve: [0.25, 0, 0.75, 1] },
+            { time: 2, angle: -0.05, curve: [0.313, 0, 0.648, 0.35] },
+            { time: 4, angle: 0 },
+          ],
+        },
+      },
+      slots: {
+        BodySlot: {
+          color: [
+            { time: 0, color: 'ffffffff', curve: [0.25, 0, 0.75, 1] },
+          ],
+        },
+      },
+    },
+  },
+};
+const curveSourceText = JSON.stringify(curveSource);
+const normalizedCurves = JSON.parse(normalizeSpineJsonForLegacy38Runtime(
+  curveSourceText,
+  '3.8.11-beta',
+));
+const rotateFrames = normalizedCurves.animations.IdleAnim.bones.BodyBone.rotate;
+assert.deepEqual(
+  rotateFrames[0],
+  { time: 0, angle: 0, curve: 0.25, c2: 0, c3: 0.75, c4: 1 },
+  'Spine 3.8 cubic curve arrays must be expanded into the legacy numeric curve/c2/c3/c4 fields',
+);
+assert.deepEqual(
+  rotateFrames[1],
+  { time: 2, angle: -0.05, curve: 0.313, c2: 0, c3: 0.648, c4: 0.35 },
+  'non-symmetric cubic control points must retain their exact values',
+);
+assert.deepEqual(
+  normalizedCurves.animations.IdleAnim.bones.BodyBone.rotate[2],
+  { time: 4, angle: 0 },
+  'linear timeline keys must remain unchanged',
+);
+assert.deepEqual(
+  normalizedCurves.animations.IdleAnim.slots.BodySlot.color[0],
+  { time: 0, color: 'ffffffff', curve: 0.25, c2: 0, c3: 0.75, c4: 1 },
+  'curve normalization must cover slot timelines as well as bone timelines',
+);
+assert.equal(curveSourceText, JSON.stringify(curveSource),
+  'curve normalization must not mutate the original source text');
+
+assert.throws(
+  () => normalizeSpineJsonForLegacy38Runtime(JSON.stringify({
+    skeleton: { spine: '3.8.75' },
+    animations: { IdleAnim: { bones: { root: { rotate: [{ time: 0, angle: 0, curve: [0.25, 1] }] } } } },
+  }), '3.8.75'),
+  /Invalid Spine 3.8 animation curve/,
+  'malformed cubic curves must fail closed rather than inject NaN into runtime rotations',
+);
+
 console.log('SPINE_JSON_RUNTIME_COMPAT_TESTS_PASSED');
