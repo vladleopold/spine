@@ -918,6 +918,8 @@ try {
   };
   let playerReadySnapshotFromNode = null;
   let playerReadySnapshotNavigationCount = -1;
+  let currentDocumentGeneration = 0;
+  let playerReadySnapshotGeneration = -1;
   page.on('close', () => { pageLifecycle.closeCount++; });
   page.on('crash', () => { pageLifecycle.crashCount++; });
   page.on('framenavigated', frame => {
@@ -928,6 +930,7 @@ try {
     if (snapshot && typeof snapshot === 'object') {
       playerReadySnapshotFromNode = snapshot;
       playerReadySnapshotNavigationCount = pageLifecycle.mainFrameNavigationCount;
+      playerReadySnapshotGeneration = currentDocumentGeneration;
     }
   });
   const webglProbe = await page.evaluate(() => {
@@ -1043,6 +1046,10 @@ try {
 
   // Preload the default runtime once and freeze the full skin candidate list
   // before capture begins. This prevents adding new candidates while iterating.
+  currentDocumentGeneration += 1;
+  playerReadySnapshotFromNode = null;
+  playerReadySnapshotNavigationCount = -1;
+  playerReadySnapshotGeneration = -1;
   await page.setContent(buildCaptureHtml(null), { waitUntil: 'load', timeout: 60000 });
   let defaultReady = true;
   try {
@@ -1083,6 +1090,10 @@ try {
     const label = Array.isArray(skin) ? `[${skin.join('+')}]` : (skin === null ? '(default)' : `'${skin}'`);
     const useInitialDefaultPage = skinIndex === 0 && skin === null;
     if (!useInitialDefaultPage) {
+      currentDocumentGeneration += 1;
+      playerReadySnapshotFromNode = null;
+      playerReadySnapshotNavigationCount = -1;
+      playerReadySnapshotGeneration = -1;
       await page.setContent(buildCaptureHtml(skin), { waitUntil: 'load', timeout: 60000 });
     }
     let ready = useInitialDefaultPage ? defaultReady : true;
@@ -1383,6 +1394,8 @@ try {
         await page.waitForTimeout(50);
         runtimeDiagnostics.playerReadySnapshot =
           runtimeDiagnostics.playerReadySnapshot || playerReadySnapshotFromNode;
+        runtimeDiagnostics.playerReadySnapshotGeneration = playerReadySnapshotGeneration;
+        runtimeDiagnostics.currentDocumentGeneration = currentDocumentGeneration;
         runtimeDiagnostics.pageLifecycle = {
           ...pageLifecycle,
           pageClosed: page.isClosed(),
@@ -1390,6 +1403,7 @@ try {
         };
         runtimeDiagnostics.readySnapshotCurrentDocument =
           Boolean(playerReadySnapshotFromNode) &&
+          playerReadySnapshotGeneration === currentDocumentGeneration &&
           playerReadySnapshotNavigationCount === pageLifecycle.mainFrameNavigationCount;
         console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeDiagnostics)));
         lastCaptureError = 'No source animation produced visible changing frames';
