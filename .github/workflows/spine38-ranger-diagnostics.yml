@@ -100,24 +100,35 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          echo "RANGER_DIAGNOSTIC_MODE=visible-track-fallback"
           node scripts/spine-export-webm.mjs \
             --upload-id="$ENTRY_ID" \
             --animation="$ANIMATION" \
             --default-animation="$ANIMATION" \
-            --allow-visible-track-fallback \
             --repo-path="$GITHUB_WORKSPACE" \
             --output="$RUNNER_TEMP/ranger-diagnostic.webm" \
             > "$RUNNER_TEMP/ranger-render.log" 2>&1
           code=$?
           set -e
-          grep -E '^(SPINE_RUNTIME_DIAGNOSTICS=|SANITIZED_RENDER_RESULT=|REQUESTED_TRACK_VISIBLE_AND_MOVING=|SOURCE_TRACK_FALLBACK_VISIBLE_AND_MOVING=|NO_VISIBLE_MOVING_SOURCE_TRACK|Skin .*frame peak=)' "$RUNNER_TEMP/ranger-render.log" | tail -n 20 || true
+          grep -E '^(SPINE_RUNTIME_DIAGNOSTICS=|SANITIZED_RENDER_RESULT=|REQUESTED_TRACK_VISIBLE_AND_MOVING=|NO_VISIBLE_MOVING_SOURCE_TRACK|Skin .*frame peak=)' "$RUNNER_TEMP/ranger-render.log" | tail -n 20 || true
+          sed -n 's/^SPINE_RUNTIME_DIAGNOSTICS=//p' "$RUNNER_TEMP/ranger-render.log" | tail -n 1 > "$RUNNER_TEMP/ranger-diagnostics.json"
+          if [[ ! -s "$RUNNER_TEMP/ranger-diagnostics.json" ]]; then
+            printf '{"diagnostic":"not_emitted"}\n' > "$RUNNER_TEMP/ranger-diagnostics.json"
+          fi
           if (( code != 0 )); then
             node scripts/renderer-failure-class.mjs "$RUNNER_TEMP/ranger-render.log"
           else
             echo "RANGER_IDLE_ANIM_RENDER_PASS"
           fi
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Upload sanitized Ranger diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranger-sanitized-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/ranger-diagnostics.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Verify original Ranger source files remain byte-identical
         if: always() && steps.source_fingerprint.outputs.captured == 'true'
