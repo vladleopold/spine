@@ -33,16 +33,37 @@ export function computeSpineAttachmentWorldVertices(attachment, slot) {
   }
 }
 
+const finiteOrNull = value => Number.isFinite(value) ? value : null;
+
 export function summarizeSpineRuntimeSkeleton(skeleton) {
   const bones = Array.isArray(skeleton && skeleton.bones) ? skeleton.bones : [];
   return {
     boneCount: bones.length,
     bones: bones.map(bone => ({
       name: bone && bone.data && bone.data.name || '',
-      x: Number.isFinite(bone && bone.worldX) ? bone.worldX : null,
-      y: Number.isFinite(bone && bone.worldY) ? bone.worldY : null,
-      scaleX: Number.isFinite(bone && bone.worldScaleX) ? bone.worldScaleX : null,
-      scaleY: Number.isFinite(bone && bone.worldScaleY) ? bone.worldScaleY : null,
+      x: finiteOrNull(bone && bone.worldX),
+      y: finiteOrNull(bone && bone.worldY),
+      // Spine 3.8 exposes the world transform matrix as a/b/c/d. It does not
+      // expose worldScaleX/worldScaleY, so preserve the actual matrix instead
+      // of reporting those version-incompatible properties as missing scale.
+      scaleX: finiteOrNull(bone && bone.worldScaleX),
+      scaleY: finiteOrNull(bone && bone.worldScaleY),
+      matrix: {
+        a: finiteOrNull(bone && bone.a),
+        b: finiteOrNull(bone && bone.b),
+        c: finiteOrNull(bone && bone.c),
+        d: finiteOrNull(bone && bone.d),
+      },
+      local: {
+        x: finiteOrNull(bone && bone.x),
+        y: finiteOrNull(bone && bone.y),
+        rotation: finiteOrNull(bone && bone.rotation),
+        scaleX: finiteOrNull(bone && bone.scaleX),
+        scaleY: finiteOrNull(bone && bone.scaleY),
+      },
+      parentIndex: bone && bone.parent ? bones.indexOf(bone.parent) : null,
+      active: Boolean(bone && bone.active),
+      appliedValid: Boolean(bone && bone.appliedValid),
     })),
   };
 }
