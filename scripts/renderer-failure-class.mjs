@@ -126,6 +126,7 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const ready=diagnostics.playerReadySnapshot&&typeof diagnostics.playerReadySnapshot==='object'?diagnostics.playerReadySnapshot:{};
   return {
     pageLifecycle:sanitizePageLifecycleDiagnostics(diagnostics.pageLifecycle),
+    readySnapshotCurrentDocument:Boolean(diagnostics.readySnapshotCurrentDocument),
     playerReadySnapshotPresent:Boolean(diagnostics.playerReadySnapshot),
     playerPresent:Boolean(diagnostics.playerPresent),
     readyPlayerPresent:Boolean(ready.playerPresent),
