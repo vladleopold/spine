@@ -72,7 +72,7 @@ test('refuses non-finite vertex output for attached slots', () => {
   assert.deepEqual(computeSpineAttachmentWorldVertices(slot.attachment, slot), []);
 });
 
-import { sanitizeRuntimeDiagnostics } from '../scripts/renderer-failure-class.mjs';
+import { sanitizeRuntimeDiagnostics, sanitizePageLifecycleDiagnostics } from '../scripts/renderer-failure-class.mjs';
 
 test('preserves bounded per-slot geometry, atlas state, bounds origin, and viewport sentinels without private names', () => {
   const sanitized = sanitizeRuntimeDiagnostics({
@@ -177,4 +177,26 @@ test('reports bounded player bootstrap signals when the Spine success callback n
   assert.equal(sanitized.captureErrorPresent, true);
   assert.equal(sanitized.warmupPlayerPresent, false);
   assert.equal(sanitized.warmupErrorPresent, false);
+});
+
+
+test('sanitizes page lifecycle telemetry without exposing URLs or browser details', () => {
+  const sanitized = sanitizePageLifecycleDiagnostics({
+    closeCount: 1,
+    crashCount: 0,
+    mainFrameNavigationCount: 3,
+    domContentLoadedCount: 4,
+    pageClosed: true,
+    contextPageCount: 0,
+    mainFrameUrl: 'https://private.example/path?token=secret',
+  });
+  assert.deepEqual(sanitized, {
+    closeCount: 1,
+    crashCount: 0,
+    mainFrameNavigationCount: 3,
+    domContentLoadedCount: 4,
+    pageClosed: true,
+    contextPageCount: 0,
+  });
+  assert.doesNotMatch(JSON.stringify(sanitized), /private|token|secret|https/);
 });
