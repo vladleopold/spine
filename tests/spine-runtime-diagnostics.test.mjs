@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import {
   computeSpineAttachmentWorldVertices,
@@ -39,6 +40,18 @@ test('computes Spine 3.8 MeshAttachment vertices with the slot/range signature',
   };
 
   assert.deepEqual(computeSpineAttachmentWorldVertices(attachment, slot), expected);
+});
+
+test('serializes as a self-contained browser-evaluable runtime diagnostic helper', () => {
+  const browserHelper = runInNewContext(`(${summarizeSpineRuntimeSkeleton.toString()})`);
+  const skeleton = {
+    bones: [{
+      worldX: 4, worldY: 8, a: 1, b: 0, c: 0, d: 1,
+      x: 4, y: 8, rotation: 0, scaleX: 1, scaleY: 1,
+      active: true, appliedValid: true, parent: null,
+    }],
+  };
+  assert.deepEqual(browserHelper(skeleton), summarizeSpineRuntimeSkeleton(skeleton));
 });
 
 test('reports every skeleton bone rather than a hard-coded name allowlist', () => {
