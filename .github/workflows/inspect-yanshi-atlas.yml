@@ -149,7 +149,9 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/spine-project-inspector"
           go test ./...
-          go run . --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --manifest "$GITHUB_WORKSPACE/diagnostics/source-image-manifest.json" --output "$GITHUB_WORKSPACE/diagnostics/project-string-inspection.json"
+          go run . --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --manifest "$GITHUB_WORKSPACE/diagnostics/source-image-manifest.json" --output "$GITHUB_WORKSPACE/diagnostics/project-string-inspection.json" --payload-output "$GITHUB_WORKSPACE/diagnostics/project-payload.bin"
+          sha256sum "$GITHUB_WORKSPACE/diagnostics/project-payload.bin"
+          stat -c "decompressed_payload_bytes=%s" "$GITHUB_WORKSPACE/diagnostics/project-payload.bin"
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
