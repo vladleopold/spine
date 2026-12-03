@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -133,9 +135,10 @@ func main() {
 	projectPath := flag.String("project", "", "path to the .spine project")
 	manifestPath := flag.String("manifest", "", "path to source-image manifest JSON")
 	outputPath := flag.String("output", "", "path for JSON report")
+	payloadOutput := flag.String("payload-output", "", "path for bounded decompressed project payload evidence")
 	flag.Parse()
-	if *projectPath == "" || *manifestPath == "" || *outputPath == "" {
-		fmt.Fprintln(os.Stderr, "project, manifest, and output are required")
+	if *projectPath == "" || *manifestPath == "" || *outputPath == "" || *payloadOutput == "" {
+		fmt.Fprintln(os.Stderr, "project, manifest, output, and payload-output are required")
 		os.Exit(2)
 	}
 	source, err := os.ReadFile(*projectPath)
@@ -166,6 +169,28 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	if err := os.MkdirAll(path.Dir(*payloadOutput), 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	doc, err := spineparser.DeserializeProject(source, spineparser.InspectOptions{
+		MaxUncompressedBytes: 64 * 1024 * 1024,
+		MaxStrings: 10000,
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if len(doc.Payload) == 0 || len(doc.Payload) > 64*1024*1024 {
+		fmt.Fprintln(os.Stderr, "decompressed payload size is outside the 1..64 MiB evidence limit")
+		os.Exit(1)
+	}
+	if err := os.WriteFile(*payloadOutput, doc.Payload, 0o600); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	digest := sha256.Sum256(doc.Payload)
+	fmt.Printf("decompressed_payload_bytes=%d sha256=%s\\n", len(doc.Payload), hex.EncodeToString(digest[:]))
 	encoded, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
