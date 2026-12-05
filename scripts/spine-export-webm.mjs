@@ -1239,7 +1239,11 @@ try {
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
             attachedSlots: skeleton && Array.isArray(skeleton.slots)
-              ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => ({
+              ? skeleton.slots.map((slot, slotIndex) => slot ? ({
+                  slotIndex,
+                  hasAttachment: Boolean(slot.attachment),
+                  attachmentType: slot.attachment && slot.attachment.constructor
+                    ? slot.attachment.constructor.name : '',
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
@@ -1273,8 +1277,13 @@ try {
                       return Array.from(vertices);
                     } catch { return []; }
                   })(),
+                  pageTextureLoaded: Boolean(slot.attachment && slot.attachment.region &&
+                    slot.attachment.region.page && slot.attachment.region.page.texture),
+                  glTextureCreated: Boolean(slot.attachment && slot.attachment.region &&
+                    slot.attachment.region.page && slot.attachment.region.page.texture &&
+                    slot.attachment.region.page.texture.texture),
                   bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
-                }))
+                }) : null).filter(Boolean)
               : [],
             bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
             bones: skeleton && Array.isArray(skeleton.bones)
