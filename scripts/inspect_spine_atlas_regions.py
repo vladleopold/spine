@@ -78,7 +78,25 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         best_footprint = (np.abs(xx) + np.abs(yy) <= radius).astype(np.uint8)
     else:
         best_footprint = (xx * xx + yy * yy <= radius * radius).astype(np.uint8)
-    best_boxes = summarize(ndimage.binary_dilation(foreground, structure=best_footprint))
+    best_mask = ndimage.binary_dilation(foreground, structure=best_footprint)
+    best_labels, _ = ndimage.label(best_mask, structure=np.ones((3, 3), dtype=np.uint8))
+    best_objects = ndimage.find_objects(best_labels)
+    best_boxes = []
+    for label_id, bounds in enumerate(best_objects, start=1):
+        if bounds is None:
+            continue
+        ys, xs = bounds
+        content = foreground[ys, xs] & (best_labels[ys, xs] == label_id)
+        if not np.any(content):
+            continue
+        content_y, content_x = np.where(content)
+        best_boxes.append((
+            int(xs.start + content_x.min()),
+            int(ys.start + content_y.min()),
+            int(xs.start + content_x.max() + 1),
+            int(ys.start + content_y.max() + 1),
+            int(np.count_nonzero(content)),
+        ))
 
     regions = []
     for label_id, bounds in enumerate(objects, start=1):
@@ -143,7 +161,7 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
             "bbox": [x0, y0, x1, y1],
             "width": width,
             "height": height,
-            "dilated_area": area,
+            "content_alpha_pixels": area,
             "exact_size_candidates": exact,
             "rotated_size_candidates": rotated_matches,
         })
