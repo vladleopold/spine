@@ -27,8 +27,9 @@ import { chooseSourceSet } from './lib/source-set-choice.mjs';
 import { runtimeMinorForSpineSkeleton, spinePlayerSourceBlocker } from './lib/spine-player-source-support.mjs';
 import { parseGameCamera, shouldUseGameCamera } from './lib/game-camera.mjs';
 import { setPlayerAnimation } from './lib/player-animation.mjs';
-import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
+import { normalizeSpineJsonForLegacy38Runtime, normalizeSpine38CurveArrays } from './lib/spine-json-runtime-compat.mjs';
 import { sanitizeRuntimeDiagnostics } from './renderer-failure-class.mjs';
+import { lookupRuntimeAtlas, resolveRuntimeViewport } from './lib/spine-runtime-diagnostics.mjs';
 
 const args = {
   uploadId: '',
@@ -163,27 +164,27 @@ if (!skeletonFile || !atlasFile || textureFiles.length === 0) {
  * Returns { width, height } or { width: 0, height: 0 } if unreadable.
  */
 function readSkeletonBounds(filePath) {
+  const empty = { x: 0, y: 0, width: 0, height: 0 };
+  const read = skeleton => ({
+    x: Number.isFinite(Number(skeleton?.x)) ? Number(skeleton.x) : 0,
+    y: Number.isFinite(Number(skeleton?.y)) ? Number(skeleton.y) : 0,
+    width: Number.isFinite(Number(skeleton?.width)) ? Number(skeleton.width) : 0,
+    height: Number.isFinite(Number(skeleton?.height)) ? Number(skeleton.height) : 0,
+  });
   try {
     const document = readSpineSkeletonDocument(fs.readFileSync(filePath));
-    if (document.format === 'json') {
-      const w = Number(document.data?.skeleton?.width) || 0;
-      const h = Number(document.data?.skeleton?.height) || 0;
-      return { width: w, height: h };
-    }
+    if (document.format === 'json') return read(document.data?.skeleton);
     if (path.extname(filePath).toLowerCase() === '.skel') {
       const dir = path.dirname(filePath);
       const base = path.basename(filePath, '.skel');
       const jsonSibling = path.join(dir, base + '.json');
       if (fs.existsSync(jsonSibling)) {
         const content = JSON.parse(fs.readFileSync(jsonSibling, 'utf8'));
-        const w = Number(content?.skeleton?.width) || 0;
-        const h = Number(content?.skeleton?.height) || 0;
-        return { width: w, height: h };
+        return read(content?.skeleton);
       }
-      return { width: 0, height: 0 };
     }
   } catch { }
-  return { width: 0, height: 0 };
+  return empty;
 }
 
 function readAnimationNames(filePath) {
@@ -662,6 +663,29 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
   };
   ${skinStackLine}
   window.__setPlayerAnimation = (${setPlayerAnimation.toString()});
+  window.__lookupRuntimeAtlas = (${lookupRuntimeAtlas.toString()});
+  window.__resolveRuntimeViewport = (${resolveRuntimeViewport.toString()});
+  window.__declaredSkeletonBounds = ${JSON.stringify(skeletonBounds)};
+  window.__viewportFallbackApplied = false;
+  window.__viewportFallbackReason = 'not-needed';
+  window.__applyDeclaredBoundsViewport = function(p) {
+    var resolved = window.__resolveRuntimeViewport(p && p.currentViewport, window.__declaredSkeletonBounds);
+    window.__viewportFallbackApplied = Boolean(resolved.fallbackApplied);
+    window.__viewportFallbackReason = resolved.reason;
+    if (resolved.fallbackApplied && p) {
+      // Avoid interpolating from the runtime's invalid sentinel viewport.
+      p.previousViewport = resolved.viewport;
+      p.currentViewport = resolved.viewport;
+      p.viewportTransitionStart = performance.now();
+    }
+    return resolved;
+  };
+  var originalSetPlayerAnimation = window.__setPlayerAnimation;
+  window.__setPlayerAnimation = function(p, name) {
+    var entry = originalSetPlayerAnimation(p, name);
+    if (p) window.__applyDeclaredBoundsViewport(p);
+    return entry;
+  };
   // Peak brightness of the currently rendered frame (center sample).
   // Used by the exporter to detect "rendered nothing but background" and
   // mark the selected preview as blocked. Requires preserveDrawingBuffer (set below).
@@ -922,7 +946,10 @@ try {
       const sourceJson = JSON.stringify(skeletonDocument.data);
       const runtimeJson = normalizeSpineJsonForLegacy38Runtime(sourceJson, skeletonVersion);
       if (runtimeJson !== sourceJson) console.error('LEGACY_SPINE38_SKIN_MAP_NORMALIZED=1');
-      const reconciledAttachments = reconcileSpineJsonAttachmentPaths(runtimeJson, atlasContent);
+      const curveNormalization = normalizeSpine38CurveArrays(runtimeJson, skeletonVersion);
+      if (curveNormalization.normalizedCount > 0)
+        console.error('LEGACY_SPINE38_CURVE_ARRAYS_NORMALIZED=' + curveNormalization.normalizedCount);
+      const reconciledAttachments = reconcileSpineJsonAttachmentPaths(curveNormalization.json, atlasContent);
       body = reconciledAttachments.text;
       if (reconciledAttachments.aliases)
         console.error('SPINE_JSON_ATLAS_ATTACHMENT_PATHS_RECONCILED=' + reconciledAttachments.aliases);
@@ -1076,7 +1103,6 @@ try {
     console.error('PLAYER_READY=1');
     console.error(Array.isArray(skin) ? 'SOURCE_SKIN_MODE=explicit-composite' : 'SOURCE_SKIN_MODE=default');
     console.error('SOURCE_SKIN_FALLBACK=runtime-discovered');
-
     const runtimeAnimations = await page.evaluate(() => window.__animationNames || []);
     const pinnedAnimation = resolvePreviewAnimation(
       runtimeAnimations,
@@ -1093,6 +1119,255 @@ try {
     }
     targetAnimation = pinnedAnimation;
     console.error('SPINE_SELECTED_ANIMATION_B64=' + Buffer.from(targetAnimation, 'utf8').toString('base64'));
+    const runtimeReadyDiagnostics = await page.evaluate(({ name, deep }) => {
+      const p = window.__exportPlayer;
+      const skeleton = p && p.skeleton;
+      const data = skeleton && skeleton.data || p && p.skeletonData;
+      const spineRuntime = window.spine;
+      const collectPose = () => {
+        if (!skeleton) return null;
+        const offset = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        const size = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        try {
+          if (skeleton.getBounds) skeleton.getBounds(offset, size);
+        } catch {}
+        const attachedSlots = Array.isArray(skeleton.slots)
+          ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => {
+              const attachment = slot.attachment;
+              let worldVertices = [];
+              let worldVertexError = false;
+              try {
+                if (spineRuntime && attachment instanceof spineRuntime.RegionAttachment) {
+                  const vertices = new Float32Array(8);
+                  attachment.computeWorldVertices(slot.bone, vertices, 0, 2);
+                  worldVertices = Array.from(vertices);
+                } else if (spineRuntime && attachment instanceof spineRuntime.MeshAttachment) {
+                  const length = Math.max(0, Number(attachment.worldVerticesLength) || 0);
+                  const vertices = new Float32Array(length);
+                  attachment.computeWorldVertices(slot, 0, length, vertices, 0, 2);
+                  worldVertices = Array.from(vertices);
+                }
+              } catch {
+                worldVertexError = true;
+              }
+              return {
+                slotIndex: slot.data && slot.data.index,
+                boneIndex: slot.bone && slot.bone.data && slot.bone.data.index,
+                attachmentType: attachment.constructor && attachment.constructor.name || '',
+                boneActive: Boolean(slot.bone && slot.bone.active),
+                isRegionAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.RegionAttachment),
+                isMeshAttachment: Boolean(spineRuntime && attachment instanceof spineRuntime.MeshAttachment),
+                worldVertices,
+                worldVertexError,
+                regionPresent: Boolean(attachment.region),
+                regionPageTexture: Boolean(attachment.region && attachment.region.page && attachment.region.page.texture),
+                slotAlpha: slot.color && slot.color.a,
+                attachmentAlpha: attachment.color && attachment.color.a,
+              };
+            })
+          : [];
+        const bones = Array.isArray(skeleton.bones)
+          ? skeleton.bones.map(bone => ({
+              index: bone.data && bone.data.index,
+              active: Boolean(bone.active),
+              parentIndex: bone.parent && bone.parent.data ? bone.parent.data.index : -1,
+              parentMatrixFinite: !bone.parent || [bone.parent.a, bone.parent.b, bone.parent.c, bone.parent.d].every(Number.isFinite),
+              localX: bone.x,
+              localY: bone.y,
+              worldX: bone.worldX,
+              worldY: bone.worldY,
+              rotation: bone.rotation,
+              shearX: bone.shearX,
+              shearY: bone.shearY,
+              dataRotation: bone.data && bone.data.rotation,
+              dataShearX: bone.data && bone.data.shearX,
+              dataShearY: bone.data && bone.data.shearY,
+              scaleX: bone.scaleX,
+              scaleY: bone.scaleY,
+              transformMode: bone.data && bone.data.transformMode,
+              transformModePresent: Boolean(bone.data && typeof bone.data.transformMode !== 'undefined'),
+              transformModeType: bone.data ? typeof bone.data.transformMode : 'undefined',
+              transformModeMatchesNormal: Boolean(spineRuntime && spineRuntime.TransformMode &&
+                bone.data && bone.data.transformMode === spineRuntime.TransformMode.Normal),
+              normalEnumValue: spineRuntime && spineRuntime.TransformMode
+                ? spineRuntime.TransformMode.Normal : null,
+              mathCosDeg0: spineRuntime && spineRuntime.MathUtils
+                ? spineRuntime.MathUtils.cosDeg(0) : null,
+              mathSinDeg0: spineRuntime && spineRuntime.MathUtils
+                ? spineRuntime.MathUtils.sinDeg(0) : null,
+              matrixA: bone.a,
+              matrixB: bone.b,
+              matrixC: bone.c,
+              matrixD: bone.d,
+              matrixFinite: [bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
+              rotationFinite: Number.isFinite(bone.rotation),
+              shearXFinite: Number.isFinite(bone.shearX),
+              shearYFinite: Number.isFinite(bone.shearY),
+              localTransformFinite: [bone.x, bone.y, bone.rotation, bone.shearX, bone.shearY,
+                bone.scaleX, bone.scaleY].every(Number.isFinite),
+              finite: [bone.worldX, bone.worldY, bone.rotation, bone.shearX, bone.shearY,
+                bone.scaleX, bone.scaleY, bone.a, bone.b, bone.c, bone.d].every(Number.isFinite),
+            }))
+          : [];
+        const bounds = { x: offset.x, y: offset.y, width: size.x, height: size.y };
+        const updateCache = Array.isArray(skeleton._updateCache) ? skeleton._updateCache : [];
+        return {
+          bounds,
+          boundsFinite: [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite),
+          bones,
+          attachedSlots,
+          drawOrderCount: Array.isArray(skeleton.drawOrder) ? skeleton.drawOrder.length : 0,
+          updateCacheLength: updateCache.length,
+          updateCacheBoneCount: skeleton.bones.filter(bone => updateCache.includes(bone)).length,
+          updateCacheIncludesFirstChild: Boolean(skeleton.bones[1] && updateCache.includes(skeleton.bones[1])),
+          updateCacheResetLength: Array.isArray(skeleton.updateCacheReset) ? skeleton.updateCacheReset.length : 0,
+          sortedBoneCount: skeleton.bones.filter(bone => Boolean(bone.sorted)).length,
+        };
+      };
+
+      // Snapshot the unanimated setup pose first; this separates JSON/runtime
+      // setup corruption from animation timeline or constraint corruption.
+      try {
+        if (skeleton && typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+        else if (skeleton) {
+          if (typeof skeleton.setBonesToSetupPose === 'function') skeleton.setBonesToSetupPose();
+          if (typeof skeleton.setSlotsToSetupPose === 'function') skeleton.setSlotsToSetupPose();
+        }
+        if (skeleton && typeof skeleton.updateWorldTransform === 'function') skeleton.updateWorldTransform();
+      } catch {}
+      const setupPose = collectPose();
+
+      try {
+        if (p && typeof window.__setPlayerAnimation === 'function') {
+          window.__setPlayerAnimation(p, name);
+          window.__selectedAnimation = name;
+        }
+        if (p && p.animationState && skeleton) {
+          p.animationState.apply(skeleton);
+          skeleton.updateWorldTransform();
+        }
+      } catch {}
+      const animatedPose = collectPose();
+      let noIkPose = null;
+      let manualNoIkPose = null;
+      let noIkDiagnosticError = false;
+      if (deep && skeleton && Array.isArray(skeleton.ikConstraints)) {
+        const constraints = skeleton.ikConstraints;
+        const originalActive = constraints.map(constraint => Boolean(constraint.active));
+        try {
+          constraints.forEach(constraint => { constraint.active = false; });
+          if (typeof skeleton.updateCache === 'function') skeleton.updateCache();
+          if (typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+          skeleton.updateWorldTransform();
+          if (p && p.animationState) p.animationState.apply(skeleton);
+          skeleton.updateWorldTransform();
+          noIkPose = collectPose();
+          for (const bone of skeleton.bones) {
+            if (bone && bone.active && typeof bone.updateWorldTransform === 'function') bone.updateWorldTransform();
+          }
+          manualNoIkPose = collectPose();
+        } catch {
+          noIkDiagnosticError = true;
+        } finally {
+          constraints.forEach((constraint, index) => { constraint.active = originalActive[index]; });
+          try {
+            if (typeof skeleton.updateCache === 'function') skeleton.updateCache();
+            if (typeof skeleton.setToSetupPose === 'function') skeleton.setToSetupPose();
+            if (p && p.animationState) p.animationState.apply(skeleton);
+            skeleton.updateWorldTransform();
+          } catch {
+            noIkDiagnosticError = true;
+          }
+        }
+      }
+      const animation = data && typeof data.findAnimation === 'function'
+        ? data.findAnimation(name) : null;
+      const track = p && p.animationState && p.animationState.getCurrent
+        ? p.animationState.getCurrent(0) : null;
+      const lookup = p && p.assetManager && p.config && p.config.atlasUrl &&
+        typeof window.__lookupRuntimeAtlas === 'function'
+        ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
+        : { atlas: null, lookupMethod: 'unavailable' };
+      const pages = lookup.atlas && Array.isArray(lookup.atlas.pages)
+        ? lookup.atlas.pages.map(page => ({
+            width: page.width || 0,
+            height: page.height || 0,
+            textureLoaded: Boolean(page.texture),
+            textureWidth: page.texture && page.texture._image
+              ? (page.texture._image.naturalWidth || page.texture._image.width || 0) : 0,
+            textureHeight: page.texture && page.texture._image
+              ? (page.texture._image.naturalHeight || page.texture._image.height || 0) : 0,
+            glTextureCreated: Boolean(page.texture && page.texture.texture),
+          }))
+        : [];
+      return {
+        selectedAnimation: name || '',
+        trackAnimation: track && track.animation && track.animation.name || '',
+        trackTime: track && Number(track.trackTime) || 0,
+        trackState: track ? {
+          alpha: track.alpha,
+          mixBlend: track.mixBlend,
+          animationLast: track.animationLast,
+          animationTime: track.getAnimationTime ? track.getAnimationTime() : track.animationTime,
+          animationStart: track.animationStart,
+          animationEnd: track.animationEnd,
+          timeScale: track.timeScale,
+          mixTime: track.mixTime,
+          mixDuration: track.mixDuration,
+        } : null,
+        timelineDiagnostics: animation && Array.isArray(animation.timelines)
+          ? animation.timelines.map(timeline => ({
+              type: timeline.constructor && timeline.constructor.name || '',
+              boneIndex: timeline.boneIndex,
+              slotIndex: timeline.slotIndex,
+              frameCount: timeline.getFrameCount ? timeline.getFrameCount() : (timeline.frames && timeline.frames.length || 0),
+              frames: timeline.frames ? Array.from(timeline.frames).slice(0, 16) : [],
+              curves: timeline.curves ? Array.from(timeline.curves).slice(0, 16) : [],
+              curveSample: typeof timeline.getCurvePercent === 'function'
+                ? timeline.getCurvePercent(0, 0) : null,
+              framesFinite: !timeline.frames || Array.from(timeline.frames).every(Number.isFinite),
+              curvesFinite: !timeline.curves || Array.from(timeline.curves).every(Number.isFinite),
+              curveSampleFinite: typeof timeline.getCurvePercent !== 'function' ||
+                Number.isFinite(timeline.getCurvePercent(0, 0)),
+            }))
+          : [],
+        defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
+        skinNames: data && Array.isArray(data.skins) ? data.skins.map(skin => skin.name) : [],
+        activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+        bounds: animatedPose && animatedPose.bounds,
+        boundsFinite: animatedPose && animatedPose.boundsFinite,
+        bones: animatedPose && animatedPose.bones || [],
+        attachedSlots: animatedPose && animatedPose.attachedSlots || [],
+        drawOrderCount: animatedPose && animatedPose.drawOrderCount || 0,
+        setupPose,
+        noIkPose,
+        manualNoIkPose,
+        noIkDiagnosticError,
+        animationDuration: animation && Number(animation.duration) || 0,
+        timelineCount: animation && Array.isArray(animation.timelines) ? animation.timelines.length : 0,
+        skeletonScale: skeleton ? { x: skeleton.scaleX, y: skeleton.scaleY } : null,
+        atlasPages: pages,
+        atlasLookupMethod: lookup.lookupMethod,
+        assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
+        assetManager: p && p.assetManager ? {
+          toLoad: p.assetManager.getToLoad ? p.assetManager.getToLoad() : null,
+          loaded: p.assetManager.getLoaded ? p.assetManager.getLoaded() : null,
+          loadingComplete: p.assetManager.isLoadingComplete ? p.assetManager.isLoadingComplete() : null,
+        } : null,
+        viewportFallbackApplied: Boolean(window.__viewportFallbackApplied),
+        viewportFallbackReason: window.__viewportFallbackReason || 'not-needed',
+        gl: p && p.context && p.context.gl ? {
+          error: p.context.gl.getError(),
+          contextLost: p.context.gl.isContextLost(),
+        } : null,
+        canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
+        viewport: p && p.currentViewport ? {
+          x: p.currentViewport.x, y: p.currentViewport.y,
+          width: p.currentViewport.width, height: p.currentViewport.height,
+        } : null,
+      };
+    }, { name: targetAnimation, deep: process.env.SPINE_DIAGNOSTICS === '1' });
+    console.error('SPINE_RUNTIME_READY_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeReadyDiagnostics)));
     if (!availableAnimations.length) availableAnimations.push(...runtimeAnimations);
     animDuration = await page.evaluate(() => window.__animDuration || 0);
     canvasWidth = await page.evaluate(() => window.__canvasWidth || 0) || videoWidth;
@@ -1204,10 +1479,14 @@ try {
             skeleton && skeleton.getBounds && skeleton.getBounds(offset, size);
           } catch {}
           let atlasPages = [];
+          let atlasLookupMethod = 'unavailable';
           try {
-            const atlas = p && p.assetManager && p.config && p.config.atlasUrl
-              ? p.assetManager.require(p.config.atlasUrl)
-              : null;
+            const atlasLookup = p && p.assetManager && p.config && p.config.atlasUrl &&
+              typeof window.__lookupRuntimeAtlas === 'function'
+              ? window.__lookupRuntimeAtlas(p.assetManager, p.config.atlasUrl)
+              : { atlas: null, lookupMethod: 'unavailable' };
+            atlasLookupMethod = atlasLookup.lookupMethod;
+            const atlas = atlasLookup.atlas;
             atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
               name: page.name || '',
               width: page.width || 0,
@@ -1243,6 +1522,9 @@ try {
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
+                  boneActive: Boolean(slot.bone && slot.bone.active),
+                  isRegionAttachment: Boolean(window.spine && slot.attachment instanceof window.spine.RegionAttachment),
+                  isMeshAttachment: Boolean(window.spine && slot.attachment instanceof window.spine.MeshAttachment),
                   attachmentSize: slot.attachment ? { width: slot.attachment.width || 0, height: slot.attachment.height || 0 } : null,
                   regionSize: slot.attachment && slot.attachment.region ? {
                     width: slot.attachment.region.width || 0,
@@ -1277,12 +1559,20 @@ try {
                 }))
               : [],
             bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
+            declaredBounds: window.__declaredSkeletonBounds || null,
             bones: skeleton && Array.isArray(skeleton.bones)
-              ? skeleton.bones.filter(bone => ['wolf', 'head', 'body', 'fence'].includes(bone.data && bone.data.name))
-                  .map(bone => ({ name: bone.data.name, x: bone.worldX, y: bone.worldY, scaleX: bone.worldScaleX, scaleY: bone.worldScaleY }))
+              ? skeleton.bones.map(bone => ({ active: Boolean(bone.active) }))
               : [],
             atlasPages,
+            atlasLookupMethod,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
+            assetManager: p && p.assetManager ? {
+              toLoad: p.assetManager.getToLoad ? p.assetManager.getToLoad() : null,
+              loaded: p.assetManager.getLoaded ? p.assetManager.getLoaded() : null,
+              loadingComplete: p.assetManager.isLoadingComplete ? p.assetManager.isLoadingComplete() : null,
+            } : null,
+            viewportFallbackApplied: Boolean(window.__viewportFallbackApplied),
+            viewportFallbackReason: window.__viewportFallbackReason || 'not-needed',
             gl: p && p.context && p.context.gl ? {
               error: p.context.gl.getError(),
               contextLost: p.context.gl.isContextLost(),
