@@ -5,7 +5,7 @@
     "sourceKind": "spine-project",
     "projectFile": "spineboy-ess.spine",
     "imagesRoot": "images",
-    "conversionStatus": "pending",
+    "conversionStatus": "ready",
     "hiddenFromPublicLibrary": true,
     "files": [
       "spineboy-ess.spine",
@@ -49,17 +49,34 @@
       "images/rear-shin.png",
       "images/rear-thigh.png",
       "images/rear-upper-arm.png",
-      "images/torso.png"
+      "images/torso.png",
+      "export/spineboy-ess.atlas",
+      "export/spineboy-ess.json",
+      "export/spineboy-ess.png"
     ],
     "uploadedAt": "2026-12-06T13:07:17.539Z",
     "previewPath": "library_02/licensed-e2e-2026-12-06T12-37-14-450Z",
-    "webmStatus": "waiting-for-editor",
-    "skeleton": "",
-    "atlas": "",
-    "animations": [],
+    "webmStatus": "pending",
+    "skeleton": "export/spineboy-ess.json",
+    "atlas": "export/spineboy-ess.atlas",
+    "animations": [
+      "aim",
+      "death",
+      "hit",
+      "idle",
+      "jump",
+      "run",
+      "shoot",
+      "walk"
+    ],
     "publicOwnerId": "u_9f606712da15991f56b6",
     "ownerAnonId": "anon_licensed_e2e_f4f7643486a10c",
-    "dispatchStatus": "project-export-pending"
+    "dispatchStatus": "pending",
+    "conversionError": "",
+    "textures": [
+      "export/spineboy-ess.png"
+    ],
+    "defaultAnimation": "aim"
   },
   {
     "id": "project-import-e2e-2026-11-29T12-41-46-127Z",
