@@ -1,0 +1,47 @@
+{
+  "type": "SpineLinkSourceProof",
+  "version": 2,
+  "hashAlgorithm": "SHA-256",
+  "entryId": "symbol_baiban-2026-12-07T04-25-53-740Z",
+  "title": "symbol_baiban",
+  "uploadedAt": "2026-12-07T04:25:53.740Z",
+  "proofPath": "symbol_baiban-2026-12-07T04-25-53-740Z/source-proof.json",
+  "proofUrl": "https://spine-link.vercel.app/assets/symbol_baiban-2026-12-07T04-25-53-740Z/source-proof.json?v=2026-12-07T04-25-53.740Z",
+  "uploader": {
+    "mode": "anonymous-browser"
+  },
+  "github": {
+    "owner": "vladleopold",
+    "repo": "spine",
+    "branch": "main",
+    "previewPath": "symbol_baiban-2026-12-07T04-25-53-740Z"
+  },
+  "blockchain": {
+    "status": "ready-to-anchor",
+    "recommendedAnchorPayload": "sha256:101f038383d6f32cba2f681a271e573898ec8fe44f38834f364f01fbe8886368",
+    "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
+  },
+  "files": [
+    {
+      "name": "idle-preview.webp",
+      "bytes": 1896,
+      "sha256": "e3ade46f96b085d9682cd447f5b14e6237aa1146356863979033d62a2746a6d0"
+    },
+    {
+      "name": "symbol_baiban/Symbol_Baiban.atlas",
+      "bytes": 904,
+      "sha256": "c53656c123535e888302696d6121b86097adb36b832e4d197d44cf18cd1510e1"
+    },
+    {
+      "name": "symbol_baiban/Symbol_Baiban.json",
+      "bytes": 52417,
+      "sha256": "5b7d944f32e41c411c8b06953f9bba338ed06873de7a43feb2fa6161e0106929"
+    },
+    {
+      "name": "symbol_baiban/Symbol_Baiban.webp",
+      "bytes": 1020881,
+      "sha256": "a88992c1f168be9d0deb82e2b2eecfd672a52ee91534e1959986b29a1f5f86f0"
+    }
+  ],
+  "proofHash": "101f038383d6f32cba2f681a271e573898ec8fe44f38834f364f01fbe8886368"
+}
