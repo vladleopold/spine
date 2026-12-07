@@ -6,7 +6,7 @@
     "previewPath": "library_03/licensed-e2e-2026-12-07T13-44-14-488Z-0affa54a",
     "sourceKind": "spine-project",
     "projectFile": "spineboy-ess.spine",
-    "conversionStatus": "pending",
+    "conversionStatus": "ready",
     "hiddenFromPublicLibrary": true,
     "files": [
       "spineboy-ess.spine",
@@ -50,19 +50,35 @@
       "images/rear-shin.png",
       "images/rear-thigh.png",
       "images/rear-upper-arm.png",
-      "images/torso.png"
+      "images/torso.png",
+      "export/spineboy-ess.atlas",
+      "export/spineboy-ess.json",
+      "export/spineboy-ess.png"
     ],
-    "skeleton": "",
-    "atlas": "",
-    "textures": [],
-    "animations": [],
-    "defaultAnimation": "",
+    "skeleton": "export/spineboy-ess.json",
+    "atlas": "export/spineboy-ess.atlas",
+    "textures": [
+      "export/spineboy-ess.png"
+    ],
+    "animations": [
+      "aim",
+      "death",
+      "hit",
+      "idle",
+      "jump",
+      "run",
+      "shoot",
+      "walk"
+    ],
+    "defaultAnimation": "aim",
     "uploadedFilesCount": 42,
     "showOwnerLibrary": false,
     "portfolioMode": false,
     "webmStatus": "pending",
     "publicOwnerId": "u_7f42950c0c74a5049c73",
-    "ownerAnonId": "anon_licensed_e2e_be3054b3606f1f"
+    "ownerAnonId": "anon_licensed_e2e_be3054b3606f1f",
+    "conversionError": "",
+    "dispatchStatus": "pending"
   },
   {
     "id": "symbol_baiban-2026-12-07T04-25-53-740Z",
