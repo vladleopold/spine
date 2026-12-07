@@ -29,8 +29,16 @@
     ],
     "publicOwnerId": "u_104beeba687fefd18eb9",
     "ownerAnonId": "anon_xgqblzhh_c2spvjxcdx",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "attack",
+    "previewBlockedSourceFingerprint": "6beee0a06012134a899d16e7ee5d370d9a57f47166b6108a264a5046aedb8e89",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
+    "previewBlockedAt": "2026-12-07T21:21:41.459Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "symbol_baiban-2026-12-07T04-25-53-740Z",
