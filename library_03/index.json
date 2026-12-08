@@ -29,7 +29,7 @@
     ],
     "publicOwnerId": "u_104beeba687fefd18eb9",
     "ownerAnonId": "anon_xgqblzhh_c2spvjxcdx",
-    "webmStatus": "blocked-unsupported-runtime",
+    "webmStatus": "blocked-missing-source",
     "dispatchStatus": "pending",
     "previewStatus": "blocked",
     "previewBlockedAnimation": "attack",
@@ -37,7 +37,7 @@
     "previewBlockedSkin": "",
     "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
     "previewBlockedAt": "2026-12-07T21:21:41.459Z",
-    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "previewError": "Incomplete skeleton, atlas page, or texture bundle",
     "lastPreviewRetryError": ""
   },
   {
@@ -356,7 +356,7 @@
     "webmGeneratedAt": "2026-12-07T03:46:31.368Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:35.067Z",
+    "previewUpdatedAt": "2026-12-08T02:29:14.671Z",
     "allAnimationPreviews": {
       "Idle": {
         "qualityWidths": {
@@ -491,7 +491,7 @@
     "webmGeneratedAt": "2026-12-06T04:02:36.987Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:37.188Z",
+    "previewUpdatedAt": "2026-12-08T02:29:16.937Z",
     "allAnimationPreviews": {
       "idle": {
         "qualityWidths": {
@@ -571,7 +571,7 @@
     "webmGeneratedAt": "2026-12-03T09:11:41.801Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:37.510Z",
+    "previewUpdatedAt": "2026-12-08T02:29:17.226Z",
     "allAnimationPreviews": {
       "anticipation": {
         "qualityWidths": {
@@ -762,7 +762,7 @@
     "webmGeneratedAt": "2026-12-02T19:11:49.602Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:38.147Z",
+    "previewUpdatedAt": "2026-12-08T02:29:17.893Z",
     "allAnimationPreviews": {
       "Base/Idle 1": {
         "qualityWidths": {
@@ -845,7 +845,7 @@
     "webmGeneratedAt": "2026-12-02T04:55:11.075Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:38.653Z",
+    "previewUpdatedAt": "2026-12-08T02:29:18.380Z",
     "allAnimationPreviews": {
       "1": {
         "qualityWidths": {
@@ -1049,7 +1049,7 @@
     "webmGeneratedAt": "2026-12-02T04:40:34.262Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:39.202Z",
+    "previewUpdatedAt": "2026-12-08T02:29:18.914Z",
     "allAnimationPreviews": {
       "1": {
         "qualityWidths": {
@@ -1126,7 +1126,7 @@
     "previewStatus": "ready",
     "webmError": null,
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:39.764Z",
+    "previewUpdatedAt": "2026-12-08T02:29:19.452Z",
     "webmGeneratedAt": "2026-12-02T16:19:57.159Z",
     "posterGeneratedAt": "2026-12-02T16:19:57.159Z",
     "previewWidth": 960,
@@ -1219,7 +1219,7 @@
     "previewStatus": "ready",
     "webmError": null,
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:40.327Z",
+    "previewUpdatedAt": "2026-12-08T02:29:19.993Z",
     "webmGeneratedAt": "2026-12-02T16:19:57.649Z",
     "posterGeneratedAt": "2026-12-02T16:19:57.649Z",
     "previewWidth": 960,
@@ -1415,7 +1415,7 @@
     "webmGeneratedAt": "2026-12-01T06:48:07.690Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:40.715Z",
+    "previewUpdatedAt": "2026-12-08T02:29:20.341Z",
     "allAnimationPreviews": {
       "attack_001": {
         "qualityWidths": {
@@ -1501,7 +1501,7 @@
     "webmGeneratedAt": "2026-12-01T04:12:43.848Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:41.135Z",
+    "previewUpdatedAt": "2026-12-08T02:29:20.717Z",
     "allAnimationPreviews": {
       "attack": {
         "qualityWidths": {
@@ -1587,7 +1587,7 @@
     "webmGeneratedAt": "2026-12-01T04:10:32.533Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:41.570Z",
+    "previewUpdatedAt": "2026-12-08T02:29:21.107Z",
     "allAnimationPreviews": {
       "attack": {
         "qualityWidths": {
@@ -1706,7 +1706,7 @@
     "webmGeneratedAt": "2026-11-30T09:29:22.548Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:42.247Z",
+    "previewUpdatedAt": "2026-12-08T02:29:21.795Z",
     "allAnimationPreviews": {
       "Idle_01": {
         "qualityWidths": {
@@ -1811,7 +1811,7 @@
     "webmGeneratedAt": "2026-11-30T07:40:30.229Z",
     "previewStatus": "ready",
     "previewError": "",
-    "previewUpdatedAt": "2026-12-07T13:32:42.799Z",
+    "previewUpdatedAt": "2026-12-08T02:29:22.320Z",
     "allAnimationPreviews": {
       "animation": {
         "qualityWidths": {
