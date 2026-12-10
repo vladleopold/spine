@@ -31,8 +31,16 @@
     ],
     "publicOwnerId": "u_7de6d4480a83a4983133",
     "ownerAnonId": "anon_6kd17h0p_c65j3tlbhm",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "attack",
+    "previewBlockedSourceFingerprint": "eaf5ce3e6742f84e31e96bbbdb78f604467235838a3dea5d8e081b9698d2a8d7",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
+    "previewBlockedAt": "2026-12-10T16:24:04.275Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "facerigWIP-2026-12-10T13-56-00-282Z",
