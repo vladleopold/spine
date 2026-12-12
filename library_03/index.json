@@ -60,7 +60,7 @@
       "export/totalwin.atlas",
       "export/totalwin.png"
     ],
-    "skeleton": "export/total3.json",
+    "skeleton": "total3.json",
     "animations": [
       "maxwin1",
       "max_win",
@@ -69,19 +69,41 @@
       "totalwin_appear"
     ],
     "defaultAnimation": "maxwin1",
-    "atlas": "export/totalwin.atlas",
+    "atlas": "totalwin.atlas",
     "textures": [
-      "export/totalwin.png"
+      "totalwin.png"
     ],
     "sourceKind": "spine-project",
     "projectFile": "totalwin.spine",
     "imagesRoot": "images",
     "conversionStatus": "ready",
-    "webmStatus": "pending",
+    "webmStatus": "ready",
     "publicOwnerId": "u_14411d057aa8f07e8b5c",
     "ownerAnonId": "anon_pp4pnz_38qa3a",
-    "dispatchStatus": "pending",
-    "conversionError": ""
+    "dispatchStatus": "rendered",
+    "conversionError": "",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview-low.webm",
+    "webmPreviewPath": "library_03/totalwin-2026-12-12T15-14-50-538Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/totalwin-2026-12-12T15-14-50-538Z/preview-low.webp",
+    "previewWidth": 820,
+    "previewHeight": 808,
+    "previewDuration": 4.766667,
+    "previewFrameCount": 72,
+    "qualityWidths": {
+      "high": 820,
+      "medium": 540,
+      "low": 270
+    },
+    "previewAnimation": "maxwin1",
+    "webmGeneratedAt": "2026-12-12T15:17:57.306Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-12T15:18:11.033Z"
   },
   {
     "id": "bass_machine-2026-12-12T03-07-56-219Z",
