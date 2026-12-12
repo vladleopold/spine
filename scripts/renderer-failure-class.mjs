@@ -41,6 +41,14 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 }
 
 
+export function classifyRuntimeDiagnostics(diagnostics={}) {
+  const pages=Array.isArray(diagnostics.atlasPages)?diagnostics.atlasPages:[];
+  if(diagnostics.atlasInspectionError===true||diagnostics.atlasInspectionAvailable===false||pages.length===0)return 'ATLAS_DIAGNOSTICS_UNAVAILABLE';
+  if(pages.some(page=>!page||!(page.textureLoaded||page.rendererObjectPresent)))return 'ATLAS_TEXTURE_LOAD';
+  if(Array.isArray(diagnostics.assetErrors)&&diagnostics.assetErrors.length>0)return 'ATLAS_TEXTURE_LOAD';
+  return 'NONE';
+}
+
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
@@ -57,8 +65,20 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
     bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
     boneCount:list(diagnostics.bones).length,
+    atlasInspectionAvailable:Boolean(diagnostics.atlasInspectionAvailable),
+    atlasInspectionError:Boolean(diagnostics.atlasInspectionError),
     atlasPageCount:pages.length,
-    loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded||page?.rendererObjectPresent)).length,
+    atlasPageTextureFieldCount:pages.filter(page=>Boolean(page?.textureFieldPresent)).length,
+    atlasPageRendererObjectCount:pages.filter(page=>Boolean(page?.rendererObjectPresent)).length,
+    atlasPageRendererObjectTypes:pages.map(page=>String(page?.rendererObjectType||'undefined')).slice(0,8),
+    atlasPageTextureTypes:pages.map(page=>String(page?.textureType||'undefined')).slice(0,8),
+    atlasImageNetwork:{
+      requestCount:numeric(diagnostics.atlasImageNetwork?.requests),
+      responseStatuses:list(diagnostics.atlasImageNetwork?.responses).map(numeric).slice(-8),
+      failedCount:numeric(diagnostics.atlasImageNetwork?.failed),
+      routeHitCount:numeric(diagnostics.atlasImageNetwork?.routeHits),
+    },
     assetErrorCount:list(diagnostics.assetErrors).length,
     gl:diagnostics.gl?{error:numeric(diagnostics.gl.error),contextLost:Boolean(diagnostics.gl.contextLost)}:null,
     canvas:diagnostics.canvas?{width:numeric(diagnostics.canvas.width),height:numeric(diagnostics.canvas.height)}:null,
@@ -104,6 +124,7 @@ export function classifyRendererStartupError(text) {
 
 export function classifyRendererError(text) {
   const x=String(text||"").toLowerCase();
+  if(/spine_runtime_diagnostic_class=atlas_texture_load/i.test(x))return "ATLAS_TEXTURE_LOAD";
   if(x.includes("unsupported_spine_3_7_binary_skeleton")||x.includes("spine player 3.7 requires jsonurl"))return "UNSUPPORTED_SPINE_3_7_BINARY_SKELETON";
   if(x.includes("unsupported_spine_export_3_8_75"))return "UNSUPPORTED_SPINE_EXPORT_VERSION";
   if(x.includes("unsupported_spine_web_player_version")||x.includes("no bundled spine web player runtime supports"))return "SKELETON_RUNTIME_VERSION";
