@@ -4,13 +4,33 @@ import { spawnSync } from 'node:child_process';
 
 export function resolveLegacyImagesDirectory({ projectDir, imagesDir, workspaceRoot, missingPath }) {
   const raw = String(missingPath || '').trim().replace(/^["']|["']$/g, '').replace(/\\/g, '/');
-  if (!raw || path.posix.isAbsolute(raw) || /^[a-z]:\//i.test(raw) || raw.startsWith('//')) {
-    throw new Error('Unsupported absolute Spine images path; only project-relative paths can be safely rebound');
-  }
+  if (!raw) throw new Error('Spine images path is empty');
   const projectRoot = path.resolve(projectDir);
   const imagesRoot = path.resolve(imagesDir);
   const workspace = path.resolve(workspaceRoot);
-  const target = path.resolve(projectRoot, raw);
+
+  // Spine projects created on Windows often persist an absolute images path
+  // (for example C:/Users/.../bass machine images). Never resolve that host
+  // path on the runner. Rebind only its safe final directory name inside this
+  // isolated upload folder, where bindUploadedImages links it to uploaded
+  // images/. This preserves the source project bytes and prevents host-path
+  // traversal or arbitrary filesystem access.
+  const windowsAbsolute = /^[a-z]:\//i.test(raw) || raw.startsWith('//');
+  let target;
+  if (windowsAbsolute) {
+    const directoryName = path.posix.basename(raw.replace(/\/+$/, ''));
+    if (!directoryName || directoryName === '.' || directoryName === '..' ||
+        /[\u0000-\u001f\u007f/\\]/.test(directoryName)) {
+      throw new Error('Unsupported Windows Spine images directory name');
+    }
+    target = path.resolve(projectRoot, directoryName);
+  } else {
+    if (path.posix.isAbsolute(raw)) {
+      throw new Error('Unsupported absolute Spine images path; only project-relative paths can be safely rebound');
+    }
+    target = path.resolve(projectRoot, raw);
+  }
+
   const relative = path.relative(workspace, target);
   if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
     throw new Error('Spine images path escapes the isolated export workspace');
