@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { classifyFfmpegFailure, classifyRendererError, summarizeRendererLog, readRendererLogSample, sanitizeRuntimeDiagnostics, readRendererLogExcerpt } from "./renderer-failure-class.mjs";
+import { lookupRuntimeAtlas, resolveRuntimeViewport } from "./lib/spine-runtime-diagnostics.mjs";
 
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libwebp'"), "FFMPEG_WEBP_ENCODER_UNAVAILABLE");
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libvpx-vp9'"), "FFMPEG_VP9_ENCODER_UNAVAILABLE");
@@ -206,6 +207,10 @@ assert.ok(!exporter.includes('page.screenshot('),
   'capture only the player canvas, not the full page');
 assert.doesNotMatch(exporter,/SPINE_SCREENSHOT_JPEG_BASE64|diagnosticScreenshot/,
   "private preview pixels must never be embedded in public GitHub Actions logs");
+assert.ok(exporter.includes("window.__lookupRuntimeAtlas"), "atlas diagnostics must support the runtime-specific AssetManager lookup API");
+assert.ok(exporter.includes("window.__applyDeclaredBoundsViewport"), "invalid runtime viewports must fall back to declared source bounds");
+assert.ok(exporter.includes("SPINE_RUNTIME_READY_DIAGNOSTICS="), "successful player startup must emit sanitized atlas and viewport diagnostics");
+assert.ok(exporter.includes("declaredBounds: window.__declaredSkeletonBounds"), "runtime diagnostics must preserve the source bounds separately from runtime-computed bounds");
 assert.ok(exporter.includes("sanitizeRuntimeDiagnostics(runtimeDiagnostics)"),
   "runtime diagnostics must be reduced to safe counts and dimensions before logging");
 assert.ok(exporter.includes("const skinCandidates = orderedPreviewSkinCandidates(skinConfig)"), "an explicitly configured preview skin is tried before the runtime default");
@@ -243,3 +248,235 @@ console.log("PASS renderer stage diagnostics distinguish player-ready from invis
   }
 }
 
+
+
+// Regression: Spine 3.8's AssetManager exposes get(), not require().
+// Atlas diagnostics must not report a false missing texture page for legacy runtimes.
+const rangerAtlas = {
+  pages: [{
+    name: "Ranger.png",
+    texture: { _image: { naturalWidth: 898, naturalHeight: 898 }, texture: {} },
+  }],
+};
+assert.deepEqual(
+  lookupRuntimeAtlas({ get: (url) => url === "Ranger.atlas" ? rangerAtlas : null }, "Ranger.atlas"),
+  { atlas: rangerAtlas, lookupMethod: "get" },
+  "legacy Spine 3.8 AssetManager.get must resolve the atlas"
+);
+assert.deepEqual(
+  lookupRuntimeAtlas({ require: (url) => url === "Ranger.atlas" ? rangerAtlas : null }, "Ranger.atlas"),
+  { atlas: rangerAtlas, lookupMethod: "require" },
+  "newer runtime AssetManager.require must remain supported"
+);
+assert.equal(
+  lookupRuntimeAtlas({}, "Ranger.atlas").lookupMethod,
+  "unavailable",
+  "unsupported asset-manager APIs must be reported explicitly"
+);
+
+// Regression: Spine 3.8.11-beta produced a sentinel viewport (-200000000)
+// even though the JSON skeleton declared valid dimensions.
+const rangerViewport = resolveRuntimeViewport(
+  { x: 0, y: 0, width: -200000000, height: -200000000, padLeft: 0, padRight: 0, padTop: 0, padBottom: 0 },
+  { x: -304.64, y: -47, width: 614, height: 1342 }
+);
+assert.equal(rangerViewport.fallbackApplied, true);
+assert.equal(rangerViewport.reason, "declared-skeleton-bounds");
+assert.deepEqual(rangerViewport.viewport, {
+  x: -304.64, y: -47, width: 614, height: 1342,
+  padLeft: 0, padRight: 0, padTop: 0, padBottom: 0,
+});
+const validViewport = { x: 10, y: 20, width: 300, height: 400, padLeft: 1, padRight: 2, padTop: 3, padBottom: 4 };
+assert.deepEqual(
+  resolveRuntimeViewport(validViewport, { x: 0, y: 0, width: 614, height: 1342 }),
+  { viewport: validViewport, fallbackApplied: false, reason: "current-viewport-valid" },
+  "valid animation-specific viewports must not be replaced"
+);
+assert.deepEqual(
+  resolveRuntimeViewport({ width: -200000000, height: -200000000 }, { width: 0, height: 0 }),
+  { viewport: null, fallbackApplied: false, reason: "declared-bounds-unavailable" },
+  "invalid viewport must remain blocked when source bounds are unavailable"
+);
+
+const slot35Diagnostics = sanitizeRuntimeDiagnostics({
+  selectedAnimation: "IdleAnim",
+  trackAnimation: "IdleAnim",
+  defaultSkin: "default",
+  activeSkin: "default",
+  attachedSlots: [{
+    slot: "BodySlot",
+    attachment: "BodyAtt",
+    attachmentType: "MeshAttachment",
+    bone: "BodyBone",
+    boneActive: true,
+    isRegionAttachment: false,
+    isMeshAttachment: true,
+    worldVertices: [1, 2, Number.NaN, 4],
+    worldVertexError: false,
+    regionPresent: true,
+    regionPageTexture: true,
+    slotAlpha: 1,
+    attachmentAlpha: 1,
+  }],
+  bones: [
+    { name: "BodyBone", active: true, finite: true, matrixFinite: true, rotationFinite: true, shearXFinite: true, shearYFinite: true, localTransformFinite: true, transformMode: 0, transformModePresent: true, transformModeType: "number", transformModeMatchesNormal: true, normalEnumValue: 0, mathCosDeg0: 1, mathSinDeg0: 0, parentIndex: 0, parentMatrixFinite: true, matrixA: 1, matrixB: 0, matrixC: 0, matrixD: 1, localX: -23.45, localY: 438.26, worldX: 10, worldY: 20, rotation: 94.46, shearX: 0, shearY: 0, dataRotation: 94.46, dataShearX: 0, dataShearY: 0, scaleX: 1, scaleY: 1 },
+    { name: "HeadBone", active: false, finite: false, worldX: Number.NaN, worldY: 0, scaleX: 1, scaleY: 1 },
+    { name: "RootBone", active: true, finite: true, worldX: 0, worldY: 0, scaleX: 1, scaleY: 1 },
+  ],
+  bounds: { x: 0, y: 0, width: 0, height: 0 },
+  boundsFinite: false,
+  animationDuration: 4,
+  timelineCount: 12,
+  drawOrderCount: 19,
+  skeletonScale: { x: 1, y: 1 },
+  trackState: {
+    alpha: 1, mixBlend: 0, animationLast: -1, animationTime: 0,
+    animationStart: 0, animationEnd: 4, timeScale: 1,
+    mixTime: 0, mixDuration: 0,
+  },
+  timelineDiagnostics: [{
+    type: "RotateTimeline", boneIndex: 1, slotIndex: -1,
+    frameCount: 6, frames: [0, 0, 2, -0.05, 4, 0], curves: [0.25, 0, 0.75, 1], curveSample: 0, framesFinite: true, curvesFinite: true, curveSampleFinite: true,
+  }],
+  noIkDiagnosticError: false,
+  noIkPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
+  manualNoIkPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
+  setupPose: {
+    bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+    boundsFinite: true,
+    updateCacheLength: 29, updateCacheBoneCount: 27, updateCacheIncludesFirstChild: true,
+    updateCacheResetLength: 0, sortedBoneCount: 27,
+    bones: [{ active: true, finite: true }, { active: true, finite: true }],
+    attachedSlots: [{
+      isRegionAttachment: true,
+      isMeshAttachment: false,
+      worldVertices: [1, 2, 3, 4],
+      worldVertexError: false,
+    }],
+  },
+  declaredBounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+  atlasPages: [{ width: 898, height: 898, textureLoaded: true, textureWidth: 898, textureHeight: 898, glTextureCreated: true }],
+  atlasLookupMethod: "get",
+  assetErrors: { "/private/source/path.png": "load failed" },
+  assetManager: { toLoad: 0, loaded: 3, loadingComplete: true },
+  viewport: { x: -304.64, y: -47, width: 614, height: 1342 },
+  viewportFallbackApplied: true,
+  viewportFallbackReason: "declared-skeleton-bounds",
+});
+assert.equal(slot35Diagnostics.boneCount, 3,
+  "bone diagnostics must count the complete skeleton, not a hard-coded sample of bone names");
+assert.equal(slot35Diagnostics.activeBoneCount, 2);
+
+assert.equal(slot35Diagnostics.nonFiniteBoneCount, 1);
+assert.equal(slot35Diagnostics.nonFiniteWorldVertexCount, 1);
+assert.equal(slot35Diagnostics.worldVertexErrorCount, 0);
+assert.equal(slot35Diagnostics.boundsFinite, false);
+assert.deepEqual(slot35Diagnostics.noIkPose, slot35Diagnostics.setupPose);
+assert.deepEqual(slot35Diagnostics.manualNoIkPose, slot35Diagnostics.setupPose);
+assert.equal(slot35Diagnostics.noIkDiagnosticError, false);
+assert.deepEqual(slot35Diagnostics.setupPose, {
+  bounds: { x: -304.64, y: -47, width: 614, height: 1342 },
+  boundsFinite: true,
+  updateCacheLength: 29,
+  updateCacheBoneCount: 27,
+  updateCacheIncludesFirstChild: true,
+  updateCacheResetLength: 0,
+  sortedBoneCount: 27,
+  boneCount: 2,
+  activeBoneCount: 2,
+  nonFiniteBoneCount: 0,
+  attachedSlotCount: 1,
+  nonFiniteWorldVertexCount: 0,
+  worldVertexErrorCount: 0,
+});
+assert.equal(slot35Diagnostics.animationDuration, 4);
+assert.equal(slot35Diagnostics.timelineCount, 12);
+assert.equal(slot35Diagnostics.drawOrderCount, 19);
+assert.deepEqual(slot35Diagnostics.skeletonScale, { x: 1, y: 1 });
+assert.equal(slot35Diagnostics.boneDiagnostics[1].index, 1);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].rotation, 94.46);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].dataRotation, 94.46);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].matrixFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].rotationFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].shearXFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].shearYFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].localTransformFinite, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformMode, 0);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModePresent, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModeType, "number");
+assert.equal(slot35Diagnostics.boneDiagnostics[0].transformModeMatchesNormal, true);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].normalEnumValue, 0);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].mathCosDeg0, 1);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].mathSinDeg0, 0);
+assert.equal(slot35Diagnostics.boneDiagnostics[0].parentMatrixFinite, true);
+assert.equal(slot35Diagnostics.trackState.alpha, 1);
+assert.equal(slot35Diagnostics.trackState.animationTime, 0);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].type, "RotateTimeline");
+assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].frames, [0, 0, 2, -0.05, 4, 0]);
+assert.deepEqual(slot35Diagnostics.timelineDiagnostics[0].curves, [0.25, 0, 0.75, 1]);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curveSample, 0);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].framesFinite, true);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curvesFinite, true);
+assert.equal(slot35Diagnostics.timelineDiagnostics[0].curveSampleFinite, true);
+assert.equal(slot35Diagnostics.attachmentDiagnostics[0].attachmentType, "MeshAttachment");
+assert.equal(slot35Diagnostics.attachmentDiagnostics[0].regionPageTexture, true);
+
+assert.equal(slot35Diagnostics.activeAttachedSlotCount, 1);
+assert.equal(slot35Diagnostics.renderableAttachmentCount, 1);
+assert.equal(slot35Diagnostics.atlasLookupMethod, "get");
+assert.equal(slot35Diagnostics.atlasPageCount, 1);
+assert.equal(slot35Diagnostics.loadedAtlasPageCount, 1);
+assert.deepEqual(slot35Diagnostics.atlasPages[0], {
+  width: 898, height: 898, textureLoaded: true,
+  textureWidth: 898, textureHeight: 898, glTextureCreated: true,
+});
+assert.equal(slot35Diagnostics.assetErrorCount, 1,
+  "AssetManager.getErrors() is an object map, not an array");
+assert.equal(slot35Diagnostics.assetManager.loadingComplete, true);
+assert.equal(slot35Diagnostics.declaredBounds.width, 614);
+assert.equal(slot35Diagnostics.viewport.valid, true);
+assert.equal(slot35Diagnostics.viewportFallbackApplied, true);
+assert.equal(slot35Diagnostics.viewportFallbackReason, "declared-skeleton-bounds");
+assert.doesNotMatch(JSON.stringify(slot35Diagnostics), /private\/source\/path/,
+  "runtime diagnostics must continue to redact source paths");
+
+console.log("PASS legacy atlas lookup and declared-bounds viewport fallback");
+
+const fallbackFromNullViewport = resolveRuntimeViewport(
+  null,
+  { x: -304.64, y: -47, width: 614, height: 1342 }
+);
+assert.equal(fallbackFromNullViewport.fallbackApplied, true,
+  "declared skeleton bounds must also recover a runtime that never initializes currentViewport");
+assert.equal(
+  lookupRuntimeAtlas({
+    require: () => null,
+    get: () => rangerAtlas,
+  }, "Ranger.atlas").lookupMethod,
+  "get",
+  "fall back to AssetManager.get when require exists but has no matching atlas"
+);
