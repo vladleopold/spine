@@ -17,11 +17,13 @@ test('resolve stale project-relative image path inside the isolated workspace', 
   );
 });
 
-test('reject absolute, Windows and workspace-escaping image paths', () => {
+test('maps a legacy Windows absolute images directory to a safe project-local directory', () => {
   const args = { projectDir:'/workspace/storage/library_02/upload-123',
     imagesDir:'/workspace/storage/library_02/upload-123/images', workspaceRoot:'/workspace' };
+  assert.equal(resolveLegacyImagesDirectory({ ...args,
+    missingPath:'C:\\Users\\EliaT\\Downloads\\bass machine images' }),
+    '/workspace/storage/library_02/upload-123/bass machine images');
   assert.throws(() => resolveLegacyImagesDirectory({ ...args, missingPath:'/Users/name/project/images' }), /absolute/);
-  assert.throws(() => resolveLegacyImagesDirectory({ ...args, missingPath:'C:\\\\Users\\\\name\\\\images' }), /absolute/);
   assert.throws(() => resolveLegacyImagesDirectory({ ...args, missingPath:'../../../../tmp/images' }), /escapes/);
 });
 
@@ -170,6 +172,55 @@ process.exit(args[0] === '--install' ? 19 : 0);
     const invocations = fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
     assert.deepEqual(invocations, [['--install', 'test-activation-code']],
       'the project must not be exported when license activation fails');
+  } finally {
+    rmSync(root, {recursive:true,force:true});
+  }
+});
+
+test('rebinds a legacy Windows absolute Spine images path inside the upload workspace', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'spine-editor-windows-path-'));
+  try {
+    const projectDir = path.join(root, 'storage', 'library_03', 'bass-machine');
+    const imagesDir = path.join(projectDir, 'images');
+    const output = path.join(projectDir, 'export');
+    mkdirSync(imagesDir, { recursive:true });
+    writeFileSync(path.join(imagesDir, 'Arm.png'), 'image');
+    const project = path.join(projectDir, 'bass_machine.spine');
+    writeFileSync(project, 'original project bytes');
+    const counter = path.join(root, 'calls.txt');
+    const cli = path.join(root, 'fake-spine');
+    writeFileSync(cli, `#!/usr/bin/env node
+const fs = require('node:fs');
+const path = require('node:path');
+const args = process.argv.slice(2);
+if (args[0] === '--install') process.exit(0);
+const out = args[args.indexOf('--output') + 1];
+const counter = process.env.FAKE_SPINE_COUNTER;
+const n = Number(fs.existsSync(counter) ? fs.readFileSync(counter, 'utf8') : 0) + 1;
+fs.writeFileSync(counter, String(n));
+if (n === 1) {
+  console.error('Images path not found: C:\\\\Users\\\\EliaT\\\\Downloads\\\\bass machine images');
+  process.exit(0);
+}
+if (!fs.existsSync(path.join(path.dirname(args[args.indexOf('--input') + 1]), 'bass machine images', 'Arm.png'))) {
+  console.error('Windows image directory was not rebound');
+  process.exit(7);
+}
+fs.mkdirSync(out, {recursive:true});
+fs.writeFileSync(path.join(out,'spine.json'), JSON.stringify({skeleton:{spine:'4.3.26'},animations:{idle:{}}}));
+fs.writeFileSync(path.join(out,'spine.atlas'), 'page.png\\nsize: 1,1\\nformat: RGBA8888\\nfilter: Linear,Linear\\nrepeat: none\\n');
+fs.writeFileSync(path.join(out,'page.png'), 'png');
+`);
+    chmodSync(cli, 0o755);
+    const original = fs.readFileSync(project);
+    const result = runLicensedSpineExport({ cli, project, output, images:imagesDir,
+      workspaceRoot:root, license:'test-license', timeoutMs:10000, env:{FAKE_SPINE_COUNTER:counter} });
+    const rebound = path.join(projectDir, 'bass machine images');
+    assert.equal(fs.readFileSync(counter, 'utf8'), '2');
+    assert.deepEqual(result.remappedPaths, [rebound]);
+    assert.equal(realpathSync(rebound), realpathSync(imagesDir));
+    assert.deepEqual(fs.readFileSync(project), original);
+    assert.ok(fs.existsSync(path.join(output, 'spine.json')));
   } finally {
     rmSync(root, {recursive:true,force:true});
   }
