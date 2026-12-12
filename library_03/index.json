@@ -128,8 +128,16 @@
     ],
     "publicOwnerId": "u_ad57bbbfb274a4161d10",
     "ownerAnonId": "anon_58o8vwgb_oemnafdn01",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "Idle",
+    "previewBlockedSourceFingerprint": "f07c2475bc7d9fe620fc1298e1c9dfe0fe009d1be0515e44593929c0bfe57c05",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "UNSUPPORTED_SPINE_EXPORT_VERSION",
+    "previewBlockedAt": "2026-12-12T03:08:40.059Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "bass_machine-2026-12-12T03-07-02-144Z",
