@@ -15,6 +15,7 @@ import { spinePlayerConfigKeys } from './lib/spine-player-config.mjs';
 import {prepareBinaryJsonSkeletonAliases} from './lib/spine-binary-json-alias.mjs';
 import {resolveSpineRuntimeSkeletonUrl} from './lib/spine-runtime-skeleton-url.mjs';
 import {resolveSpinePlayerCanvas} from './lib/spine-player-canvas.mjs';
+import { computeSpineAttachmentWorldVertices, summarizeSpineRuntimeSkeleton } from './lib/spine-runtime-diagnostics.mjs';
 import {reconcileSpineJsonAttachmentPaths} from './lib/spine-json-atlas-paths.mjs';
 import { choosePreviewAnimation, resolvePreviewAnimation } from './preview-animation-choice.mjs';
 import { orderedPreviewSkinCandidates, sourcePreviewSkinNames } from './preview-skin-choice.mjs';
@@ -655,6 +656,7 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
 
   var player;
   window.__resolveSpinePlayerCanvas = (${resolveSpinePlayerCanvas.toString()});
+  window.__summarizeSpineRuntimeSkeleton = (${summarizeSpineRuntimeSkeleton.toString()});
   window.__captureCanvas = function () {
     var resolved = window.__resolveSpinePlayerCanvas(player, document);
     window.__captureCanvasSource = resolved.source;
@@ -729,6 +731,24 @@ ${skinLine}    showLoading: false,
       player = p;
       window.__exportPlayer = p;
       var runtimeData = player.skeleton && player.skeleton.data || player.skeletonData;
+      window.__playerReadySnapshot = {
+        playerPresent: Boolean(player),
+        playerSkeletonPresent: Boolean(player && player.skeleton),
+        playerSkeletonDataPresent: Boolean(runtimeData),
+        playerCanvasPresent: Boolean(player && player.canvas),
+        playerAssetManagerPresent: Boolean(player && player.assetManager),
+        runtimeAnimationCount: runtimeData && Array.isArray(runtimeData.animations) ? runtimeData.animations.length : 0,
+        runtimeBoneCount: runtimeData && Array.isArray(runtimeData.bones) ? runtimeData.bones.length : 0,
+        runtimeSlotCount: runtimeData && Array.isArray(runtimeData.slots) ? runtimeData.slots.length : 0,
+        runtimeSkinCount: runtimeData && Array.isArray(runtimeData.skins) ? runtimeData.skins.length : 0
+      };
+      // Mirror the success-time snapshot into Node immediately. If a later
+      // setContent/navigation replaces this document, the evidence survives.
+      try {
+        if (typeof window.__reportPlayerReadySnapshot === 'function') {
+          window.__reportPlayerReadySnapshot(window.__playerReadySnapshot).catch(function () {});
+        }
+      } catch {}
       window.__animationNames = runtimeData && runtimeData.animations ? runtimeData.animations.map(function(a) { return a.name; }) : [];
       var runtimeSkins = runtimeData && runtimeData.skins;
       window.__skinNames = Array.isArray(runtimeSkins) ? runtimeSkins.map(function(s) { return s && s.name; }).filter(Boolean) : (runtimeSkins && typeof runtimeSkins === 'object' ? Object.keys(runtimeSkins) : []);
@@ -891,6 +911,29 @@ try {
     reducedMotion: 'no-preference',
   });
   const page = await context.newPage();
+  const pageLifecycle = {
+    closeCount: 0,
+    crashCount: 0,
+    mainFrameNavigationCount: 0,
+    domContentLoadedCount: 0,
+  };
+  let playerReadySnapshotFromNode = null;
+  let playerReadySnapshotNavigationCount = -1;
+  let currentDocumentGeneration = 0;
+  let playerReadySnapshotGeneration = -1;
+  page.on('close', () => { pageLifecycle.closeCount++; });
+  page.on('crash', () => { pageLifecycle.crashCount++; });
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) pageLifecycle.mainFrameNavigationCount++;
+  });
+  page.on('domcontentloaded', () => { pageLifecycle.domContentLoadedCount++; });
+  await page.exposeFunction('__reportPlayerReadySnapshot', snapshot => {
+    if (snapshot && typeof snapshot === 'object') {
+      playerReadySnapshotFromNode = snapshot;
+      playerReadySnapshotNavigationCount = pageLifecycle.mainFrameNavigationCount;
+      playerReadySnapshotGeneration = currentDocumentGeneration;
+    }
+  });
   const webglProbe = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
@@ -1004,6 +1047,10 @@ try {
 
   // Preload the default runtime once and freeze the full skin candidate list
   // before capture begins. This prevents adding new candidates while iterating.
+  currentDocumentGeneration += 1;
+  playerReadySnapshotFromNode = null;
+  playerReadySnapshotNavigationCount = -1;
+  playerReadySnapshotGeneration = -1;
   await page.setContent(buildCaptureHtml(null), { waitUntil: 'load', timeout: 60000 });
   let defaultReady = true;
   try {
@@ -1044,6 +1091,10 @@ try {
     const label = Array.isArray(skin) ? `[${skin.join('+')}]` : (skin === null ? '(default)' : `'${skin}'`);
     const useInitialDefaultPage = skinIndex === 0 && skin === null;
     if (!useInitialDefaultPage) {
+      currentDocumentGeneration += 1;
+      playerReadySnapshotFromNode = null;
+      playerReadySnapshotNavigationCount = -1;
+      playerReadySnapshotGeneration = -1;
       await page.setContent(buildCaptureHtml(skin), { waitUntil: 'load', timeout: 60000 });
     }
     let ready = useInitialDefaultPage ? defaultReady : true;
@@ -1074,6 +1125,28 @@ try {
 
     // Stable, non-sensitive stage markers distinguish startup from later visibility failure.
     console.error('PLAYER_READY=1');
+    // Emit a bounded structural snapshot before capture probes. Spine Player 3.8
+    // exposes runtime objects differently across builds; distinguish a missing
+    // skeleton instance from a missing skeleton data graph.
+    const runtimeStructure = await page.evaluate(() => {
+      const p = window.__exportPlayer;
+      const s = p && p.skeleton;
+      const d = s && s.data || p && p.skeletonData;
+      const keys = value => value && typeof value === 'object' ? Object.keys(value).slice(0, 48) : [];
+      return {
+        playerKeys: keys(p), skeletonPresent: Boolean(s), skeletonKeys: keys(s),
+        skeletonDataPresent: Boolean(d), skeletonDataKeys: keys(d),
+        boneCount: Array.isArray(d && d.bones) ? d.bones.length : -1,
+        slotCount: Array.isArray(d && d.slots) ? d.slots.length : -1,
+        skinCount: Array.isArray(d && d.skins) ? d.skins.length : -1,
+        animationCount: Array.isArray(d && d.animations) ? d.animations.length : -1,
+        runtimeBones: Array.isArray(s && s.bones) ? s.bones.length : -1,
+        runtimeSlots: Array.isArray(s && s.slots) ? s.slots.length : -1,
+        runtimeDrawOrder: Array.isArray(s && s.drawOrder) ? s.drawOrder.length : -1,
+        assetManagerKeys: keys(p && p.assetManager), configKeys: keys(p && p.config),
+      };
+    }).catch(error => ({ snapshotError: String(error && error.message || error) }));
+    console.error('SPINE_RUNTIME_STRUCTURE=' + JSON.stringify(runtimeStructure));
     console.error(Array.isArray(skin) ? 'SOURCE_SKIN_MODE=explicit-composite' : 'SOURCE_SKIN_MODE=default');
     console.error('SOURCE_SKIN_FALLBACK=runtime-discovered');
 
@@ -1231,19 +1304,52 @@ try {
               p.config.debug.bounds = true;
             }
           } catch {}
+          const runtimeBones = data && Array.isArray(data.bones) ? data.bones : [];
+          const runtimeSlots = data && Array.isArray(data.slots) ? data.slots : [];
+          const runtimeSkins = data && Array.isArray(data.skins) ? data.skins : [];
           return {
+            playerReadySnapshot: window.__playerReadySnapshot || null,
+            playerPresent: Boolean(p),
+            spineRuntimePresent: Boolean(window.spine && typeof window.spine.SpinePlayer === 'function'),
+            playerElementPresent: Boolean(document.getElementById('player')),
+            captureCanvasPresent: typeof window.__captureCanvas === 'function' && Boolean(window.__captureCanvas()),
+            canvasElementCount: document.querySelectorAll('canvas').length,
+            captureErrorPresent: Boolean(window.__captureError),
+            warmupPlayerPresent: Boolean(window.__warmup),
+            warmupErrorPresent: Boolean(window.__warmupError),
+            playerSkeletonPresent: Boolean(p && p.skeleton),
+            playerSkeletonDataPresent: Boolean(data),
+            playerCanvasPresent: Boolean(p && p.canvas),
+            playerAssetManagerPresent: Boolean(p && p.assetManager),
+            runtimeAnimationNames: data && Array.isArray(data.animations) ? data.animations.map(item => item && item.name).filter(Boolean) : [],
+            runtimeBoneCount: runtimeBones.length,
+            runtimeSlotCount: runtimeSlots.length,
+            runtimeSkinCount: runtimeSkins.length,
             selectedAnimation: window.__selectedAnimation || '',
             trackAnimation: track && track.animation && track.animation.name || '',
             trackTime: track && Number(track.trackTime) || 0,
             defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
             skinNames: window.__skinNames || [],
             activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+            bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
             attachedSlots: skeleton && Array.isArray(skeleton.slots)
-              ? skeleton.slots.filter(slot => slot && slot.attachment).map(slot => ({
+              ? skeleton.slots.map((slot, slotIndex) => slot && slot.attachment ? ({
+                  slotIndex,
+                  attachmentType: window.spine && window.spine.MeshAttachment && slot.attachment instanceof window.spine.MeshAttachment
+                    ? 'mesh'
+                    : window.spine && window.spine.RegionAttachment && slot.attachment instanceof window.spine.RegionAttachment
+                      ? 'region'
+                      : Number.isInteger(slot.attachment.worldVerticesLength) ? 'vertex' : 'other',
                   slot: slot.data && slot.data.name || '',
                   attachment: slot.attachment && slot.attachment.name || '',
                   region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
                   attachmentSize: slot.attachment ? { width: slot.attachment.width || 0, height: slot.attachment.height || 0 } : null,
+                  regionUV: slot.attachment && slot.attachment.region ? {
+                    u: slot.attachment.region.u || 0,
+                    v: slot.attachment.region.v || 0,
+                    u2: slot.attachment.region.u2 || 0,
+                    v2: slot.attachment.region.v2 || 0,
+                  } : null,
                   regionSize: slot.attachment && slot.attachment.region ? {
                     width: slot.attachment.region.width || 0,
                     height: slot.attachment.region.height || 0,
@@ -1254,7 +1360,7 @@ try {
                     u2: slot.attachment.region.u2 || 0,
                     v2: slot.attachment.region.v2 || 0,
                   } : null,
-                  page: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.name || '',
+                  pageLoaded: Boolean(slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.texture),
                   image: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.texture && slot.attachment.region.page.texture._image
                     ? {
                         width: slot.attachment.region.page.texture._image.naturalWidth || slot.attachment.region.page.texture._image.width || 0,
@@ -1265,22 +1371,11 @@ try {
                   attachmentColor: slot.attachment && slot.attachment.color
                     ? { r: slot.attachment.color.r, g: slot.attachment.color.g, b: slot.attachment.color.b, a: slot.attachment.color.a }
                     : null,
-                  worldVertices: (() => {
-                    try {
-                      if (!slot.attachment || !slot.attachment.computeWorldVertices) return [];
-                      const vertices = new Float32Array(8);
-                      slot.attachment.computeWorldVertices(slot, vertices, 0, 2);
-                      return Array.from(vertices);
-                    } catch { return []; }
-                  })(),
+                  worldVertices: computeSpineAttachmentWorldVertices(slot.attachment, slot),
                   bone: slot.bone && slot.bone.data && slot.bone.data.name || '',
-                }))
+                }) : null).filter(Boolean)
               : [],
-            bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
-            bones: skeleton && Array.isArray(skeleton.bones)
-              ? skeleton.bones.filter(bone => ['wolf', 'head', 'body', 'fence'].includes(bone.data && bone.data.name))
-                  .map(bone => ({ name: bone.data.name, x: bone.worldX, y: bone.worldY, scaleX: bone.worldScaleX, scaleY: bone.worldScaleY }))
-              : [],
+            ...window.__summarizeSpineRuntimeSkeleton(skeleton),
             atlasPages,
             assetErrors: p && p.assetManager && p.assetManager.getErrors ? p.assetManager.getErrors() : [],
             gl: p && p.context && p.context.gl ? {
@@ -1297,7 +1392,20 @@ try {
             configuredViewport: p && p.config ? p.config.viewport : null,
           };
         }).catch(error => ({ diagnosticError: String(error && error.message || error) }));
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(50);
+        runtimeDiagnostics.playerReadySnapshot =
+          runtimeDiagnostics.playerReadySnapshot || playerReadySnapshotFromNode;
+        runtimeDiagnostics.playerReadySnapshotGeneration = playerReadySnapshotGeneration;
+        runtimeDiagnostics.currentDocumentGeneration = currentDocumentGeneration;
+        runtimeDiagnostics.pageLifecycle = {
+          ...pageLifecycle,
+          pageClosed: page.isClosed(),
+          contextPageCount: context.pages().length,
+        };
+        runtimeDiagnostics.readySnapshotCurrentDocument =
+          Boolean(playerReadySnapshotFromNode) &&
+          playerReadySnapshotGeneration === currentDocumentGeneration &&
+          playerReadySnapshotNavigationCount === pageLifecycle.mainFrameNavigationCount;
         console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(runtimeDiagnostics)));
         lastCaptureError = 'No source animation produced visible changing frames';
         console.error('NO_VISIBLE_MOVING_SOURCE_TRACK');
@@ -1332,6 +1440,96 @@ try {
     // original source defaultAnimation remains untouched in the index.
     console.error(`Skin ${label}: frame peak=${framePeak}, canvas=${canvasWidth}x${canvasHeight}, duration=${animDuration}s`);
     if (framePeak < FRAME_PEAK_MIN) {
+      // The selected track exists but produces no visible pixels. Capture the
+      // same structural snapshot as the no-moving-track path so this failure
+      // class cannot silently omit the geometry/viewport evidence.
+      const visibilityDiagnostics = await page.evaluate(() => {
+        const p = window.__exportPlayer;
+        const skeleton = p && p.skeleton;
+        const offset = { x: 0, y: 0 }, size = { x: 0, y: 0 };
+        try {
+          skeleton && skeleton.updateWorldTransform && skeleton.updateWorldTransform();
+          skeleton && skeleton.getBounds && skeleton.getBounds(offset, size);
+        } catch {}
+        const attachedSlots = skeleton && Array.isArray(skeleton.slots)
+          ? skeleton.slots.map((slot, slotIndex) => {
+              if (!slot || !slot.attachment) return null;
+              const attachment = slot.attachment;
+              const vertices = [];
+              try {
+                if (window.spine && window.spine.RegionAttachment &&
+                    attachment instanceof window.spine.RegionAttachment) {
+                  const world = new Float32Array(8);
+                  attachment.computeWorldVertices(slot.bone || slot, world, 0, 2);
+                  vertices.push(...world);
+                } else if (typeof attachment.computeWorldVertices === 'function' &&
+                    Number.isInteger(attachment.worldVerticesLength)) {
+                  const world = new Float32Array(attachment.worldVerticesLength);
+                  attachment.computeWorldVertices(slot, 0, world.length, world, 0, 2);
+                  vertices.push(...world);
+                }
+              } catch {}
+              const region = attachment.region || null;
+              const page = region && region.page || null;
+              const image = page && page.texture && page.texture._image || null;
+              return {
+                slotIndex,
+                attachmentType: window.spine && window.spine.MeshAttachment && attachment instanceof window.spine.MeshAttachment
+                  ? 'mesh'
+                  : window.spine && window.spine.RegionAttachment && attachment instanceof window.spine.RegionAttachment
+                    ? 'region' : Number.isInteger(attachment.worldVerticesLength) ? 'vertex' : 'other',
+                attachmentSize: { width: attachment.width || 0, height: attachment.height || 0 },
+                regionUV: region ? { u: region.u || 0, v: region.v || 0, u2: region.u2 || 0, v2: region.v2 || 0 } : null,
+                regionSize: region ? { width: region.width || 0, height: region.height || 0,
+                  originalWidth: region.originalWidth || 0, originalHeight: region.originalHeight || 0 } : null,
+                pageLoaded: Boolean(page && page.texture),
+                image: image ? { width: image.naturalWidth || image.width || 0, height: image.naturalHeight || image.height || 0 } : null,
+                slotColor: slot.color ? { a: slot.color.a } : null,
+                attachmentColor: attachment.color ? { a: attachment.color.a } : null,
+                worldVertices: vertices,
+              };
+            }).filter(Boolean) : [];
+        const bones = skeleton && Array.isArray(skeleton.bones)
+          ? skeleton.bones.map(bone => ({ x: bone.worldX, y: bone.worldY,
+              scaleX: bone.a, scaleY: bone.d })) : [];
+        let atlasPages = [];
+        try {
+          const atlas = p && p.assetManager && p.config && p.config.atlasUrl
+            ? p.assetManager.require(p.config.atlasUrl) : null;
+          atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
+            textureLoaded: Boolean(page.texture),
+            textureWidth: page.texture && page.texture._image
+              ? page.texture._image.naturalWidth || page.texture._image.width || 0 : 0,
+            textureHeight: page.texture && page.texture._image
+              ? page.texture._image.naturalHeight || page.texture._image.height || 0 : 0,
+          })) : [];
+        } catch {}
+        const track = p && p.animationState && p.animationState.getCurrent(0);
+        return {
+          selectedAnimation: window.__selectedAnimation || '',
+          trackAnimation: track && track.animation && track.animation.name || '',
+          trackTime: track && Number(track.trackTime) || 0,
+          defaultSkin: skeleton && skeleton.data && skeleton.data.defaultSkin ? 'present' : '',
+          skinNames: window.__skinNames || [],
+          activeSkin: skeleton && skeleton.skin ? 'present' : '',
+          bounds: { x: offset.x, y: offset.y, width: size.x, height: size.y },
+          attachedSlots, bones, atlasPages,
+          // Include the exact Spine 3.8 Bone matrix/local-transform snapshot in
+          // the visibility-failure path too. The no-moving-track path already
+          // uses this helper; omitting it here hid the actual cause of NaN
+          // attachment vertices behind a list of world positions only.
+          ...window.__summarizeSpineRuntimeSkeleton(skeleton),
+          gl: p && p.context && p.context.gl ? {
+            error: p.context.gl.getError(), contextLost: p.context.gl.isContextLost()
+          } : null,
+          canvas: p && p.canvas ? { width: p.canvas.width, height: p.canvas.height } : null,
+          viewport: p && p.currentViewport ? {
+            x: p.currentViewport.x, y: p.currentViewport.y,
+            width: p.currentViewport.width, height: p.currentViewport.height
+          } : null,
+        };
+      }).catch(() => ({ diagnosticCaptureFailed: true }));
+      console.error('SPINE_RUNTIME_DIAGNOSTICS=' + JSON.stringify(sanitizeRuntimeDiagnostics(visibilityDiagnostics)));
       lastCaptureError = 'No visible pixels from the selected source skin';
       console.error('NO_VISIBLE_SPINE_FRAME');
       continue;
