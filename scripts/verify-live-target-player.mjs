@@ -6,6 +6,7 @@ const site = process.env.SITE || 'https://spine-link.vercel.app';
 const projectId = 'Spine-animation-2026-11-18T16-53-44-355Z';
 const assetPrefix = '/assets/library_02/' + projectId + '/';
 const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined,
   headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'],
 });
