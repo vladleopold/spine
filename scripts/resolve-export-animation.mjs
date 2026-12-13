@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import { entryForUpload } from './resolve-library.mjs';
-import { resolveAnimationIndex } from './lib/spine-export-matrix.mjs';
+import { readSourceAnimationNames, resolveAnimationIndex } from './lib/spine-export-matrix.mjs';
 import { escapeWorkflowCommandValue } from './lib/export-log-redaction.mjs';
 
 const uploadId = String(process.env.UPLOAD_ID || '');
 const indexValue = process.env.ANIMATION_INDEX;
 const found = uploadId ? entryForUpload(process.cwd(), uploadId) : null;
 const selection = found
-  ? resolveAnimationIndex(found.entry, indexValue)
+  ? resolveAnimationIndex(found.entry, indexValue, readSourceAnimationNames(process.cwd(), found.entry))
   : { status: 'blocked', reason: 'upload-not-found' };
 
 if (selection.status !== 'ready') {
