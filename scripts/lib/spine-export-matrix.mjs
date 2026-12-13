@@ -22,7 +22,7 @@ export function readSourceAnimationNames(repoRoot, entry) {
     : [];
   const skeletonName = path.basename(String(entry.skeleton || entry.skeletonFile || ''));
   const candidates = files
-    .filter((file) => /\\.json$/i.test(file))
+    .filter((file) => /\.json$/i.test(file))
     .sort((a, b) => Number(path.basename(b) === skeletonName) - Number(path.basename(a) === skeletonName));
 
   for (const relativeFile of candidates) {
