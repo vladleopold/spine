@@ -53,6 +53,8 @@ jobs:
         run: node scripts/test-game-camera.mjs
       - name: Test configured preview skin selection
         run: node scripts/test-preview-visibility-recovery.mjs
+      - name: Test real-time WebGL canvas frame capture
+        run: node scripts/test-canvas-frame-capture.mjs
       - name: Test SpinePlayer animation viewport updates
         run: node scripts/test-player-animation-viewport.mjs
       - name: Validate exact animation and pinned runtime selection
