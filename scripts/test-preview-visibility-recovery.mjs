@@ -137,3 +137,10 @@ assert.match(source,/const useInitialDefaultPage = skinIndex === 0 && skin === n
   'only the initial null candidate may reuse the preloaded runtime-default page');
 assert.match(source,/if \(!useInitialDefaultPage\) \{[\s\S]*?page\.setContent\(buildCaptureHtml\(skin\),/,
   'configured string and composite skin candidates must each build their own player page');
+
+assert.match(source,/window\\.__runtimeSkinDiscovery = \\{/,
+  'binary Spine runtime skin discovery records the actual runtime data shape');
+assert.match(source,/SPINE_RUNTIME_SKIN_DISCOVERY=/,
+  'the selected binary runtime skin inventory is emitted for failed preview diagnosis');
+assert.match(source,/skinCount:/,
+  'runtime skin discovery reports a bounded skin count rather than silently assuming default skin');

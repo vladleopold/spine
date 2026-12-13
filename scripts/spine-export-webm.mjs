@@ -733,6 +733,17 @@ ${skinLine}    showLoading: false,
       var runtimeSkins = runtimeData && runtimeData.skins;
       window.__skinNames = Array.isArray(runtimeSkins) ? runtimeSkins.map(function(s) { return s && s.name; }).filter(Boolean) : (runtimeSkins && typeof runtimeSkins === 'object' ? Object.keys(runtimeSkins) : []);
       window.__defaultSkinName = runtimeData && runtimeData.defaultSkin && runtimeData.defaultSkin.name ? runtimeData.defaultSkin.name : '';
+      var runtimeSkinEntries = Array.isArray(runtimeSkins) ? runtimeSkins : (runtimeSkins && typeof runtimeSkins === 'object' ? Object.values(runtimeSkins) : []);
+      window.__runtimeSkinDiscovery = {
+        runtimeDataKeys: runtimeData ? Object.keys(runtimeData).slice(0, 48) : [],
+        skinsType: Array.isArray(runtimeSkins) ? 'array' : (runtimeSkins === null ? 'null' : typeof runtimeSkins),
+        skinCount: runtimeSkinEntries.length,
+        skinNames: runtimeSkinEntries.map(function(s) { return s && (s.name || (s.data && s.data.name)) || ''; }).filter(Boolean).slice(0, 24),
+        defaultSkinName: window.__defaultSkinName,
+        defaultSkinAttachmentCount: runtimeData && runtimeData.defaultSkin && Array.isArray(runtimeData.defaultSkin.attachments) ? runtimeData.defaultSkin.attachments.length : null,
+        skeletonDataAvailable: Boolean(player.skeleton && player.skeleton.data),
+        legacySkeletonDataAvailable: Boolean(player.skeletonData)
+      };
       // Explicit modular preview stacks combine base/head, body, and outfit
       // skins into one runtime Skin. This is opt-in per upload via config.json.
       var runtimeSkeleton = player.skeleton;
@@ -1014,6 +1025,8 @@ try {
   const defaultCaptureError = defaultReady
     ? await page.evaluate(() => window.__captureError || null)
     : 'Timed out waiting for player ready';
+  const runtimeSkinDiscovery = await page.evaluate(() => window.__runtimeSkinDiscovery || {});
+  console.error('SPINE_RUNTIME_SKIN_DISCOVERY=' + JSON.stringify(runtimeSkinDiscovery));
   if (!defaultCaptureError) {
     const runtimeSkinNames = await page.evaluate(() => ({ names: window.__skinNames || [], defaultName: window.__defaultSkinName || '' }));
     // Older Spine runtimes may omit named skins from runtime metadata.
