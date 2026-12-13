@@ -138,7 +138,7 @@ assert.match(source,/const useInitialDefaultPage = skinIndex === 0 && skin === n
 assert.match(source,/if \(!useInitialDefaultPage\) \{[\s\S]*?page\.setContent\(buildCaptureHtml\(skin\),/,
   'configured string and composite skin candidates must each build their own player page');
 
-assert.match(source,/window\\.__runtimeSkinDiscovery = \\{/,
+assert.ok(source.includes('window.__runtimeSkinDiscovery = {'),
   'binary Spine runtime skin discovery records the actual runtime data shape');
 assert.match(source,/SPINE_RUNTIME_SKIN_DISCOVERY=/,
   'the selected binary runtime skin inventory is emitted for failed preview diagnosis');
