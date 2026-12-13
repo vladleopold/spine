@@ -42,6 +42,7 @@ on:
       - scripts/test-render-work-blocked-states.mjs
       - scripts/test-repair-last-ten-previews.mjs
       - scripts/test-preview-log-privacy.mjs
+      - scripts/test-spine-export-full-artifacts.mjs
       - '.github/workflows/spine-export-all.yml'
       - '.github/workflows/repair-last-ten-previews.yml'
       - '.github/workflows/repair-latest-twenty-previews.yml'
@@ -76,6 +77,7 @@ on:
       - scripts/test-render-work-blocked-states.mjs
       - scripts/test-repair-last-ten-previews.mjs
       - scripts/test-preview-log-privacy.mjs
+      - scripts/test-spine-export-full-artifacts.mjs
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  STAGE 1 — Read index.json and produce the animation matrix
@@ -133,6 +135,7 @@ jobs:
           node --check scripts/mask-preview-manifest.mjs
           node --check scripts/lib/preview-manifest-redaction.mjs
           node scripts/test-spine-export-matrix.mjs
+          node scripts/test-spine-export-full-artifacts.mjs
           node scripts/test-preview-log-privacy.mjs
           node scripts/test-public-ubuntu-workflows.mjs
           node --test scripts/test-library01-preview-index.mjs
@@ -429,46 +432,9 @@ jobs:
           echo "$SAFE" > "$DIR/safe-name.txt"
           echo "type=alpha" > "$DIR/export-type.txt"
 
-          # From each transparent WebM the site also offers MOV (ProRes 4444,
-          # keeps the alpha), GIF (palette-based) and a PNG sequence (one PNG
-          # per frame, keeps the alpha). All three are derived from the alpha
-          # WebM so they carry the same transparency and the same 3-quality
-          # ladder as the WebM itself.
-          for suffix in "" "-medium" "-low"; do
-            SRC="$DIR/${UPLOAD_ID}-anim-${SAFE}-alpha${suffix}.webm"
-            [ -f "$SRC" ] || continue
-
-            # MOV with alpha — prores_ks in yuva444p preserves transparency.
-            # Non-critical: a single missing format must not fail the whole
-            # alpha export, otherwise the animation would lose every derived
-            # file (MOV/GIF/PNG) for all three quality levels.
-            ffmpeg -y -v error -c:v libvpx-vp9 -i "$SRC"               -c:v prores_ks -profile:v 4 -pix_fmt yuva444p10le               "$DIR/${UPLOAD_ID}-anim-${SAFE}-alpha${suffix}.mov" || exit 1
-
-            # GIF — two-pass palette. The alpha channel of the source is
-            # folded into the 1-bit transparency of the GIF.
-            # Guarded for sub-2-frame clips: the palette filter dies on inputs
-            # with fewer than 2 frames, so a 1-frame animation is skipped
-            # instead of taking the whole job down.
-            FRAMES=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$SRC" 2>/dev/null || echo 0)
-            if [ "${FRAMES:-0}" -ge 2 ] 2>/dev/null; then
-              ffmpeg -y -v error -c:v libvpx-vp9 -i "$SRC"               -vf "fps=15,split[s0][p1];[s0]palettegen=stats_mode=diff[p];[p1][p]paletteuse"               "$DIR/${UPLOAD_ID}-anim-${SAFE}-alpha${suffix}.gif" || exit 1
-            else
-              echo "Skipping GIF for suffix: $suffix (only ${FRAMES:-0} frames)"
-            fi
-
-            # PNG sequence — one PNG per frame, alpha channel kept, packed
-            # into a single zip so it ships as one downloadable file.
-            TMPDIR="$DIR/pngseq${suffix//-/}"
-            mkdir -p "$TMPDIR"
-            ffmpeg -y -v error -c:v libvpx-vp9 -i "$SRC" -vsync vfr "$TMPDIR/frame-%04d.png" || echo "PNG sequence failed for suffix: $suffix (non-critical)"
-            if [ -d "$TMPDIR" ] && [ "$(ls -A "$TMPDIR" 2>/dev/null)" ]; then
-              (cd "$TMPDIR" && zip -q -j "../${UPLOAD_ID}-anim-${SAFE}-alpha${suffix}.png.zip" ./*.png) || exit 1
-              rm -rf "$TMPDIR"
-            else
-              rm -rf "$TMPDIR"
-              echo "No PNG frames for suffix: $suffix"
-            fi
-          done
+          # Publish compact alpha WebM renditions only. MOV/GIF/PNG-sequence
+          # derivatives multiply storage and make the Git commit impractical.
+          # The original alpha WebM remains downloadable and preserves transparency.
 
           echo "ARTIFACT_FILE_COUNT=$(find "$DIR" -maxdepth 1 -type f | wc -l)"
 
@@ -647,15 +613,6 @@ jobs:
                   else if (file === prefix + 'alpha.webm') allAnimPreviews[animName].webmAlpha = url;
                   else if (file === prefix + 'alpha-medium.webm') allAnimPreviews[animName].webmAlphaMedium = url;
                   else if (file === prefix + 'alpha-low.webm') allAnimPreviews[animName].webmAlphaLow = url;
-                  else if (file === prefix + 'alpha.mov') allAnimPreviews[animName].movAlpha = url;
-                  else if (file === prefix + 'alpha-medium.mov') allAnimPreviews[animName].movAlphaMedium = url;
-                  else if (file === prefix + 'alpha-low.mov') allAnimPreviews[animName].movAlphaLow = url;
-                  else if (file === prefix + 'alpha.gif') allAnimPreviews[animName].gifAlpha = url;
-                  else if (file === prefix + 'alpha-medium.gif') allAnimPreviews[animName].gifAlphaMedium = url;
-                  else if (file === prefix + 'alpha-low.gif') allAnimPreviews[animName].gifAlphaLow = url;
-                  else if (file === prefix + 'alpha.png.zip') allAnimPreviews[animName].pngAlpha = url;
-                  else if (file === prefix + 'alpha-medium.png.zip') allAnimPreviews[animName].pngAlphaMedium = url;
-                  else if (file === prefix + 'alpha-low.png.zip') allAnimPreviews[animName].pngAlphaLow = url;
                 }
               }
             }
