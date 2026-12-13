@@ -93,10 +93,10 @@ function firstString(...values) {
   return values.find((value) => typeof value === 'string' && value.trim().length > 0)?.trim() || '';
 }
 
-function selectPlayablePreviewAnimation(entry, allAnimationPreviews) {
-  const animations = Array.isArray(entry?.animations)
-    ? entry.animations
-    : Object.keys(allAnimationPreviews);
+function selectPlayablePreviewAnimation(entry, allAnimationPreviews, sourceAnimationNames = null) {
+  const animations = Array.isArray(sourceAnimationNames)
+    ? sourceAnimationNames
+    : Array.isArray(entry?.animations) ? entry.animations : Object.keys(allAnimationPreviews);
   const candidates = [
     entry?.previewAnimation,
     entry?.defaultAnimation,
@@ -120,14 +120,16 @@ function selectPlayablePreviewAnimation(entry, allAnimationPreviews) {
   return null;
 }
 
-export function mergeFullExportMetadata(entry, previews, generatedAt) {
+export function mergeFullExportMetadata(entry, previews, generatedAt, sourceAnimationNames = null) {
   const allAnimationPreviews = {
     ...(entry?.allAnimationPreviews && typeof entry.allAnimationPreviews === 'object'
       ? entry.allAnimationPreviews
       : {}),
     ...(previews && typeof previews === 'object' ? previews : {}),
   };
-  const animations = Array.isArray(entry?.animations) ? entry.animations : [];
+  const animations = Array.isArray(sourceAnimationNames)
+    ? sourceAnimationNames
+    : Array.isArray(entry?.animations) ? entry.animations : [];
   const hasExports = animations.length > 0 && animations.every((name) =>
     REQUIRED_FULL_EXPORT_KEYS.every((key) =>
       typeof allAnimationPreviews[name]?.[key] === 'string' &&
@@ -139,9 +141,10 @@ export function mergeFullExportMetadata(entry, previews, generatedAt) {
   // work-level video preview is a separate selection and must be long enough
   // to produce a useful playable clip; prefer an existing valid preview,
   // then the player default, then source animation order.
-  const playable = selectPlayablePreviewAnimation(entry, allAnimationPreviews);
+  const playable = selectPlayablePreviewAnimation(entry, allAnimationPreviews, animations);
   const next = {
     ...entry,
+    ...(Array.isArray(sourceAnimationNames) ? { animations: sourceAnimationNames } : {}),
     allAnimationPreviews,
     fullExportStatus: hasExports ? 'ready' : 'partial',
     fullExportGeneratedAt: generatedAt,
