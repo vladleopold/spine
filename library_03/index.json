@@ -3207,11 +3207,14 @@
     "files": [
       "Serona.sprite.attack_chengui.atlas",
       "Serona.sprite.attack_chengui.png",
-      "Serona.sprite.attack_chengui.skel"
+      "Serona.sprite.attack_chengui.skel",
+      "Serona.sprite.attack_chengui.json"
     ],
-    "skeleton": "Serona.sprite.attack_chengui.skel",
-    "animations": [],
-    "defaultAnimation": "__SPINE_AUTO__",
+    "skeleton": "Serona.sprite.attack_chengui.json",
+    "animations": [
+      "attack_chengui"
+    ],
+    "defaultAnimation": "attack_chengui",
     "atlas": "Serona.sprite.attack_chengui.atlas",
     "textures": [
       "Serona.sprite.attack_chengui.png"
@@ -3220,14 +3223,7 @@
     "ownerAnonId": "anon_st673w2m_vuweu1ifv1",
     "webmStatus": "blocked-missing-source",
     "dispatchStatus": "pending",
-    "previewStatus": "blocked",
-    "previewBlockedAnimation": "__SPINE_AUTO__",
-    "previewBlockedSourceFingerprint": "c3e94cb5f3378da3b5dbbd4880c83a0e230fd9d57721b1e1369bbf06f08825f9",
-    "previewBlockedSkin": "",
-    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
-    "previewBlockedAt": "2026-12-01T15:48:12.770Z",
-    "previewError": "Incomplete skeleton, atlas page, or texture bundle",
-    "lastPreviewRetryError": ""
+    "previewStatus": "pending"
   },
   {
     "id": "Spine-animation-2026-12-01T15-44-58-860Z",
