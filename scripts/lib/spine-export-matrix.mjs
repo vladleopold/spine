@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const REQUIRED_FULL_EXPORT_KEYS = Object.freeze(
-  ['webmPreview', 'mp4Preview', 'movAlpha', 'gifAlpha', 'pngAlpha']
+  ['webmPreview', 'mp4Preview', 'webmAlpha']
     .flatMap((key) => ['', 'Medium', 'Low'].map((suffix) => key + suffix)),
 );
 

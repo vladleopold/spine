@@ -339,3 +339,35 @@ assert.ok(validationJob.includes('SKIP_LIBRARY01_INDEX_REBUILD_UNRELATED_PUSH'),
   'unrelated pushes must skip the historical index regeneration check');
 
 console.log('PASS full-export matrix uses numeric indexes and preserves the exact selected animation');
+
+// Compact full exports require three opaque renditions and three transparent
+// WebM renditions; legacy MOV/GIF/PNG-sequence derivatives are not generated.
+const compactExportKeys = [
+  'webmPreview', 'webmPreviewMedium', 'webmPreviewLow',
+  'mp4Preview', 'mp4PreviewMedium', 'mp4PreviewLow',
+  'webmAlpha', 'webmAlphaMedium', 'webmAlphaLow',
+];
+const compactPreview = (prefix) => Object.fromEntries(
+  compactExportKeys.map((key) => [key, `/${prefix}-${key}`]),
+);
+const compactFullExport = mergeFullExportMetadata({
+  ...source,
+  animations: ['walk', 'idle'],
+  defaultAnimation: 'walk',
+}, {
+  walk: { ...compactPreview('walk'), previewDuration: 3 },
+  idle: { ...compactPreview('idle'), previewDuration: 2.5 },
+}, '2026-12-13T00:00:00.000Z');
+assert.equal(compactFullExport.fullExportStatus, 'ready',
+  'all opaque and transparent WebM renditions must complete a compact full export without legacy MOV/GIF/PNG derivatives');
+assert.equal(compactFullExport.allAnimationPreviews.walk.movAlpha, undefined);
+assert.equal(compactFullExport.allAnimationPreviews.walk.gifAlpha, undefined);
+assert.equal(compactFullExport.allAnimationPreviews.walk.pngAlpha, undefined);
+const incompleteCompactExport = mergeFullExportMetadata({
+  ...source,
+  animations: ['walk'],
+}, {
+  walk: { ...compactPreview('walk'), webmAlphaLow: undefined, previewDuration: 3 },
+}, '2026-12-13T00:00:00.000Z');
+assert.equal(incompleteCompactExport.fullExportStatus, 'partial',
+  'a missing transparent low-quality rendition must keep the full export partial');
