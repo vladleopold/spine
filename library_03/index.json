@@ -479,10 +479,12 @@
     "skeleton": "bass_machine.json",
     "animations": [
       "Idle",
+      "Mute",
       "Sing_EM_1",
       "Sing_EM_2",
       "Sing_GM_1",
-      "Sing_GM_2"
+      "Sing_GM_2",
+      "Sleep"
     ],
     "defaultAnimation": "Idle",
     "atlas": "bass_machine.atlas",
@@ -549,27 +551,6 @@
           "medium": 1088,
           "low": 544
         },
-        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.mp4",
-        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.webm",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.webp",
-        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.mp4",
-        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.webm",
-        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.webp",
-        "mp4Preview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.mp4",
-        "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.webp",
-        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha-low.webm",
-        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha-medium.webm",
-        "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha.webm"
-      },
-      "Sing_EM_2": {
-        "previewDuration": 10.666667,
-        "previewFrameCount": 161,
-        "qualityWidths": {
-          "high": 1648,
-          "medium": 1088,
-          "low": 544
-        },
         "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-2/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-2-preview-low.mp4",
         "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-2/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-2-preview-low.webm",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-2/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-2-preview-low.webp",
@@ -583,9 +564,9 @@
         "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-2/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-2-alpha-medium.webm",
         "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-2/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-2-alpha.webm"
       },
-      "Sing_GM_1": {
-        "previewDuration": 7.933333,
-        "previewFrameCount": 119,
+      "Sing_EM_2": {
+        "previewDuration": 10.666667,
+        "previewFrameCount": 161,
         "qualityWidths": {
           "high": 1648,
           "medium": 1088,
@@ -604,7 +585,7 @@
         "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-3/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-3-alpha-medium.webm",
         "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-3/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-3-alpha.webm"
       },
-      "Sing_GM_2": {
+      "Sing_GM_1": {
         "previewDuration": 7.933333,
         "previewFrameCount": 119,
         "qualityWidths": {
@@ -624,10 +605,73 @@
         "webmAlphaLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-4/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-4-alpha-low.webm",
         "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-4/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-4-alpha-medium.webm",
         "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-4/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-4-alpha.webm"
+      },
+      "Sing_GM_2": {
+        "previewDuration": 7.933333,
+        "previewFrameCount": 119,
+        "qualityWidths": {
+          "high": 1648,
+          "medium": 1088,
+          "low": 544
+        },
+        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-low.mp4",
+        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-low.webm",
+        "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-low.webp",
+        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-medium.mp4",
+        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-medium.webm",
+        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview-medium.webp",
+        "mp4Preview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview.mp4",
+        "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview.webm",
+        "webpPoster": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-preview.webp",
+        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-alpha-low.webm",
+        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-alpha-medium.webm",
+        "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-5/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-5-alpha.webm"
+      },
+      "Mute": {
+        "previewDuration": 2.666667,
+        "previewFrameCount": 41,
+        "qualityWidths": {
+          "high": 1648,
+          "medium": 1088,
+          "low": 544
+        },
+        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.mp4",
+        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.webm",
+        "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-low.webp",
+        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.mp4",
+        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.webm",
+        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview-medium.webp",
+        "mp4Preview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.mp4",
+        "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.webm",
+        "webpPoster": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-preview.webp",
+        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha-low.webm",
+        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha-medium.webm",
+        "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-1/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-1-alpha.webm"
+      },
+      "Sleep": {
+        "previewDuration": 2.666667,
+        "previewFrameCount": 41,
+        "qualityWidths": {
+          "high": 1648,
+          "medium": 1088,
+          "low": 544
+        },
+        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-low.mp4",
+        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-low.webm",
+        "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-low.webp",
+        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-medium.mp4",
+        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-medium.webm",
+        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview-medium.webp",
+        "mp4Preview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview.mp4",
+        "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview.webm",
+        "webpPoster": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-preview.webp",
+        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-alpha-low.webm",
+        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-alpha-medium.webm",
+        "webmAlpha": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-6/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-6-alpha.webm"
       }
     },
     "fullExportStatus": "ready",
-    "fullExportGeneratedAt": "2026-12-13T02:03:58.368Z",
+    "fullExportGeneratedAt": "2026-12-13T02:27:32.479Z",
     "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-0/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-0-preview.webm",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-0/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-0-preview-medium.webm",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/animations/animation-0/bass_machine-2026-12-12T03-07-02-144Z-anim-animation-0-preview-low.webm",
