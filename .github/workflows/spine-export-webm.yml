@@ -83,6 +83,8 @@ jobs:
           export PATH="$RUNNER_TEMP/ffmpeg-bin:$PATH"
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
+      - name: Verify live Spine-Link 4.1.11 binary playback for the repaired target
+        run: node scripts/verify-live-target-player.mjs
       - name: Test transparent WebP poster fidelity
         run: node scripts/test-first-frame-poster.mjs
       - name: Test render command timeouts
