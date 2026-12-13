@@ -144,3 +144,6 @@ assert.match(source,/SPINE_RUNTIME_SKIN_DISCOVERY=/,
   'the selected binary runtime skin inventory is emitted for failed preview diagnosis');
 assert.match(source,/skinCount:/,
   'runtime skin discovery reports a bounded skin count rather than silently assuming default skin');
+
+assert.ok(source.includes('SPINE_RUNTIME_VISUAL_DIAGNOSTICS='),
+  'binary Spine preview diagnosis reports active skin, attached slots and loaded atlas pages');

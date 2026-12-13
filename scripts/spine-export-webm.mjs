@@ -1027,6 +1027,42 @@ try {
     : 'Timed out waiting for player ready';
   const runtimeSkinDiscovery = await page.evaluate(() => window.__runtimeSkinDiscovery || {});
   console.error('SPINE_RUNTIME_SKIN_DISCOVERY=' + JSON.stringify(runtimeSkinDiscovery));
+  const runtimeVisualDiscovery = await page.evaluate(() => {
+    const p = window.__exportPlayer;
+    const skeleton = p && p.skeleton;
+    const data = skeleton && skeleton.data || p && p.skeletonData;
+    const slots = skeleton && Array.isArray(skeleton.slots) ? skeleton.slots : [];
+    const attached = slots.filter(slot => slot && slot.attachment);
+    let atlasPages = [];
+    try {
+      const atlas = p && p.assetManager && p.config && p.config.atlasUrl ? p.assetManager.require(p.config.atlasUrl) : null;
+      atlasPages = atlas && Array.isArray(atlas.pages) ? atlas.pages.map(page => ({
+        name: page.name || '',
+        width: page.width || 0,
+        height: page.height || 0,
+        textureLoaded: Boolean(page.texture),
+        imageWidth: page.texture && page.texture._image ? (page.texture._image.naturalWidth || page.texture._image.width || 0) : 0,
+        imageHeight: page.texture && page.texture._image ? (page.texture._image.naturalHeight || page.texture._image.height || 0) : 0
+      })) : [];
+    } catch (error) {
+      atlasPages = [{ error: String(error && error.message || error) }];
+    }
+    return {
+      activeSkin: skeleton && skeleton.skin && skeleton.skin.name || '',
+      defaultSkin: data && data.defaultSkin && data.defaultSkin.name || '',
+      slotCount: slots.length,
+      attachedSlotCount: attached.length,
+      attachmentSamples: attached.slice(0, 16).map(slot => ({
+        slot: slot.data && slot.data.name || '',
+        attachment: slot.attachment && slot.attachment.name || '',
+        region: slot.attachment && slot.attachment.region && slot.attachment.region.name || '',
+        page: slot.attachment && slot.attachment.region && slot.attachment.region.page && slot.attachment.region.page.name || '',
+        bone: slot.bone && slot.bone.data && slot.bone.data.name || ''
+      })),
+      atlasPages
+    };
+  });
+  console.error('SPINE_RUNTIME_VISUAL_DIAGNOSTICS=' + JSON.stringify(runtimeVisualDiscovery));
   if (!defaultCaptureError) {
     const runtimeSkinNames = await page.evaluate(() => ({ names: window.__skinNames || [], defaultName: window.__defaultSkinName || '' }));
     // Older Spine runtimes may omit named skins from runtime metadata.
