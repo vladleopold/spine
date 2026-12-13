@@ -476,33 +476,51 @@
       "export/bass_machine.png",
       "export/bass_machine_2.png"
     ],
-    "skeleton": "export/bass_machine.json",
+    "skeleton": "bass_machine.json",
     "animations": [
       "Idle",
-      "Mute",
       "Sing_EM_1",
       "Sing_EM_2",
       "Sing_GM_1",
-      "Sing_GM_2",
-      "Sleep"
+      "Sing_GM_2"
     ],
     "defaultAnimation": "Idle",
-    "atlas": "export/bass_machine.atlas",
+    "atlas": "bass_machine.atlas",
     "textures": [
-      "export/bass_machine.png",
-      "export/bass_machine_2.png"
+      "bass_machine.png",
+      "bass_machine_2.png"
     ],
     "sourceKind": "spine-project",
     "projectFile": "bass_machine.spine",
     "imagesRoot": "images",
     "conversionStatus": "ready",
-    "webmStatus": "pending",
+    "webmStatus": "ready",
     "publicOwnerId": "u_ad57bbbfb274a4161d10",
     "ownerAnonId": "anon_58o8vwgb_oemnafdn01",
-    "dispatchStatus": "pending",
+    "dispatchStatus": "rendered",
     "conversionError": "",
-    "previewStatus": "blocked",
-    "previewError": "Waiting for licensed Spine Editor 4.3.26 export after source-image restoration."
+    "previewStatus": "ready",
+    "previewError": "",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview-low.webm",
+    "webmPreviewPath": "library_03/bass_machine-2026-12-12T03-07-02-144Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/bass_machine-2026-12-12T03-07-02-144Z/preview-low.webp",
+    "previewWidth": 1648,
+    "previewHeight": 1736,
+    "previewDuration": 2.666667,
+    "previewFrameCount": 41,
+    "qualityWidths": {
+      "high": 1648,
+      "medium": 1088,
+      "low": 544
+    },
+    "previewAnimation": "Idle",
+    "webmGeneratedAt": "2026-12-13T00:52:44.413Z",
+    "previewUpdatedAt": "2026-12-13T00:52:57.132Z"
   },
   {
     "id": "bass_machine-2026-12-12T03-03-44-589Z",
