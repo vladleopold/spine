@@ -43,7 +43,7 @@ const args = {
   branch: 'main',
   githubToken: '',
   sanitizeSkel: false,
-  fps: 30,
+  fps: 60,
   alpha: false,
   allowVisibleTrackFallback: false,
 };
