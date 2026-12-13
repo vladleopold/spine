@@ -56,11 +56,10 @@
     ],
     "uploadedAt": "2026-12-13T02:53:36.511Z",
     "previewPath": "library_03/licensed-e2e-2026-12-13T02-53-31-645Z",
-    "webmStatus": "pending",
-    "skeleton": "export/spineboy-ess.json",
-    "atlas": "export/spineboy-ess.atlas",
+    "webmStatus": "ready",
+    "skeleton": "spineboy-ess.json",
+    "atlas": "spineboy-ess.atlas",
     "animations": [
-      "aim",
       "death",
       "hit",
       "idle",
@@ -71,12 +70,34 @@
     ],
     "publicOwnerId": "u_70a696ccd79290490dbd",
     "ownerAnonId": "anon_licensed_e2e_4e3ffadcff054d",
-    "dispatchStatus": "pending",
+    "dispatchStatus": "rendered",
     "conversionError": "",
     "textures": [
-      "export/spineboy-ess.png"
+      "spineboy-ess.png"
     ],
-    "defaultAnimation": "aim"
+    "defaultAnimation": "idle",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview-low.webm",
+    "webmPreviewPath": "library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-13T02-53-31-645Z/preview-low.webp",
+    "previewWidth": 602,
+    "previewHeight": 936,
+    "previewDuration": 1.6666666,
+    "previewFrameCount": 25,
+    "qualityWidths": {
+      "high": 602,
+      "medium": 396,
+      "low": 198
+    },
+    "previewAnimation": "idle",
+    "webmGeneratedAt": "2026-12-13T02:55:12.559Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-13T02:55:26.490Z"
   },
   {
     "id": "totalwin-2026-12-12T15-14-50-538Z",
