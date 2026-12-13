@@ -195,6 +195,7 @@ jobs:
           node scripts/test-repair-manifest-guard.mjs
           node scripts/test-preview-log-privacy.mjs
           node scripts/test-render-work-preview-frame-count.mjs
+          node scripts/test-preview-export-default-fps.mjs
           echo "LATEST50_INVENTORY_VALID"
       - uses: actions/upload-artifact@v4
         with:
