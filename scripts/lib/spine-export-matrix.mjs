@@ -1,14 +1,56 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 export const REQUIRED_FULL_EXPORT_KEYS = Object.freeze(
   ['webmPreview', 'mp4Preview', 'movAlpha', 'gifAlpha', 'pngAlpha']
     .flatMap((key) => ['', 'Medium', 'Low'].map((suffix) => key + suffix)),
 );
 
-export function buildAnimationIndexMatrix(entry) {
+export function readSourceAnimationNames(repoRoot, entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const uploadRelative = String(entry.previewPath || '');
+  if (!uploadRelative || path.isAbsolute(uploadRelative) || uploadRelative.split(/[\\/]/).includes('..')) {
+    return null;
+  }
+  const root = path.resolve(repoRoot);
+  const uploadDirectory = path.resolve(root, uploadRelative);
+  const relativeUpload = path.relative(root, uploadDirectory);
+  if (!relativeUpload || relativeUpload.startsWith('..') || path.isAbsolute(relativeUpload)) return null;
+
+  const files = Array.isArray(entry.files)
+    ? entry.files.map((file) => typeof file === 'string' ? file : file?.path).filter((file) => typeof file === 'string')
+    : [];
+  const skeletonName = path.basename(String(entry.skeleton || entry.skeletonFile || ''));
+  const candidates = files
+    .filter((file) => /\.json$/i.test(file))
+    .sort((a, b) => Number(path.basename(b) === skeletonName) - Number(path.basename(a) === skeletonName));
+
+  for (const relativeFile of candidates) {
+    if (path.isAbsolute(relativeFile) || relativeFile.split(/[\\/]/).includes('..')) continue;
+    const filePath = path.resolve(uploadDirectory, relativeFile);
+    const relativeFilePath = path.relative(uploadDirectory, filePath);
+    if (!relativeFilePath || relativeFilePath.startsWith('..') || path.isAbsolute(relativeFilePath)) continue;
+    try {
+      const skeleton = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (!Array.isArray(skeleton?.bones)) continue;
+      if (!skeleton.animations || typeof skeleton.animations !== 'object' || Array.isArray(skeleton.animations)) {
+        return [];
+      }
+      return Object.keys(skeleton.animations);
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+export function buildAnimationIndexMatrix(entry, sourceAnimationNames = null) {
   const hasSkeleton = /\.(json|skel)$/i.test(String(entry?.skeleton || ''));
   const hasAtlas = /\.atlas(?:\.txt)?$/i.test(String(entry?.atlas || ''));
   const hasTextures = Array.isArray(entry?.textures) &&
     entry.textures.some((file) => /\.(png|jpe?g|webp)$/i.test(String(file)));
-  const hasAnimations = Array.isArray(entry?.animations) && entry.animations.length > 0;
+  const animations = Array.isArray(sourceAnimationNames) ? sourceAnimationNames : entry?.animations;
+  const hasAnimations = Array.isArray(animations) && animations.length > 0;
 
   if (!entry || !hasSkeleton || !hasAtlas || !hasTextures || !hasAnimations) {
     return { matrix: [], hasItems: false, reason: 'missing-spine-assets-or-animations' };
@@ -17,17 +59,19 @@ export function buildAnimationIndexMatrix(entry) {
   // GitHub may suppress job outputs containing a secret-like animation name.
   // Keep the matrix numeric and resolve each exact name inside its worker.
   return {
-    matrix: entry.animations.map((_, index) => index),
+    matrix: animations.map((_, index) => index),
     hasItems: true,
   };
 }
 
-export function resolveAnimationIndex(entry, indexValue) {
+export function resolveAnimationIndex(entry, indexValue, sourceAnimationNames = null) {
   const validIndexValue = typeof indexValue === 'number'
     ? Number.isSafeInteger(indexValue)
     : typeof indexValue === 'string' && /^(?:0|[1-9]\d*)$/.test(indexValue);
   const index = typeof indexValue === 'number' ? indexValue : Number(indexValue);
-  const animations = Array.isArray(entry?.animations) ? entry.animations : [];
+  const animations = Array.isArray(sourceAnimationNames)
+    ? sourceAnimationNames
+    : Array.isArray(entry?.animations) ? entry.animations : [];
   if (!validIndexValue || index < 0 || index >= animations.length) {
     return { status: 'blocked', reason: 'animation-index-unavailable' };
   }

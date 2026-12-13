@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   buildAnimationIndexMatrix,
   mergeFullExportMetadata,
   resolveAnimationIndex,
+  readSourceAnimationNames,
 } from './lib/spine-export-matrix.mjs';
 import {collectSensitiveExportValues,escapeWorkflowCommandValue} from './lib/export-log-redaction.mjs';
 import { listCollectionFolders, readIndex } from './resolve-library.mjs';
@@ -46,6 +49,40 @@ const source = {
   animations: ['walk', 'idle'],
   defaultAnimation: 'Missing',
 };
+
+
+// A source JSON export is authoritative when index.json has stale animation metadata.
+const sourceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-source-matrix-'));
+try {
+  const uploadDirectory = path.join(sourceRoot, 'library_03', 'source-upload');
+  fs.mkdirSync(path.join(uploadDirectory, 'export'), { recursive: true });
+  const sourceAnimations = {
+    Idle: {}, Sing_EM_1: {}, Sing_EM_2: {}, Sing_GM_1: {},
+    Sing_GM_2: {}, Sleep: {}, Walk: {},
+  };
+  fs.writeFileSync(
+    path.join(uploadDirectory, 'export', 'bass_machine.json'),
+    JSON.stringify({ bones: [{ name: 'root' }], animations: sourceAnimations }),
+  );
+  const staleEntry = {
+    previewPath: 'library_03/source-upload',
+    skeleton: 'bass_machine.json',
+    files: ['export/bass_machine.json'],
+    atlas: 'bass_machine.atlas',
+    textures: ['bass_machine.png'],
+    animations: ['Idle', 'Sing_EM_1', 'Sing_EM_2', 'Sing_GM_1', 'Sing_GM_2'],
+  };
+  const authoritativeNames = readSourceAnimationNames(sourceRoot, staleEntry);
+  assert.deepEqual(authoritativeNames, Object.keys(sourceAnimations));
+  assert.deepEqual(buildAnimationIndexMatrix(staleEntry, authoritativeNames), {
+    matrix: [0, 1, 2, 3, 4, 5, 6],
+    hasItems: true,
+  });
+  assert.equal(resolveAnimationIndex(staleEntry, 5, authoritativeNames).animation, 'Sleep');
+  assert.equal(resolveAnimationIndex(staleEntry, 6, authoritativeNames).animation, 'Walk');
+} finally {
+  fs.rmSync(sourceRoot, { recursive: true, force: true });
+}
 
 const matrix = buildAnimationIndexMatrix(source);
 assert.deepEqual(matrix, { matrix: [0, 1], hasItems: true });
