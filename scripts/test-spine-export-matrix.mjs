@@ -80,6 +80,28 @@ try {
   });
   assert.equal(resolveAnimationIndex(staleEntry, 5, authoritativeNames).animation, 'Sleep');
   assert.equal(resolveAnimationIndex(staleEntry, 6, authoritativeNames).animation, 'Walk');
+  const completeSourcePreviews = Object.fromEntries(authoritativeNames.map((name) => [name, {
+    previewDuration: 3,
+    webmPreview: `/${name}.webm`,
+    webmPreviewMedium: `/${name}-medium.webm`,
+    webmPreviewLow: `/${name}-low.webm`,
+    mp4Preview: `/${name}.mp4`,
+    mp4PreviewMedium: `/${name}-medium.mp4`,
+    mp4PreviewLow: `/${name}-low.mp4`,
+    webmAlpha: `/${name}-alpha.webm`,
+    webmAlphaMedium: `/${name}-alpha-medium.webm`,
+    webmAlphaLow: `/${name}-alpha-low.webm`,
+  }]));
+  const sourceBackedFullExport = mergeFullExportMetadata(
+    staleEntry,
+    completeSourcePreviews,
+    '2026-12-13T00:00:00.000Z',
+    authoritativeNames,
+  );
+  assert.deepEqual(sourceBackedFullExport.animations, authoritativeNames,
+    'the committed index must replace stale animation metadata with source skeleton names');
+  assert.equal(sourceBackedFullExport.fullExportStatus, 'ready',
+    'all seven source animations must be considered when determining full-export readiness');
 } finally {
   fs.rmSync(sourceRoot, { recursive: true, force: true });
 }

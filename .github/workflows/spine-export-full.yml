@@ -529,6 +529,7 @@ jobs:
             import path from 'node:path';
             import {
               mergeFullExportMetadata,
+              readSourceAnimationNames,
               resolveAnimationIndex,
             } from './scripts/lib/spine-export-matrix.mjs';
 
@@ -541,6 +542,10 @@ jobs:
             if (entryIndex === -1) throw new Error('UPLOAD_INDEX_ENTRY_MISSING');
 
             const entry = indexData[entryIndex];
+            const sourceAnimationNames = readSourceAnimationNames(process.cwd(), entry);
+            if (!Array.isArray(sourceAnimationNames) || sourceAnimationNames.length === 0) {
+              throw new Error('SOURCE_ANIMATION_LIST_UNAVAILABLE');
+            }
             const allAnimPreviews = { ...(entry.allAnimationPreviews || {}) };
 
             for (const type of ['opaque', 'alpha']) {
@@ -556,7 +561,7 @@ jobs:
                 if (!fs.existsSync(indexFile) || !fs.existsSync(safeNameFile)) continue;
 
                 const animationIndex = Number(fs.readFileSync(indexFile, 'utf8').trim());
-                const selection = resolveAnimationIndex(entry, animationIndex);
+                const selection = resolveAnimationIndex(entry, animationIndex, sourceAnimationNames);
                 if (selection.status !== 'ready') throw new Error('INVALID_ANIMATION_INDEX');
                 const animName = selection.animation;
                 const safeName = fs.readFileSync(safeNameFile, 'utf8').trim();
@@ -621,6 +626,7 @@ jobs:
               entry,
               allAnimPreviews,
               new Date().toISOString(),
+              sourceAnimationNames,
             );
             fs.writeFileSync(indexPath, JSON.stringify(indexData, null, 2));
             console.log('FULL_EXPORT_INDEX_UPDATED', Object.keys(allAnimPreviews).length);
