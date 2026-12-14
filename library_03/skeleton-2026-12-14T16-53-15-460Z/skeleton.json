@@ -1,0 +1,736 @@
+{
+"skeleton": { "hash": "pbRTfqkFQIo", "spine": "4.1.24", "x": -605.08, "y": -600.51, "width": 2097.83, "height": 1203.5 },
+"bones": [
+	{ "name": "root", "x": -26.85 },
+	{ "name": "vertical_trail", "parent": "root", "x": -315.45, "y": -435.06 },
+	{ "name": "vertical_trail2", "parent": "root", "x": -104.82, "y": -435.06 },
+	{ "name": "vertical_trail3", "parent": "root", "x": 105.21, "y": -435.06 },
+	{ "name": "vertical_trail4", "parent": "root", "x": 314.93, "y": -435.06 },
+	{ "name": "horizontal_trail", "parent": "root", "rotation": -90, "x": -416.27, "y": 425.61 },
+	{ "name": "horizontal_trail2", "parent": "root", "rotation": -90, "x": -416.27, "y": 145.27 },
+	{ "name": "horizontal_trail3", "parent": "root", "rotation": -90, "x": -416.27, "y": -138.5 },
+	{ "name": "horizontal_trail4", "parent": "root", "rotation": -90, "x": -416.27, "y": -416.28 },
+	{ "name": "horizontal_trail5", "parent": "root", "rotation": -90, "x": 536.89, "y": 284.7 },
+	{ "name": "horizontal_trail6", "parent": "root", "rotation": -90, "x": 536.89, "y": 2.49 },
+	{ "name": "horizontal_trail7", "parent": "root", "rotation": -90, "x": 536.89, "y": -278.25 },
+	{ "name": "frame_trail", "parent": "root", "rotation": -90, "x": 25.36, "y": 577.73 },
+	{ "name": "frame_trail2", "parent": "root", "rotation": -90, "x": 25.36, "y": 577.73 },
+	{ "name": "frame_trail3", "parent": "root", "rotation": -90, "x": -495.3, "y": 577.73 },
+	{ "name": "frame_trail4", "parent": "root", "rotation": -90, "x": 573.64, "y": 577.73 },
+	{ "name": "frame_trail5", "parent": "root", "rotation": -90, "x": 25.36, "y": -568.24 },
+	{ "name": "frame_trail6", "parent": "root", "rotation": -90, "x": 25.36, "y": -568.24 }
+],
+"slots": [
+	{ "name": "reelframe_black", "bone": "root", "attachment": "reelframe_black" },
+	{ "name": "mask", "bone": "root", "attachment": "mask" },
+	{ "name": "reelframe", "bone": "root", "attachment": "reelframe" },
+	{ "name": "thunder_fire_trails/trail_000012", "bone": "frame_trail", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000013", "bone": "frame_trail2", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000016", "bone": "frame_trail5", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000014", "bone": "frame_trail3", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000017", "bone": "frame_trail6", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000015", "bone": "frame_trail4", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "reel_lines", "bone": "root", "attachment": "reel_lines" },
+	{ "name": "thunder_fire_trails/trail_00001", "bone": "vertical_trail", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00002", "bone": "vertical_trail2", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00003", "bone": "vertical_trail3", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00004", "bone": "vertical_trail4", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00005", "bone": "horizontal_trail", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00006", "bone": "horizontal_trail2", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00007", "bone": "horizontal_trail3", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00008", "bone": "horizontal_trail4", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_00009", "bone": "horizontal_trail5", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000010", "bone": "horizontal_trail6", "attachment": "thunder_fire_trails/trail__00004" },
+	{ "name": "thunder_fire_trails/trail_000011", "bone": "horizontal_trail7", "attachment": "thunder_fire_trails/trail__00004" }
+],
+"skins": [
+	{
+		"name": "default",
+		"attachments": {
+			"mask": {
+				"mask": {
+					"type": "clipping",
+					"end": "thunder_fire_trails/trail_000015",
+					"vertexCount": 12,
+					"vertices": [ 26.92, -552.5, 26.92, -599.97, -523.17, -600, -523.15, 599.99, 576.88, 599.97, 576.56, -600.51, 26.88, -599.98, 26.93, -552.48, 538.65, -554.18, 539.69, 552.89, -487.94, 550.33, -487.75, -550.03 ]
+				}
+			},
+			"reelframe": {
+				"reelframe": { "x": 26.85, "y": 0.5, "width": 1078, "height": 1169 }
+			},
+			"reelframe_black": {
+				"reelframe_black": { "x": 25.86, "y": 0.5, "scaleX": 2.04, "scaleY": 2.04, "width": 520, "height": 561 }
+			},
+			"reel_lines": {
+				"reel_lines": { "x": 26.85, "y": 0.5, "width": 1078, "height": 1169 }
+			},
+			"thunder_fire_trails/trail_00001": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00002": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00003": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00004": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00005": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00006": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00007": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00008": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_00009": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 382.71,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000010": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 382.71,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000011": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 382.71,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000012": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000013": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000014": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000015": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000016": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			},
+			"thunder_fire_trails/trail_000017": {
+				"thunder_fire_trails/trail__00004": {
+					"path": "thunder_fire_trails/trail__",
+					"y": 438.05,
+					"width": 120,
+					"height": 1200,
+					"sequence": { "count": 15, "start": 4, "digits": 5 }
+				}
+			}
+		}
+	}
+],
+"animations": {
+	"animation": {
+		"slots": {
+			"mask": {
+				"attachment": [
+					{ "time": 1.6667 }
+				]
+			},
+			"reelframe": {
+				"attachment": [
+					{},
+					{ "time": 0.4333, "name": "reelframe" }
+				]
+			},
+			"reelframe_black": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{
+						"time": 1,
+						"color": "ffffff00",
+						"curve": [ 1.222, 1, 1.444, 1, 1.222, 1, 1.444, 1, 1.222, 1, 1.444, 1, 1.222, 0, 1.444, 0.67 ]
+					},
+					{ "time": 1.6667, "color": "ffffffff" }
+				]
+			},
+			"reel_lines": {
+				"rgba": [
+					{
+						"color": "ffffff00",
+						"curve": [ 0.378, 1, 0.756, 1, 0.378, 1, 0.756, 1, 0.378, 1, 0.756, 1, 0.378, 0, 0.756, -0.14 ]
+					},
+					{
+						"time": 1.1333,
+						"color": "ffffff00",
+						"curve": [ 1.411, 1, 1.689, 1, 1.411, 1, 1.689, 1, 1.411, 1, 1.689, 1, 1.453, 0.12, 1.967, 0.38 ]
+					},
+					{ "time": 1.9667, "color": "ffffffff" }
+				]
+			},
+			"thunder_fire_trails/trail_00001": {
+				"attachment": [
+					{},
+					{ "time": 0.2667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 0.9333 }
+				]
+			},
+			"thunder_fire_trails/trail_00002": {
+				"rgba": [
+					{
+						"color": "ffffff00",
+						"curve": [ 0.022, 1, 0.044, 1, 0.022, 1, 0.044, 1, 0.022, 1, 0.044, 1, 0.022, 0, 0.044, 1 ]
+					},
+					{ "time": 0.0667, "color": "ffffffff" }
+				],
+				"attachment": [
+					{ "time": 0.6667 }
+				]
+			},
+			"thunder_fire_trails/trail_00003": {
+				"rgba": [
+					{
+						"color": "ffffff00",
+						"curve": [ 0.022, 1, 0.044, 1, 0.022, 1, 0.044, 1, 0.022, 1, 0.044, 1, 0.022, 0, 0.044, 1 ]
+					},
+					{ "time": 0.0667, "color": "ffffffff" }
+				],
+				"attachment": [
+					{ "time": 0.6667 }
+				]
+			},
+			"thunder_fire_trails/trail_00004": {
+				"attachment": [
+					{},
+					{ "time": 0.2667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 0.9333 }
+				]
+			},
+			"thunder_fire_trails/trail_00005": {
+				"attachment": [
+					{},
+					{ "time": 0.6, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.2667 }
+				]
+			},
+			"thunder_fire_trails/trail_00006": {
+				"attachment": [
+					{},
+					{ "time": 0.7333, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.4 }
+				]
+			},
+			"thunder_fire_trails/trail_00007": {
+				"attachment": [
+					{},
+					{ "time": 0.8667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.5333 }
+				]
+			},
+			"thunder_fire_trails/trail_00008": {
+				"attachment": [
+					{},
+					{ "time": 1, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.6667 }
+				]
+			},
+			"thunder_fire_trails/trail_00009": {
+				"attachment": [
+					{},
+					{ "time": 0.6667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.3333 }
+				]
+			},
+			"thunder_fire_trails/trail_000010": {
+				"attachment": [
+					{},
+					{ "time": 0.7667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.4333 }
+				]
+			},
+			"thunder_fire_trails/trail_000011": {
+				"attachment": [
+					{},
+					{ "time": 0.8333, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.5 }
+				]
+			},
+			"thunder_fire_trails/trail_000012": {
+				"attachment": [
+					{},
+					{ "time": 0.5, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 0.8 }
+				]
+			},
+			"thunder_fire_trails/trail_000013": {
+				"attachment": [
+					{},
+					{ "time": 0.5, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 0.8 }
+				]
+			},
+			"thunder_fire_trails/trail_000014": {
+				"attachment": [
+					{},
+					{ "time": 0.7667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.4333 }
+				]
+			},
+			"thunder_fire_trails/trail_000015": {
+				"attachment": [
+					{},
+					{ "time": 0.7667, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.4333 }
+				]
+			},
+			"thunder_fire_trails/trail_000016": {
+				"attachment": [
+					{},
+					{ "time": 1.2, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.6667 }
+				]
+			},
+			"thunder_fire_trails/trail_000017": {
+				"attachment": [
+					{},
+					{ "time": 1.2, "name": "thunder_fire_trails/trail__00004" },
+					{ "time": 1.6667 },
+					{ "time": 2 }
+				]
+			}
+		},
+		"bones": {
+			"vertical_trail": {
+				"translate": [
+					{
+						"time": 0.2667,
+						"y": -38.32,
+						"curve": [ 0.489, 0, 0.711, 0, 0.489, -38.32, 0.711, 46.64 ]
+					},
+					{ "time": 0.9333, "y": 46.64 }
+				]
+			},
+			"vertical_trail2": {
+				"translate": [
+					{
+						"y": -26.55,
+						"curve": [ 0.156, 0, 0.313, 0, 0.156, -26.55, 0.313, -23.52 ]
+					},
+					{ "time": 0.4667, "y": 61.15 }
+				],
+				"scale": [
+					{ "y": 1.02 }
+				]
+			},
+			"vertical_trail3": {
+				"translate": [
+					{
+						"y": -26.55,
+						"curve": [ 0.156, 0, 0.313, 0, 0.156, -26.55, 0.313, -23.52 ]
+					},
+					{ "time": 0.4667, "y": 61.15 }
+				],
+				"scale": [
+					{ "y": 1.02 }
+				]
+			},
+			"vertical_trail4": {
+				"translate": [
+					{
+						"time": 0.2667,
+						"y": -38.32,
+						"curve": [ 0.489, 0, 0.711, 0, 0.489, -38.32, 0.711, 46.64 ]
+					},
+					{ "time": 0.9333, "y": 46.64 }
+				]
+			},
+			"horizontal_trail5": {
+				"rotate": [
+					{ "value": 180 }
+				],
+				"translate": [
+					{ "x": -137.03 }
+				]
+			},
+			"horizontal_trail6": {
+				"rotate": [
+					{ "value": 180 }
+				],
+				"translate": [
+					{ "x": -137.03 }
+				]
+			},
+			"horizontal_trail7": {
+				"rotate": [
+					{ "value": 180 }
+				],
+				"translate": [
+					{ "x": -137.03 }
+				]
+			},
+			"frame_trail": {
+				"translate": [
+					{
+						"time": 0.5,
+						"x": 33.54,
+						"curve": [ 0.544, 44.83, 0.589, 67.41, 0.544, 0, 0.589, 0 ]
+					},
+					{
+						"time": 0.6333,
+						"x": 67.41,
+						"curve": [ 0.644, 67.41, 0.656, -9.63, 0.644, 0, 0.656, 0 ]
+					},
+					{ "time": 0.6667, "x": -48.15 }
+				]
+			},
+			"frame_trail2": {
+				"rotate": [
+					{ "value": 180 }
+				],
+				"translate": [
+					{
+						"time": 0.5,
+						"x": -39.53,
+						"curve": [ 0.544, -60.06, 0.589, -101.11, 0.544, 0, 0.589, 0 ]
+					},
+					{
+						"time": 0.6333,
+						"x": -101.11,
+						"curve": [ 0.644, -101.11, 0.656, -49.76, 0.644, 0, 0.656, 0 ]
+					},
+					{ "time": 0.6667, "x": -24.07 }
+				]
+			},
+			"frame_trail3": {
+				"rotate": [
+					{ "value": 270 }
+				],
+				"translate": [
+					{
+						"x": -33.71,
+						"curve": [ 0.256, -33.71, 0.511, -1.33, 0.256, 0, 0.511, 44.76 ]
+					},
+					{
+						"time": 0.7667,
+						"x": -1.33,
+						"y": 44.74,
+						"curve": [ 0.878, -1.33, 0.99, -7.35, 0.92, 44.72, 1.027, -43.31 ]
+					},
+					{
+						"time": 1.1,
+						"x": -7.35,
+						"y": -69.09,
+						"curve": [ 1.157, -7.35, 1.212, -7.35, 1.267, -127.4, 1.267, -160.46 ]
+					},
+					{
+						"time": 1.2667,
+						"x": -7.35,
+						"y": -220.97,
+						"curve": [ 1.322, -7.35, 1.378, -7.35, 1.267, -234.47, 1.378, -738.47 ]
+					},
+					{ "time": 1.4333, "x": -7.35, "y": -738.47 }
+				]
+			},
+			"frame_trail4": {
+				"rotate": [
+					{ "value": 270 }
+				],
+				"translate": [
+					{
+						"x": -33.71,
+						"curve": [ 0.256, -33.71, 0.511, -12.62, 0.256, 0, 0.511, 44.76 ]
+					},
+					{
+						"time": 0.7667,
+						"x": -12.62,
+						"y": 44.74,
+						"curve": [ 0.878, -12.62, 0.99, -14.23, 0.92, 44.72, 1.027, -43.31 ]
+					},
+					{
+						"time": 1.1,
+						"x": -14.23,
+						"y": -69.09,
+						"curve": [ 1.157, -14.23, 1.212, -14, 1.267, -127.4, 1.267, -160.46 ]
+					},
+					{
+						"time": 1.2667,
+						"x": -14,
+						"y": -220.97,
+						"curve": [ 1.322, -14, 1.378, -15.26, 1.267, -247.97, 1.378, -711.47 ]
+					},
+					{ "time": 1.4333, "x": -15.26, "y": -711.47 }
+				]
+			},
+			"frame_trail5": {
+				"rotate": [
+					{ "value": 180 }
+				],
+				"translate": [
+					{ "time": 1.2, "x": 640.99, "y": -7.45 }
+				]
+			},
+			"frame_trail6": {
+				"translate": [
+					{
+						"time": 1.2,
+						"x": -549.05,
+						"y": -1.52,
+						"curve": [ 1.344, -549.05, 1.489, -654.09, 1.344, -1.52, 1.489, -1.52 ]
+					},
+					{ "time": 1.6333, "x": -654.09, "y": -1.52 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"time": 0.4333,
+								"vertices": [ 0.35017, 1104.9744, -0.26917, 1199.9644, 549.8816, 1199.9934, 549.819, 0, -549.76, -0.41003, -549.44214, 1200.0647, 0.22991, 1199.5591, 0.08324, 1102.5981, -511.66965, 1104.293, -512.6738, -2.77997, 515.16724, 2.07434, 515.014, 1102.5107 ],
+								"curve": [ 0.556, 0, 0.678, 1 ]
+							},
+							{
+								"time": 0.8,
+								"vertices": [ -516.9674, 1104.9744, -517.4839, 1198.7339, 33.68643, 1199.3959, 35.17026, 0.02814, -38.66144, 0.02814, -34.36163, 1200.7693, 517.0704, 1199.399, 516.8637, 1102.5981, -15.46362, 1105.7023, -29.73752, 0, 34.64862, 0, 14.43811, 1100.2296 ],
+								"curve": [ 0.811, 0, 0.822, 1 ]
+							},
+							{
+								"time": 0.8333,
+								"vertices": [ -514.545, 1035.5089, -548.36145, 1083.5193, 2.70176, 1087.9156, 4.0372, -14.43518, 0, -14.43518, 0, 1153.9492, 550.35815, 1087.5039, 511.29303, 1042.6938, 0, 1083.8618, 0, 0, 31.18376, 0, -0.13689, 1100.106 ],
+								"curve": [ 0.978, 0, 1.122, 1 ]
+							},
+							{
+								"time": 1.2667,
+								"vertices": [ -514.545, 0, -550.09827, 46.58716, 0, 84.59247, 0, -10.65302, 0, -10.65302, 0, 105.70554, 550.35815, 39.26013, 511.29303, -5.54987, 0, 35.61819, 0, 0, 0, 0, 0, 33.10138 ],
+								"curve": [ 1.278, 0, 1.289, 1 ]
+							},
+							{
+								"time": 1.3,
+								"vertices": [ -515.251, 0, -550.1527, 9.08671, 0, 51.61252, 0, -12.36127, 0, -12.36127, 0, 18.86029, 543.7996, 10.21207, 513.8358, 0, 0, 9.71819, 0, 0, 0, 0, 0, 10.47968 ],
+								"curve": [ 1.411, 0, 1.522, 1 ]
+							},
+							{
+								"time": 1.6333,
+								"offset": 7,
+								"vertices": [ -10.48035, 0, -10.48035 ]
+							}
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00001": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.2667, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00002": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00003": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00004": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.2667, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00005": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.6, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00006": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.7333, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00007": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.8667, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00008": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 1, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_00009": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.6667, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000010": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.7667, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000011": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.8333, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000012": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.5, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000013": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.5, "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000014": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.7667, "mode": "once", "delay": 0.05 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000015": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 0.7667, "mode": "once", "delay": 0.05 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000016": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 1.2, "mode": "once", "delay": 0.0667 }
+						]
+					}
+				},
+				"thunder_fire_trails/trail_000017": {
+					"thunder_fire_trails/trail__00004": {
+						"sequence": [
+							{ "time": 1.2, "mode": "once", "delay": 0.0667 }
+						]
+					}
+				}
+			}
+		}
+	}
+}
+}
