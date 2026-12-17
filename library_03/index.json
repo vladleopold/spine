@@ -6,7 +6,7 @@
     "previewPath": "library_03/licensed-e2e-2026-12-17T00-17-19-759Z-2b18e9af",
     "sourceKind": "spine-project",
     "projectFile": "spineboy-ess.spine",
-    "conversionStatus": "pending",
+    "conversionStatus": "ready",
     "hiddenFromPublicLibrary": true,
     "files": [
       "spineboy-ess.spine",
@@ -50,19 +50,35 @@
       "images/rear-shin.png",
       "images/rear-thigh.png",
       "images/rear-upper-arm.png",
-      "images/torso.png"
+      "images/torso.png",
+      "export/spineboy-ess.atlas",
+      "export/spineboy-ess.json",
+      "export/spineboy-ess.png"
     ],
-    "skeleton": "",
-    "atlas": "",
-    "textures": [],
-    "animations": [],
-    "defaultAnimation": "",
+    "skeleton": "export/spineboy-ess.json",
+    "atlas": "export/spineboy-ess.atlas",
+    "textures": [
+      "export/spineboy-ess.png"
+    ],
+    "animations": [
+      "aim",
+      "death",
+      "hit",
+      "idle",
+      "jump",
+      "run",
+      "shoot",
+      "walk"
+    ],
+    "defaultAnimation": "aim",
     "uploadedFilesCount": 42,
     "showOwnerLibrary": false,
     "portfolioMode": false,
     "webmStatus": "pending",
     "publicOwnerId": "u_d6dcd12b2456905e4010",
-    "ownerAnonId": "anon_licensed_e2e_304250c1d7ba5d"
+    "ownerAnonId": "anon_licensed_e2e_304250c1d7ba5d",
+    "conversionError": "",
+    "dispatchStatus": "pending"
   },
   {
     "id": "anim_COCO-2026-12-15T15-28-32-302Z",
