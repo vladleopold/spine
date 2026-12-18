@@ -1,0 +1,3013 @@
+{
+"skeleton": { "hash": "dgu6DqGqxcI", "spine": "4.1.24" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "red_pulses", "parent": "root", "scaleX": 3.5, "scaleY": 3.5 },
+	{ "name": "red_2", "parent": "red_pulses" },
+	{ "name": "red_1", "parent": "red_pulses" },
+	{ "name": "red_3", "parent": "red_pulses" },
+	{ "name": "red_4", "parent": "red_pulses" },
+	{ "name": "red_5", "parent": "red_pulses" },
+	{ "name": "yellow_pulses", "parent": "root", "scaleX": 3.5, "scaleY": 3.5 },
+	{ "name": "red_6", "parent": "yellow_pulses" },
+	{ "name": "red_7", "parent": "yellow_pulses" },
+	{ "name": "red_8", "parent": "yellow_pulses" },
+	{ "name": "red_9", "parent": "yellow_pulses" },
+	{ "name": "red_10", "parent": "yellow_pulses" },
+	{ "name": "blue_pulses", "parent": "root", "scaleX": 3.5, "scaleY": 3.5 },
+	{ "name": "red_11", "parent": "blue_pulses" },
+	{ "name": "red_12", "parent": "blue_pulses" },
+	{ "name": "red_13", "parent": "blue_pulses" },
+	{ "name": "red_14", "parent": "blue_pulses" },
+	{ "name": "red_15", "parent": "blue_pulses" },
+	{ "name": "rays", "parent": "root", "x": -22.79, "y": -185.96, "scaleX": 2.5, "scaleY": 2.5 },
+	{ "name": "rays_1", "parent": "rays", "x": 9.12, "y": 74.39, "scaleX": 1.2, "scaleY": 1.2 },
+	{
+		"name": "rays_2",
+		"parent": "rays",
+		"rotation": 30,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.7,
+		"scaleY": 1.7
+	},
+	{ "name": "rays_3", "parent": "rays", "rotation": 60, "x": 9.12, "y": 74.39 },
+	{
+		"name": "rays_4",
+		"parent": "rays",
+		"rotation": 90,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.9,
+		"scaleY": 1.9
+	},
+	{
+		"name": "rays_5",
+		"parent": "rays",
+		"rotation": 120,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.5,
+		"scaleY": 1.5
+	},
+	{
+		"name": "rays_6",
+		"parent": "rays",
+		"rotation": 150,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.6,
+		"scaleY": 1.6
+	},
+	{
+		"name": "rays_7",
+		"parent": "rays",
+		"rotation": 180,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.4,
+		"scaleY": 1.4
+	},
+	{
+		"name": "rays_8",
+		"parent": "rays",
+		"rotation": -150,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.7,
+		"scaleY": 1.7
+	},
+	{
+		"name": "rays_9",
+		"parent": "rays",
+		"rotation": -120,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.3,
+		"scaleY": 1.3
+	},
+	{
+		"name": "rays_10",
+		"parent": "rays",
+		"rotation": -90,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.9,
+		"scaleY": 1.9
+	},
+	{
+		"name": "rays_11",
+		"parent": "rays",
+		"rotation": -50,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.6,
+		"scaleY": 1.6
+	},
+	{
+		"name": "rays_12",
+		"parent": "rays",
+		"rotation": -20,
+		"x": 9.12,
+		"y": 74.39,
+		"scaleX": 1.7,
+		"scaleY": 1.7
+	},
+	{ "name": "small_pulses", "parent": "root" },
+	{ "name": "small_pulses2_1", "parent": "small_pulses" }
+],
+"slots": [
+	{ "name": "mask", "bone": "root", "attachment": "mask" },
+	{ "name": "red/red_pulse_00005", "bone": "red_1" },
+	{ "name": "red/red_pulse_00006", "bone": "red_7" },
+	{ "name": "red/red_pulse_00007", "bone": "red_12" },
+	{ "name": "red/red_pulse_00011", "bone": "red_2" },
+	{ "name": "red/red_pulse_00015", "bone": "red_6" },
+	{ "name": "red/red_pulse_00019", "bone": "red_11" },
+	{ "name": "red/red_pulse_00012", "bone": "red_3" },
+	{ "name": "red/red_pulse_00016", "bone": "red_8" },
+	{ "name": "red/red_pulse_00020", "bone": "red_13" },
+	{ "name": "red/red_pulse_00014", "bone": "red_5" },
+	{ "name": "red/red_pulse_00018", "bone": "red_10" },
+	{ "name": "red/red_pulse_00022", "bone": "red_15" },
+	{ "name": "red/red_pulse_00013", "bone": "red_4" },
+	{ "name": "red/red_pulse_00017", "bone": "red_9" },
+	{ "name": "red/red_pulse_00021", "bone": "red_14" },
+	{ "name": "__blast_rays/blast_rays_00000", "bone": "rays_1" },
+	{ "name": "__blast_rays/blast_rays_00001", "bone": "rays_2" },
+	{ "name": "__blast_rays/blast_rays_00002", "bone": "rays_3" },
+	{ "name": "__blast_rays/blast_rays_00003", "bone": "rays_4" },
+	{ "name": "__blast_rays/blast_rays_00004", "bone": "rays_5" },
+	{ "name": "__blast_rays/blast_rays_00005", "bone": "rays_6" },
+	{ "name": "__blast_rays/blast_rays_00006", "bone": "rays_7" },
+	{ "name": "__blast_rays/blast_rays_00007", "bone": "rays_8" },
+	{ "name": "__blast_rays/blast_rays_00008", "bone": "rays_9" },
+	{ "name": "__blast_rays/blast_rays_00009", "bone": "rays_10" },
+	{ "name": "__blast_rays/blast_rays_000010", "bone": "rays_11" },
+	{ "name": "__blast_rays/blast_rays_000011", "bone": "rays_12" },
+	{ "name": "Pulse_small/pulse_small_00010", "bone": "small_pulses2_1", "blend": "additive" }
+],
+"skins": [
+	{
+		"name": "default",
+		"attachments": {
+			"mask": {
+				"mask": {
+					"type": "clipping",
+					"end": "__blast_rays/blast_rays_000011",
+					"vertexCount": 4,
+					"vertices": [ -1024.04, 1024.02, 1023.99, 1024, 1024.01, -1024.03, -1024.01, -1024.02 ]
+				}
+			},
+			"Pulse_small/pulse_small_00010": {
+				"Pulse_small/pulse_small_00015": { "width": 650, "height": 650 }
+			},
+			"red/red_pulse_00005": {
+				"red/red_pulse_00005": { "width": 960, "height": 960 }
+			},
+			"red/red_pulse_00006": {
+				"yellow/gold_pulse_00005": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00007": {
+				"blue/blue_pulse_00005": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00011": {
+				"red/red_pulse_00010": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00012": {
+				"red/red_pulse_00015": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00013": {
+				"red/red_pulse_00020": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00014": {
+				"red/red_pulse_00045": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00015": {
+				"yellow/gold_pulse_00010": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00016": {
+				"yellow/gold_pulse_00015": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00017": {
+				"yellow/gold_pulse_00020": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00018": {
+				"yellow/gold_pulse_00045": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00019": {
+				"blue/blue_pulse_00010": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00020": {
+				"blue/blue_pulse_00015": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00021": {
+				"blue/blue_pulse_00020": { "width": 480, "height": 480 }
+			},
+			"red/red_pulse_00022": {
+				"blue/blue_pulse_00045": { "width": 480, "height": 480 }
+			},
+			"__blast_rays/blast_rays_00000": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 3.12,
+					"y": -115.69,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00001": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 1.34,
+					"y": -117.94,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00002": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": -3.68,
+					"y": -110.68,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00003": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 6.16,
+					"y": -112.34,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00004": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 4.09,
+					"y": -114.05,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00005": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 2.06,
+					"y": -113.15,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00006": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 6.16,
+					"y": -111.79,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00007": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 6.09,
+					"y": -118.7,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5, "setup": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00008": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 5.19,
+					"y": -112.19,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_00009": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 6.16,
+					"y": -117.9,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_000010": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": 1.21,
+					"y": -119.56,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5 }
+				}
+			},
+			"__blast_rays/blast_rays_000011": {
+				"__blast_rays/blast_rays_00000": {
+					"path": "__blast_rays/blast_rays_",
+					"x": -3.89,
+					"y": -96.46,
+					"width": 158,
+					"height": 330,
+					"sequence": { "count": 27, "start": 0, "digits": 5, "setup": 12 }
+				}
+			}
+		}
+	}
+],
+"animations": {
+	"blue_pulses": {
+		"slots": {
+			"red/red_pulse_00007": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "blue/blue_pulse_00005" }
+				]
+			},
+			"red/red_pulse_00019": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff94" },
+					{ "time": 0.8667, "color": "ffffffff" },
+					{ "time": 1.1667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "blue/blue_pulse_00010" }
+				]
+			},
+			"red/red_pulse_00020": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5, "color": "ffffff00" },
+					{ "time": 0.8667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "blue/blue_pulse_00015" }
+				]
+			},
+			"red/red_pulse_00021": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff" },
+					{ "time": 1.3, "color": "f2bebeff" },
+					{ "time": 2, "color": "11135400" }
+				],
+				"attachment": [
+					{ "name": "blue/blue_pulse_00020" }
+				]
+			},
+			"red/red_pulse_00022": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.6667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8, "color": "ffffffff" },
+					{ "time": 2.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "blue/blue_pulse_00045" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"red_11": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667, "x": 1.7, "y": 1.7 }
+				]
+			},
+			"red_12": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667 }
+				]
+			},
+			"red_13": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6, "x": 0.52, "y": 0.52 },
+					{ "time": 1.2333, "x": 2.341, "y": 2.341 }
+				]
+			},
+			"red_14": {
+				"rotate": [
+					{ "time": 0.6667 },
+					{ "time": 2, "value": -17.07 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.5, "y": 0.5 },
+					{ "time": 1.4667, "x": 1.8, "y": 1.8 },
+					{ "time": 2, "x": 2.564, "y": 2.564 }
+				]
+			},
+			"red_15": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6667, "x": 0.712, "y": 0.712 },
+					{ "time": 1.6333, "x": 1.384, "y": 1.384 },
+					{ "time": 2.3333, "x": 2, "y": 2 }
+				]
+			},
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				],
+				"scale": [
+					{ "x": 0.359 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.5 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 79.33 }
+				],
+				"scale": [
+					{ "x": 0.48, "y": 0.48 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"minil_blue_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "0084ffff" },
+					{ "time": 0.7333, "color": "0053a1ff" },
+					{ "time": 1.1333, "color": "0084ff00" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"mini_Red_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "ff5d00ff" },
+					{ "time": 0.7333, "color": "7f2003ff" },
+					{ "time": 1.1333, "color": "ff200000" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"mini_yellow_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "ff9d00ff", "curve": "stepped" },
+					{ "time": 0.7333, "color": "ff9d00ff" },
+					{ "time": 1.1333, "color": "ff9d0000" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"Red_pulses": {
+		"slots": {
+			"red/red_pulse_00005": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "red/red_pulse_00005" }
+				]
+			},
+			"red/red_pulse_00011": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffff94" },
+					{ "time": 0.8667, "color": "ffffffff" },
+					{ "time": 1.1667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "red/red_pulse_00010" }
+				]
+			},
+			"red/red_pulse_00012": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5, "color": "ffffff00" },
+					{ "time": 0.8667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "red/red_pulse_00015" }
+				]
+			},
+			"red/red_pulse_00013": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff" },
+					{ "time": 1.3, "color": "f2bebeff" },
+					{ "time": 2, "color": "55121200" }
+				],
+				"attachment": [
+					{ "name": "red/red_pulse_00020" }
+				]
+			},
+			"red/red_pulse_00014": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.6667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8, "color": "ffffffff" },
+					{ "time": 2.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "red/red_pulse_00045" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"red_2": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667, "x": 1.7, "y": 1.7 }
+				]
+			},
+			"red_1": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667 }
+				]
+			},
+			"red_3": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6, "x": 0.52, "y": 0.52 },
+					{ "time": 1.2333, "x": 2.341, "y": 2.341 }
+				]
+			},
+			"red_4": {
+				"rotate": [
+					{ "time": 0.6667 },
+					{ "time": 2, "value": -17.07 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.5, "y": 0.5 },
+					{ "time": 1.4667, "x": 1.8, "y": 1.8 },
+					{ "time": 2, "x": 2.564, "y": 2.564 }
+				]
+			},
+			"red_5": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6667, "x": 0.712, "y": 0.712 },
+					{ "time": 1.6333, "x": 1.384, "y": 1.384 },
+					{ "time": 2.3333, "x": 2, "y": 2 }
+				]
+			},
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				],
+				"scale": [
+					{ "x": 0.359 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.5 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 79.33 }
+				],
+				"scale": [
+					{ "x": 0.48, "y": 0.48 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"small_blue_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "00bbffff", "curve": "stepped" },
+					{ "time": 0.5, "color": "00bbffff" },
+					{ "time": 0.9667, "color": "ff9d0000" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 120.09 }
+				],
+				"scale": [
+					{ "x": 0.5, "y": 0.5 }
+				]
+			},
+			"blue_pulses": {
+				"scale": [
+					{ "x": 0.647, "y": 0.647 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{
+						"x": 0.5,
+						"y": 0.5,
+						"curve": [ 0, 1.232, 0.633, 1.993, 0, 1.232, 0.633, 1.993 ]
+					},
+					{ "time": 0.9667, "x": 2, "y": 2 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"small_Red_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "ff4f00ff", "curve": "stepped" },
+					{ "time": 0.5, "color": "ff4f00ff" },
+					{ "time": 0.9667, "color": "ff9d0000" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"blue_pulses": {
+				"scale": [
+					{ "x": 0.647, "y": 0.647 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 131.01 }
+				],
+				"scale": [
+					{ "x": 0.5, "y": 0.5 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{
+						"x": 0.5,
+						"y": 0.5,
+						"curve": [ 0, 1.232, 0.633, 1.993, 0, 1.232, 0.633, 1.993 ]
+					},
+					{ "time": 0.9667, "x": 2, "y": 2 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"small_yellow_pulse": {
+		"slots": {
+			"Pulse_small/pulse_small_00010": {
+				"rgba": [
+					{ "color": "ff9d00ff", "curve": "stepped" },
+					{ "time": 0.5, "color": "ff9d00ff" },
+					{ "time": 0.9667, "color": "ff9d0000" }
+				],
+				"attachment": [
+					{ "name": "Pulse_small/pulse_small_00015" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"small_pulses2_1": {
+				"rotate": [
+					{},
+					{ "time": 1.1333, "value": -25 }
+				],
+				"scale": [
+					{
+						"x": 0.5,
+						"y": 0.5,
+						"curve": [ 0, 1.232, 0.633, 1.993, 0, 1.232, 0.633, 1.993 ]
+					},
+					{ "time": 0.9667, "x": 2, "y": 2 }
+				]
+			},
+			"blue_pulses": {
+				"scale": [
+					{ "x": 0.647, "y": 0.647 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 127.37 }
+				],
+				"scale": [
+					{ "x": 0.5, "y": 0.5 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"mask": {
+					"mask": {
+						"deform": [
+							{
+								"vertices": [ -1024.0259, 1024.0276, 1024.004, 1024.0052, 1024.0222, -1024.026, -1023.9984, -1024.0099 ]
+							}
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	},
+	"yellow_pulses": {
+		"slots": {
+			"red/red_pulse_00006": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "yellow/gold_pulse_00005" }
+				]
+			},
+			"red/red_pulse_00015": {
+				"rgba": [
+					{ "color": "ffffff00" },
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff94" },
+					{ "time": 0.8667, "color": "ffffffff" },
+					{ "time": 1.1667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "yellow/gold_pulse_00010" }
+				]
+			},
+			"red/red_pulse_00016": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5, "color": "ffffff00" },
+					{ "time": 0.8667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "yellow/gold_pulse_00015" }
+				]
+			},
+			"red/red_pulse_00017": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.5667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff" },
+					{ "time": 1.3, "color": "f2bebeff" },
+					{ "time": 2, "color": "55121200" }
+				],
+				"attachment": [
+					{ "name": "yellow/gold_pulse_00020" }
+				]
+			},
+			"red/red_pulse_00018": {
+				"rgba": [
+					{ "color": "ffffff00", "curve": "stepped" },
+					{ "time": 0.6667, "color": "ffffff00" },
+					{ "time": 0.7667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.8, "color": "ffffffff" },
+					{ "time": 2.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "name": "yellow/gold_pulse_00045" }
+				]
+			},
+			"__blast_rays/blast_rays_00000": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00001": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00002": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00003": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00004": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00005": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00006": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00007": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00008": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_00009": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000010": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			},
+			"__blast_rays/blast_rays_000011": {
+				"attachment": [
+					{ "name": "__blast_rays/blast_rays_00000" },
+					{ "time": 1.1333 }
+				]
+			}
+		},
+		"bones": {
+			"red_6": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667, "x": 1.7, "y": 1.7 }
+				]
+			},
+			"red_7": {
+				"rotate": [
+					{ "value": 12.83, "curve": "stepped" },
+					{ "time": 0.3333, "value": 12.83 },
+					{ "time": 0.8667 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.149, "y": 0.149 },
+					{ "time": 0.8667 }
+				]
+			},
+			"red_8": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6, "x": 0.52, "y": 0.52 },
+					{ "time": 1.2333, "x": 2.341, "y": 2.341 }
+				]
+			},
+			"red_9": {
+				"rotate": [
+					{ "time": 0.6667 },
+					{ "time": 2, "value": -17.07 }
+				],
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333, "x": 0.5, "y": 0.5 },
+					{ "time": 1.4667, "x": 1.8, "y": 1.8 },
+					{ "time": 2, "x": 2.564, "y": 2.564 }
+				]
+			},
+			"red_10": {
+				"scale": [
+					{ "x": 0, "y": 0 },
+					{ "time": 0.3333 },
+					{ "time": 0.6667, "x": 0.712, "y": 0.712 },
+					{ "time": 1.6333, "x": 1.384, "y": 1.384 },
+					{ "time": 2.3333, "x": 2, "y": 2 }
+				]
+			},
+			"rays_1": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": -117.06 }
+				],
+				"scale": [
+					{ "x": 0.359 }
+				]
+			},
+			"rays_2": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 95.02, "y": -221.68 }
+				],
+				"scale": [
+					{ "x": 0.588, "y": 1.176 }
+				]
+			},
+			"rays_3": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 240.27, "y": -129.38 }
+				],
+				"scale": [
+					{ "x": 0.7 }
+				]
+			},
+			"rays_4": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 184.82 }
+				]
+			},
+			"rays_5": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 106.79, "y": 30.8 }
+				],
+				"scale": [
+					{ "x": 0.667 }
+				]
+			},
+			"rays_6": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": 92.41, "y": 166.34 }
+				]
+			},
+			"rays_7": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "y": 71.88 }
+				],
+				"scale": [
+					{ "x": 0.714, "y": 0.714 }
+				]
+			},
+			"rays_8": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -92.41, "y": 125.27 }
+				]
+			},
+			"rays_9": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -328.58, "y": 82.14 }
+				],
+				"scale": [
+					{ "x": 0.673, "y": 0.673 }
+				]
+			},
+			"rays_10": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -150.48 }
+				],
+				"scale": [
+					{ "x": 0.368, "y": 0.677 }
+				]
+			},
+			"rays_11": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -201.62, "y": -105.46 }
+				]
+			},
+			"rays_12": {
+				"translate": [
+					{},
+					{ "time": 1.1333, "x": -106.28, "y": -161.9 }
+				]
+			},
+			"rays": {
+				"translate": [
+					{ "y": 79.33 }
+				],
+				"scale": [
+					{ "x": 0.48, "y": 0.48 }
+				]
+			}
+		},
+		"attachments": {
+			"default": {
+				"__blast_rays/blast_rays_00000": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00001": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00002": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00003": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00004": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00005": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00006": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00007": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00008": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_00009": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000010": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				},
+				"__blast_rays/blast_rays_000011": {
+					"__blast_rays/blast_rays_00000": {
+						"sequence": [
+							{ "mode": "once", "delay": 0.0417 }
+						]
+					}
+				}
+			}
+		}
+	}
+}
+}
