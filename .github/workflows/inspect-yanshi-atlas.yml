@@ -7,6 +7,9 @@ on:
       - '.github/workflows/inspect-yanshi-atlas.yml'
       - 'scripts/inspect_spine_atlas_regions.py'
       - 'tests/test_inspect_spine_atlas_regions.py'
+      - 'scripts/inspect_spine_project_container.py'
+      - 'tests/test_inspect_spine_project_container.py'
+      - 'diagnostics/spine-project-inspector/**'
 
 permissions:
   contents: read
@@ -26,10 +29,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p diagnostics scripts tests
+          mkdir -p diagnostics scripts tests "$RUNNER_TEMP/spine-project-inspector"
           SOURCE_REF="${{ github.event.pull_request.head.sha || github.sha }}"
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_atlas_regions.py" -o scripts/inspect_spine_atlas_regions.py
           curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_atlas_regions.py" -o tests/test_inspect_spine_atlas_regions.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/scripts/inspect_spine_project_container.py" -o scripts/inspect_spine_project_container.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/tests/test_inspect_spine_project_container.py" -o tests/test_inspect_spine_project_container.py
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/go.mod" -o "$RUNNER_TEMP/spine-project-inspector/go.mod"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/go.sum" -o "$RUNNER_TEMP/spine-project-inspector/go.sum"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/main.go" -o "$RUNNER_TEMP/spine-project-inspector/main.go"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 "https://raw.githubusercontent.com/vladleopold/spine/$SOURCE_REF/diagnostics/spine-project-inspector/main_test.go" -o "$RUNNER_TEMP/spine-project-inspector/main_test.go"
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/YanShi_003_fanji.spine' -o "$RUNNER_TEMP/YanShi_003_fanji.spine"
+          test "$(stat -c '%s' "$RUNNER_TEMP/YanShi_003_fanji.spine")" -eq 36726
+          file "$RUNNER_TEMP/YanShi_003_fanji.spine"
+          sha256sum "$RUNNER_TEMP/YanShi_003_fanji.spine"
           curl --fail --location --silent --show-error --retry 3 --max-time 180 \
             'https://raw.githubusercontent.com/vladleopold/spine/main/library_02/YanShi_003_fanji-2026-11-27T02-08-50-459Z/images/YanShi_003_fanji.png' \
             -o diagnostics/YanShi_003_fanji.png
@@ -79,8 +92,64 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_atlas_regions.py' -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inspect_spine_*.py' -v
           python scripts/inspect_spine_atlas_regions.py --image diagnostics/YanShi_003_fanji.png --manifest diagnostics/source-image-manifest.json --output diagnostics/atlas-regions
+          python scripts/inspect_spine_project_container.py --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --output diagnostics/project-container-inspection.json
+
+      - name: Build compact visual atlas previews for forensic review
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, json, math
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          root = Path("diagnostics/atlas-regions")
+          report = json.loads((root / "atlas-region-candidates.json").read_text(encoding="utf-8"))
+          page = Image.open("diagnostics/YanShi_003_fanji.png").convert("RGBA")
+          page.thumbnail((512, 512), Image.Resampling.LANCZOS)
+          page_preview = Image.new("RGB", page.size, (28, 28, 28))
+          page_preview.paste(page, mask=page.getchannel("A"))
+          page_preview.save("diagnostics/atlas-page-preview.jpg", quality=65, optimize=True)
+
+          regions = report.get("best_cluster_candidates", [])
+          columns, cell_w, cell_h = 16, 64, 80
+          rows = max(1, math.ceil(len(regions) / columns))
+          sheet = Image.new("RGB", (columns * cell_w, rows * cell_h), (28, 28, 28))
+          draw = ImageDraw.Draw(sheet)
+          for index, region in enumerate(regions):
+              crop = Image.open(root / "best-cluster-candidates" / region["file"]).convert("RGBA")
+              crop.thumbnail((56, 56), Image.Resampling.LANCZOS)
+              col, row = index % columns, index // columns
+              x = col * cell_w + (cell_w - crop.width) // 2
+              y = row * cell_h + 2
+              sheet.paste(crop, (x, y), crop)
+              draw.text((col * cell_w + 3, row * cell_h + 61), f'#{region["id"]}', fill=(255, 255, 255))
+          sheet.save("diagnostics/atlas-cluster-contact-sheet.jpg", quality=60, optimize=True)
+
+          for label, path in (
+              ("ATLAS_PAGE", Path("diagnostics/atlas-page-preview.jpg")),
+              ("ATLAS_CLUSTERS", Path("diagnostics/atlas-cluster-contact-sheet.jpg")),
+          ):
+              encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+              print(f"BEGIN_{label}")
+              for offset in range(0, len(encoded), 3000):
+                  print(f"{label}_B64:{encoded[offset:offset + 3000]}")
+              print(f"END_{label}")
+          PY
+
+      - name: Test and inspect Spine project metadata with pinned read-only parser
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+      - name: Run project metadata parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/spine-project-inspector"
+          go test ./...
+          go run . --project "$RUNNER_TEMP/YanShi_003_fanji.spine" --manifest "$GITHUB_WORKSPACE/diagnostics/source-image-manifest.json" --output "$GITHUB_WORKSPACE/diagnostics/project-string-inspection.json"
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
