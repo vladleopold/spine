@@ -44,8 +44,47 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
+  const objectCount=value=>Array.isArray(value)?value.length:
+    value&&typeof value==="object"?Object.keys(value).length:0;
   const slots=list(diagnostics.attachedSlots);
   const pages=list(diagnostics.atlasPages);
+  const bones=list(diagnostics.bones);
+  const viewport=diagnostics.viewport;
+  const viewportValid=Boolean(viewport&&
+    Number.isFinite(Number(viewport.x))&&Number.isFinite(Number(viewport.y))&&
+    numeric(viewport.width)>0&&numeric(viewport.height)>0);
+  const atlasLookupMethod=["get","require"].includes(diagnostics.atlasLookupMethod)
+    ? diagnostics.atlasLookupMethod : "unavailable";
+  const viewportFallbackReason=[
+    "current-viewport-valid","declared-bounds-unavailable",
+    "declared-skeleton-bounds","not-needed",
+  ].includes(diagnostics.viewportFallbackReason)
+    ? diagnostics.viewportFallbackReason : "unknown";
+  const safeBounds=value=>value?{
+    x:numeric(value.x),y:numeric(value.y),
+    width:numeric(value.width),height:numeric(value.height),
+  }:null;
+  const summarizePose=pose=>{
+    if(!pose||typeof pose!=="object")return null;
+    const poseBones=list(pose.bones);
+    const poseSlots=list(pose.attachedSlots);
+    return {
+      bounds:safeBounds(pose.bounds)||{x:0,y:0,width:0,height:0},
+      boundsFinite:Boolean(pose.boundsFinite),
+      updateCacheLength:numeric(pose.updateCacheLength),
+      updateCacheBoneCount:numeric(pose.updateCacheBoneCount),
+      updateCacheIncludesFirstChild:Boolean(pose.updateCacheIncludesFirstChild),
+      updateCacheResetLength:numeric(pose.updateCacheResetLength),
+      sortedBoneCount:numeric(pose.sortedBoneCount),
+      boneCount:poseBones.length,
+      activeBoneCount:poseBones.filter(bone=>Boolean(bone?.active)).length,
+      nonFiniteBoneCount:poseBones.filter(bone=>bone?.finite===false).length,
+      attachedSlotCount:poseSlots.length,
+      nonFiniteWorldVertexCount:poseSlots.reduce((total,slot)=>total+
+        list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,0),
+      worldVertexErrorCount:poseSlots.filter(slot=>Boolean(slot?.worldVertexError)).length,
+    };
+  };
   return {
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
@@ -55,14 +94,111 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     activeSkinPresent:Boolean(diagnostics.activeSkin),
     attachedSlotCount:slots.length,
     attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
-    bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
-    boneCount:list(diagnostics.bones).length,
+    activeAttachedSlotCount:slots.filter(slot=>Boolean(slot?.boneActive)).length,
+    renderableAttachmentCount:slots.filter(slot=>Boolean(slot?.isRegionAttachment||slot?.isMeshAttachment)).length,
+    nonFiniteWorldVertexCount:slots.reduce((total,slot)=>total+list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,0),
+    worldVertexErrorCount:slots.filter(slot=>Boolean(slot?.worldVertexError)).length,
+    zeroAlphaSlotCount:slots.filter(slot=>Number.isFinite(Number(slot?.slotAlpha))&&Number(slot.slotAlpha)<=0).length,
+    zeroAlphaAttachmentCount:slots.filter(slot=>Number.isFinite(Number(slot?.attachmentAlpha))&&Number(slot.attachmentAlpha)<=0).length,
+    attachmentDiagnostics:slots.slice(0,64).map((slot,index)=>({
+      index:numeric(slot?.slotIndex??index),
+      boneIndex:numeric(slot?.boneIndex),
+      attachmentType:["RegionAttachment","MeshAttachment","ClippingAttachment","BoundingBoxAttachment","PathAttachment","PointAttachment"].includes(slot?.attachmentType)
+        ? slot.attachmentType : "unknown",
+      boneActive:Boolean(slot?.boneActive),
+      isRegionAttachment:Boolean(slot?.isRegionAttachment),
+      isMeshAttachment:Boolean(slot?.isMeshAttachment),
+      worldVertexCount:list(slot?.worldVertices).length,
+      nonFiniteWorldVertexCount:list(slot?.worldVertices).filter(value=>!Number.isFinite(Number(value))).length,
+      worldVertexError:Boolean(slot?.worldVertexError),
+      regionPresent:Boolean(slot?.regionPresent),
+      regionPageTexture:Boolean(slot?.regionPageTexture),
+      slotAlpha:numeric(slot?.slotAlpha),
+      attachmentAlpha:numeric(slot?.attachmentAlpha),
+    })),
+    bounds:safeBounds(diagnostics.bounds)||{x:0,y:0,width:0,height:0},
+    boundsFinite:Boolean(diagnostics.boundsFinite),
+    declaredBounds:safeBounds(diagnostics.declaredBounds),
+    boneCount:bones.length,
+    activeBoneCount:bones.filter(bone=>Boolean(bone?.active)).length,
+    nonFiniteBoneCount:bones.filter(bone=>bone?.finite===false).length,
+    boneDiagnostics:bones.slice(0,64).map((bone,index)=>({
+      index:numeric(bone?.index??index),active:Boolean(bone?.active),finite:Boolean(bone?.finite),
+      matrixFinite:Boolean(bone?.matrixFinite),rotationFinite:Boolean(bone?.rotationFinite),
+      shearXFinite:Boolean(bone?.shearXFinite),shearYFinite:Boolean(bone?.shearYFinite),
+      localTransformFinite:Boolean(bone?.localTransformFinite),transformMode:numeric(bone?.transformMode),
+      transformModePresent:Boolean(bone?.transformModePresent),
+      transformModeType:["number","string","undefined","object"].includes(bone?.transformModeType)?bone.transformModeType:"unknown",
+      transformModeMatchesNormal:Boolean(bone?.transformModeMatchesNormal),
+      normalEnumValue:numeric(bone?.normalEnumValue),
+      mathCosDeg0:numeric(bone?.mathCosDeg0),mathSinDeg0:numeric(bone?.mathSinDeg0),
+      parentIndex:numeric(bone?.parentIndex),parentMatrixFinite:Boolean(bone?.parentMatrixFinite),
+      localX:numeric(bone?.localX),localY:numeric(bone?.localY),
+      worldX:numeric(bone?.worldX),worldY:numeric(bone?.worldY),
+      matrixA:numeric(bone?.matrixA),matrixB:numeric(bone?.matrixB),
+      matrixC:numeric(bone?.matrixC),matrixD:numeric(bone?.matrixD),
+      rotation:numeric(bone?.rotation),shearX:numeric(bone?.shearX),shearY:numeric(bone?.shearY),
+      dataRotation:numeric(bone?.dataRotation),dataShearX:numeric(bone?.dataShearX),dataShearY:numeric(bone?.dataShearY),
+      scaleX:numeric(bone?.scaleX),scaleY:numeric(bone?.scaleY),
+    })),
+    trackState:diagnostics.trackState?{
+      alpha:numeric(diagnostics.trackState.alpha),mixBlend:numeric(diagnostics.trackState.mixBlend),
+      animationLast:numeric(diagnostics.trackState.animationLast),
+      animationTime:numeric(diagnostics.trackState.animationTime),
+      animationStart:numeric(diagnostics.trackState.animationStart),
+      animationEnd:numeric(diagnostics.trackState.animationEnd),
+      timeScale:numeric(diagnostics.trackState.timeScale),
+      mixTime:numeric(diagnostics.trackState.mixTime),
+      mixDuration:numeric(diagnostics.trackState.mixDuration),
+    }:null,
+    timelineDiagnostics:list(diagnostics.timelineDiagnostics).slice(0,64).map((timeline,index)=>({
+      index,
+      type:["RotateTimeline","TranslateTimeline","ScaleTimeline","ShearTimeline","ColorTimeline","TwoColorTimeline","AttachmentTimeline","DeformTimeline","DrawOrderTimeline","IkConstraintTimeline","TransformConstraintTimeline","PathConstraintPositionTimeline","PathConstraintSpacingTimeline","PathConstraintMixTimeline"].includes(timeline?.type)
+        ? timeline.type : "unknown",
+      boneIndex:numeric(timeline?.boneIndex),
+      slotIndex:numeric(timeline?.slotIndex),
+      frameCount:numeric(timeline?.frameCount),
+      frames:list(timeline?.frames).slice(0,16).map(numeric),
+      curves:list(timeline?.curves).slice(0,16).map(numeric),
+      curveSample:numeric(timeline?.curveSample),
+      framesFinite:Boolean(timeline?.framesFinite),curvesFinite:Boolean(timeline?.curvesFinite),
+      curveSampleFinite:Boolean(timeline?.curveSampleFinite),
+    })),
+    animationDuration:numeric(diagnostics.animationDuration),
+    timelineCount:numeric(diagnostics.timelineCount),
+    drawOrderCount:numeric(diagnostics.drawOrderCount),
+    setupPose:summarizePose(diagnostics.setupPose),
+    noIkPose:summarizePose(diagnostics.noIkPose),
+    manualNoIkPose:summarizePose(diagnostics.manualNoIkPose),
+    noIkDiagnosticError:Boolean(diagnostics.noIkDiagnosticError),
+    skeletonScale:diagnostics.skeletonScale?{
+      x:numeric(diagnostics.skeletonScale.x),y:numeric(diagnostics.skeletonScale.y),
+    }:null,
+    atlasLookupMethod,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
-    assetErrorCount:list(diagnostics.assetErrors).length,
+    atlasPages:pages.map(page=>({
+      width:numeric(page?.width),height:numeric(page?.height),
+      textureLoaded:Boolean(page?.textureLoaded),
+      textureWidth:numeric(page?.textureWidth),textureHeight:numeric(page?.textureHeight),
+      glTextureCreated:Boolean(page?.glTextureCreated),
+    })),
+    assetErrorCount:objectCount(diagnostics.assetErrors),
+    assetManager:diagnostics.assetManager?{
+      toLoad:numeric(diagnostics.assetManager.toLoad),
+      loaded:numeric(diagnostics.assetManager.loaded),
+      loadingComplete:typeof diagnostics.assetManager.loadingComplete==="boolean"
+        ? diagnostics.assetManager.loadingComplete : null,
+    }:null,
+    viewportFallbackApplied:Boolean(diagnostics.viewportFallbackApplied),
+    viewportFallbackReason,
     gl:diagnostics.gl?{error:numeric(diagnostics.gl.error),contextLost:Boolean(diagnostics.gl.contextLost)}:null,
     canvas:diagnostics.canvas?{width:numeric(diagnostics.canvas.width),height:numeric(diagnostics.canvas.height)}:null,
-    viewport:diagnostics.viewport?{width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height)}:null,
+    viewport:viewport?{
+      x:numeric(viewport.x),y:numeric(viewport.y),
+      width:numeric(viewport.width),height:numeric(viewport.height),
+      valid:viewportValid,
+    }:null,
   };
 }
 
