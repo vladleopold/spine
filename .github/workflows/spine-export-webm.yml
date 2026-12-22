@@ -53,6 +53,8 @@ jobs:
         run: node scripts/test-game-camera.mjs
       - name: Test configured preview skin selection
         run: node scripts/test-preview-visibility-recovery.mjs
+      - name: Test robust Spine viewport outlier filtering
+        run: node scripts/test-spine-viewport-bounds.mjs
       - name: Test real-time WebGL canvas frame capture
         run: node scripts/test-canvas-frame-capture.mjs
       - name: Test SpinePlayer animation viewport updates
