@@ -9,9 +9,10 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { listCollectionFolders, readIndex } from "./resolve-library.mjs";
 import { choosePreviewAnimation } from "./preview-animation-choice.mjs";
+import { selectReportedPreviewIds } from "./lib/reported-preview-ids.mjs";
 
 const root=process.cwd();
-const requestedIds=[
+const defaultRequestedIds=[
   "boss_1-2026-11-14T20-07-17-943Z",
   "Spine-animation-2026-11-14T22-21-53-616Z",
   "Spine-animation-2026-11-17T05-25-45-640Z",
@@ -30,8 +31,7 @@ const requestedIds=[
   "Spine-animation-2026-11-17T18-27-52-258Z",
   "Spine-animation-2026-11-17T18-36-51-976Z",
   "Spine-animation-2026-11-17T18-39-06-745Z"
-];
-const requestedSet=new Set(requestedIds);
+];\nconst triggerPath=path.join(root,"scripts/repair-reported-previews-trigger.json");\nlet triggerConfig={};\ntry{triggerConfig=JSON.parse(fs.readFileSync(triggerPath,"utf8"));}catch{}\nconst requestedIds=selectReportedPreviewIds(triggerConfig,defaultRequestedIds);\nconst requestedSet=new Set(requestedIds);
 function newestTen() {
   const byId=new Map();
   for(const folder of listCollectionFolders(root)) {
@@ -84,7 +84,7 @@ function existingMediaOk(entry,animation){
 const action=process.argv[2]||"matrix";
 const latest=newestTen();
 if(action==="matrix"){
-  if(latest.length!==requestedIds.length)throw new Error("Cannot find 10 recent entries");
+  if(latest.length!==requestedIds.length)throw new Error("Requested repair manifest is incomplete");
   const matrix=latest.map((e,repairSlot)=>{
     const sourceReady=bundleOk(e);
     const indexedAnimation=choosePreviewAnimation([],e.defaultAnimation);
