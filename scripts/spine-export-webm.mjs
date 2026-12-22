@@ -1577,7 +1577,7 @@ try {
         window.__setPlayerAnimation(player, name);
       },targetAnimation);
       console.error('CANVAS_FALLBACK_CAPTURE=started');
-      console.error('DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT');
+      console.error('DETERMINISTIC_CAPTURE_SOURCE=SPINE_WEBGL_CANVAS');
       const canvasReady = await page.evaluate(() => {
         const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
         return Boolean(canvas && canvas.width > 0 && canvas.height > 0 &&
