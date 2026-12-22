@@ -197,7 +197,7 @@ assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=started'\)/);
 assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=passed'\)/);
 assert.match(exporter,/window\.__captureCanvasPng\(\)/,
   'deterministic fallback must encode the live WebGL framebuffer through the readPixels PNG helper');
-assert.match(exporter,/gl\.readPixels\(0,\s*0,\s*w,\s*h,\s*gl\.RGBA,\s*gl\.UNSIGNED_BYTE,\s*pixels\)/,
+assert.match(exporter,/gl\.readPixels\(0,\s*0,\s*width,\s*height,\s*gl\.RGBA,\s*gl\.UNSIGNED_BYTE,\s*pixels\)/,
   'the fallback PNG must contain full-frame WebGL pixels rather than a blank canvas export');
 assert.match(exporter,/frameContext\.putImageData\(imageData,\s*0,\s*0\)/,
   'the fallback must preserve the framebuffer pixels in a 2D PNG surface');
