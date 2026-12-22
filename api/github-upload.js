@@ -1197,7 +1197,8 @@ export default async function handler(request, response) {
         portfolioMode: Boolean(entry?.portfolioMode),
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
       };
-       const nextEntries = existingEntry
+       delete nextEntry.ownerEmail;
+      const nextEntries = existingEntry
          ? currentEntries.map((e) => (e.id === entry.id ? nextEntry : e))
          : [...currentEntries, nextEntry];
       await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
@@ -1312,7 +1313,7 @@ export default async function handler(request, response) {
           changed ||
           currentEntry.ownerName !== nextEntry.ownerName ||
           currentEntry.publicOwnerId !== nextEntry.publicOwnerId ||
-          currentEntry.ownerEmail !== nextEntry.ownerEmail ||
+          currentEntry.ownerEmailSha256 !== nextEntry.ownerEmailSha256 || Boolean(currentEntry.ownerEmail) ||
           currentEntry.ownerPicture !== nextEntry.ownerPicture;
         return nextEntry;
       });
@@ -1451,10 +1452,11 @@ export default async function handler(request, response) {
       const nextEntries = currentEntries.map((currentEntry) => {
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
         if (ownerAnonId !== anonymousId) return currentEntry;
-        changed = changed || String(currentEntry?.ownerEmail || '').toLowerCase() !== userEmail;
-        return {
+        const ownerEmailSha256 = ownerEmailHashFor(userEmail);
+        changed = changed || String(currentEntry?.ownerEmailSha256 || '') !== ownerEmailSha256 || Boolean(currentEntry?.ownerEmail);
+        const mergedEntry = {
           ...currentEntry,
-          ownerEmail: googlePayload.email,
+          ownerEmailSha256,
           publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId),
           ...(body?.ownerName || currentEntry?.ownerName || googlePayload.name
             ? { ownerName: cleanPublicProfileText(body?.ownerName || currentEntry?.ownerName || googlePayload.name) }
@@ -1709,7 +1711,7 @@ export default async function handler(request, response) {
     const blockedAnimationMetadata = missingAnimationPreviewMetadata(entry);
     const nextEntry = {
       ...entry,
-      ...(googlePayload?.email ? { ownerEmail: googlePayload.email } : {}),
+      ...(googlePayload?.email ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) } : {}),
       ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
       ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
       ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id } : {}),
@@ -1718,6 +1720,7 @@ export default async function handler(request, response) {
       portfolioMode: Boolean(entry?.portfolioMode),
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
     };
+    delete nextEntry.ownerEmail;
     const nextEntries = [...currentEntries, nextEntry];
 
     await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
