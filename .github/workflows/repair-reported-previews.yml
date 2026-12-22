@@ -328,7 +328,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { execFileSync } from 'node:child_process';
           const selected=JSON.parse(process.env.REPAIR_IDS_JSON||'[]');
-          if(selected.length!==18)throw new Error('Missing exact repair manifest');
+          if(!Array.isArray(selected)||selected.length===0||selected.length>50)throw new Error('Missing or oversized exact repair manifest');
           const paths=new Set();
           for(const item of selected){
             const source=String(item.previewPath||'');
@@ -399,6 +399,8 @@ jobs:
             /scripts/test-reported-preview-live.mjs
             /scripts/test-reported-preview-live-workflow.mjs
             /scripts/repair-reported-previews.mjs
+            /scripts/lib/reported-preview-ids.mjs
+            /scripts/repair-reported-previews-trigger.json
             /scripts/resolve-library.mjs
             /library_02/index.json
       - uses: actions/setup-node@v7
@@ -420,4 +422,6 @@ jobs:
           node scripts/test-reported-preview-live.mjs
           node scripts/test-reported-preview-live-workflow.mjs
       - name: Verify actual media responses after publication
+        env:
+          REPAIR_IDS_JSON: ${{ needs.inventory.outputs.allEntries }}
         run: node scripts/verify-reported-preview-live.mjs
