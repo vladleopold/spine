@@ -3,6 +3,7 @@ const defaultRepo = 'spine';
 const defaultBranch = 'main';
 const defaultBasePath = 'library';
 import { createHash } from 'node:crypto';
+import { entryOwnedByEmail, ownerEmailHashFor, sameOwnerEmail } from '../lib/public-owner-identity.js';
 import { dataScienceSchema, inferDataScienceMetadata } from '../lib/spine-data-science.js';
 import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricIds } from '../lib/spine-metrics.js';
 import { appendAssetVersion, assetVersionForEntry, assetVersionForWebm } from '../lib/asset-version.js';
@@ -623,10 +624,9 @@ function publicOwnerIdFor(googlePayload, anonymousAccount, fallback = '') {
 
 function canEditEntry(entry, googlePayload, anonymousAccount) {
   const userEmail = String(googlePayload?.email || '').toLowerCase();
-  const ownerEmail = String(entry?.ownerEmail || '').toLowerCase();
   const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
   const ownerAnonId = String(entry?.ownerAnonId || '').toLowerCase();
-  return Boolean((userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId));
+  return Boolean(entryOwnedByEmail(entry, userEmail) || (anonymousId && ownerAnonId === anonymousId));
 }
 
 const archiveAdminEmails = new Set([
@@ -741,10 +741,9 @@ function compareLibraryEntries(a, b) {
 
 function isSameLibraryOwner(entry, targetEntry) {
   const publicOwnerId = String(targetEntry?.publicOwnerId || '');
-  const ownerEmail = String(targetEntry?.ownerEmail || '').toLowerCase();
   const ownerAnonId = String(targetEntry?.ownerAnonId || '').toLowerCase();
   const samePublicOwner = publicOwnerId && String(entry?.publicOwnerId || '') === publicOwnerId;
-  const sameEmail = ownerEmail && String(entry?.ownerEmail || '').toLowerCase() === ownerEmail;
+  const sameEmail = sameOwnerEmail(entry, targetEntry);
   const sameAnon = ownerAnonId && String(entry?.ownerAnonId || '').toLowerCase() === ownerAnonId;
   return Boolean(samePublicOwner || sameEmail || sameAnon);
 }
@@ -1189,10 +1188,10 @@ export default async function handler(request, response) {
       const existingEntry = currentEntries.find((c) => c.id === entry.id);
       const nextEntry = {
         ...entry,
-        ...(googlePayload?.email ? { ownerEmail: googlePayload.email } : {}),
+        ...(googlePayload?.email ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) } : {}),
         ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
         ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
-        ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
+        ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id } : {}),
         publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
         showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
         portfolioMode: Boolean(entry?.portfolioMode),
@@ -1302,12 +1301,12 @@ export default async function handler(request, response) {
 
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
         if (!isOwner) return currentEntry;
         const nextEntry = { ...currentEntry, ownerName, publicOwnerId };
-        if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
+        if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
+        delete nextEntry.ownerEmail;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         changed =
           changed ||
@@ -1323,9 +1322,8 @@ export default async function handler(request, response) {
       }
 
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
@@ -1343,13 +1341,13 @@ export default async function handler(request, response) {
       const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
         if (!isOwner) return currentEntry;
         changed = true;
         const nextEntry = { ...currentEntry, publicOwnerId, showOwnerLibrary };
-        if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
+        if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
+         delete nextEntry.ownerEmail;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         return nextEntry;
@@ -1358,9 +1356,8 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public profile setting`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
@@ -1378,13 +1375,13 @@ export default async function handler(request, response) {
       const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
         if (!isOwner) return currentEntry;
         changed = changed || Boolean(currentEntry?.portfolioMode) !== portfolioMode;
         const nextEntry = { ...currentEntry, publicOwnerId, portfolioMode };
-        if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
+        if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
+         delete nextEntry.ownerEmail;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         return nextEntry;
@@ -1393,9 +1390,8 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public page mode`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
@@ -1425,9 +1421,8 @@ export default async function handler(request, response) {
       const userEmail = String(googlePayload?.email || '').toLowerCase();
       const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
       const entries = currentEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return entryOwnedByEmail(currentEntry, userEmail) || (anonymousId && ownerAnonId === anonymousId);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries) });
     }
@@ -1468,14 +1463,15 @@ export default async function handler(request, response) {
             ? { ownerPicture: cleanPublicProfileImage(body?.ownerPicture || currentEntry?.ownerPicture || googlePayload.picture) }
             : {}),
         };
+        delete mergedEntry.ownerEmail;
+        return mergedEntry;
       });
       if (changed) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: merge library account`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return ownerEmail === userEmail || ownerAnonId === anonymousId;
+        return entryOwnedByEmail(currentEntry, userEmail) || ownerAnonId === anonymousId;
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), merged: changed });
     }
@@ -1575,7 +1571,7 @@ export default async function handler(request, response) {
       const current = await getGitHubContent(settings, indexPath);
       const data = current?.content && current.encoding === 'base64' ? JSON.parse(base64ToText(current.content)) : [];
       const entries = Array.isArray(data) ? data.map(e => ({
-        id: e.id, title: e.title, ownerEmail: e.ownerEmail, ownerName: e.ownerName,
+        id: e.id, title: e.title, ownerName: e.ownerName, publicOwnerId: e.publicOwnerId,
         hiddenFromPublicLibrary: e.hiddenFromPublicLibrary, uploadedAt: e.uploadedAt,
         animations: Array.isArray(e.animations) ? e.animations.length : 0, pageMode: e.pageMode,
       })) : [];
@@ -1590,8 +1586,8 @@ export default async function handler(request, response) {
       const data = current?.content && current.encoding === 'base64' ? JSON.parse(base64ToText(current.content)) : [];
       const userMap = new Map();
       for (const e of (Array.isArray(data) ? data : [])) {
-        const key = e.ownerEmail || e.ownerAnonId || 'unknown';
-        if (!userMap.has(key)) userMap.set(key, { email: e.ownerEmail || '', name: e.ownerName || '', anonId: e.ownerAnonId || '', entries: 0 });
+        const key = e.publicOwnerId || e.ownerAnonId || 'unknown';
+        if (!userMap.has(key)) userMap.set(key, { email: '', name: e.ownerName || '', anonId: e.ownerAnonId || '', entries: 0 });
         userMap.get(key).entries++;
       }
       return response.status(200).json({ ok: true, users: Array.from(userMap.values()), total: userMap.size });
@@ -1716,7 +1712,7 @@ export default async function handler(request, response) {
       ...(googlePayload?.email ? { ownerEmail: googlePayload.email } : {}),
       ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
       ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
-      ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
+      ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id } : {}),
       publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
       showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
       portfolioMode: Boolean(entry?.portfolioMode),
