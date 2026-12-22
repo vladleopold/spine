@@ -213,6 +213,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
   const hiddenCount = entries.filter(e => e.hiddenFromPublicLibrary).length;
   const owners = users;
   const anonymousOwners = users.filter(u => Boolean(u.anonId));
+  const anonymousOwners = users.filter(u => Boolean(u.anonId));
 
   const blocks = [
     { icon: "⚙️", label: "Site Settings" },
@@ -522,12 +523,12 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                 <div className="admin-stat-label">Total Users</div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-num">{googleUsers.length}</div>
-                <div className="admin-stat-label">Google Users</div>
+                <div className="admin-stat-num">{owners.length}</div>
+                <div className="admin-stat-label">Indexed Owners</div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-num">{anonUsers.length}</div>
-                <div className="admin-stat-label">Anonymous Users</div>
+                <div className="admin-stat-num">{anonymousOwners.length}</div>
+                <div className="admin-stat-label">With Anonymous ID</div>
               </div>
             </div>
 
