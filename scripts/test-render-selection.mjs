@@ -54,9 +54,9 @@ test('blocked status is written as a diagnostic artifact before the workflow exi
     const prepareRender = fs.readFileSync(new URL('./prepare-render.mjs', import.meta.url), 'utf8');
     assert.match(renderWork, /if\(selection\.status==='blocked'\)\s*\{\s*writeReport\(\);[\s\S]*?process\.exit\(1\);\s*\}/);
     assert.match(renderWork, /::add-mask::/);
-    assert.match(renderWork, /const expectedDefaultAnimation\s*=\s*String\\(found\.entry\.defaultAnimation \|\| ''\)/);
-    assert.match(renderWork, /record\.defaultAnimation !== expectedDefaultAnimation/);
-    assert.match(renderWork, /record\.previewBlockedAnimation = blockedAnimation/);
+    assert.match(renderWork, /const expectedDefaultAnimation\s*=\s*String\(found\.entry\.defaultAnimation \|\| ''\)/);
+    assert.match(renderWork, /record\.defaultAnimation\s*!==\s*expectedDefaultAnimation/);
+    assert.match(renderWork, /record\.previewBlockedAnimation\s*=\s*blockedAnimation/);
     assert.match(prepareRender, /::add-mask::/);
     assert.doesNotMatch(renderWork, /report\.(?:uploadId|animation|error)|console\.error\(error\)/,
       'public logs and artifacts must not expose private IDs, animation names, or raw renderer errors');
