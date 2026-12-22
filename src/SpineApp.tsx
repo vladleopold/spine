@@ -356,7 +356,7 @@ declare global {
 }
 
 const extensionOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
-const basename = (path: string) => path.split(/[\/]/).pop() ?? path;
+const basename = (path: string) => path.split(/[/]/).pop() ?? path;
 const base62Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 function compareLibraryEntries(a: LibraryEntry, b: LibraryEntry) {
