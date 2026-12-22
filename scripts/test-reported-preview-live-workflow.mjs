@@ -123,6 +123,7 @@ assert.match(repairVerifyJob,/if:\s*always\(\)[\s\S]*?needs\.publish\.result\s*=
   'post-publish verification must run when publication succeeded even if one matrix render failed');
 
 const entrypoints = [
+  'scripts/lib/reported-preview-ids.mjs',
   'scripts/verify-reported-preview-live.mjs',
   'scripts/test-reported-preview-live.mjs',
   'scripts/verify-preview-motion.mjs',
@@ -145,6 +146,8 @@ assert.throws(
 );
 
 for (const required of [
+  'scripts/lib/reported-preview-ids.mjs',
+  'scripts/repair-reported-previews-trigger.json',
   '.github/workflows/repair-reported-previews.yml',
   '.github/workflows/verify-reported-preview-live.yml',
   'scripts/test-reported-preview-live-workflow.mjs',
@@ -184,6 +187,10 @@ assert.match(publishJob, /^    permissions:\s*\n\s+contents:\s+write/m,
   'only the publisher may write source changes');
 assert.match(publishJob, /concurrency:\s*\n\s+group:\s*spine-library-commit/,
   'reported preview publishing must serialize with every other library writer');
+assert.match(repairVerifyJob, /REPAIR_IDS_JSON: \$\{\{ needs\.inventory\.outputs\.allEntries \}\}/,
+  'post-publish live verification must use the exact frozen repair inventory');
+assert.match(repairWorkflow, /selected\.length>50/,
+  'publisher hydration must accept bounded explicit manifests instead of assuming 18 entries');
 assert.ok(repairWorkflow.includes('node scripts/test-reported-preview-live.mjs'),
   'repair inventory must run the media acceptance regression');
 assert.match(repairWorkflow, /--allow-visible-track-fallback/,
