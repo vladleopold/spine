@@ -82,7 +82,7 @@ test('all exposed RPC functions are SECURITY DEFINER with a fixed search path an
 
 test('legacy anonymous credentials cannot be stored or rebound as owner identities', () => {
   assert.match(sql, /unique\s*\(\s*provider\s*,\s*subject_hmac\s*\)/i);
-  assert.match(sql, /unique\s*\(\s*credential_hash\s*\)/i);
+  assert.match(sql, /credential_hash\s+text\s+not null unique/i);
   assert.match(sql, /on conflict\s*\(\s*entry_id\s*\)\s+do nothing/i);
   assert.match(sql, /entry_binding_conflict/i);
   assert.match(sql, /recovery_required/i);
