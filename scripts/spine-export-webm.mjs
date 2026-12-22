@@ -666,33 +666,38 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
   // separate 2D canvas. WebGL canvas toDataURL() and compositor screenshots
   // can both return blank frames even when readPixels sees the rendered scene.
   window.__captureCanvasPng = function () {
-    try {
-      var canvas = window.__captureCanvas();
-      if (!canvas) return null;
-      var gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-      if (!gl) return null;
-      var width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
-      if (!width || !height) return null;
-      if (typeof gl.finish === 'function') gl.finish();
-      var pixels = new Uint8Array(width * height * 4);
-      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-      var frameCanvas = document.createElement('canvas');
-      frameCanvas.width = width;
-      frameCanvas.height = height;
-      var frameContext = frameCanvas.getContext('2d');
-      if (!frameContext) return null;
-      var imageData = frameContext.createImageData(width, height);
-      var rowBytes = width * 4;
-      for (var y = 0; y < height; y++) {
-        var sourceOffset = (height - 1 - y) * rowBytes;
-        imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
-      }
-      frameContext.putImageData(imageData, 0, 0);
-      return frameCanvas.toDataURL('image/png');
-    } catch (error) {
-      window.__captureCanvasPngError = String(error && error.message || error);
-      return null;
-    }
+    // Read on the next browser frame, after Spine's own animation/render callback.
+    return new Promise(function (resolve) {
+      requestAnimationFrame(function () {
+        try {
+          var canvas = window.__captureCanvas();
+          if (!canvas) return resolve(null);
+          var gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+          if (!gl) return resolve(null);
+          var width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
+          if (!width || !height) return resolve(null);
+          if (typeof gl.finish === 'function') gl.finish();
+          var pixels = new Uint8Array(width * height * 4);
+          gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          var frameCanvas = document.createElement('canvas');
+          frameCanvas.width = width;
+          frameCanvas.height = height;
+          var frameContext = frameCanvas.getContext('2d');
+          if (!frameContext) return resolve(null);
+          var imageData = frameContext.createImageData(width, height);
+          var rowBytes = width * 4;
+          for (var y = 0; y < height; y++) {
+            var sourceOffset = (height - 1 - y) * rowBytes;
+            imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
+          }
+          frameContext.putImageData(imageData, 0, 0);
+          resolve(frameCanvas.toDataURL('image/png'));
+        } catch (error) {
+          window.__captureCanvasPngError = String(error && error.message || error);
+          resolve(null);
+        }
+      });
+    });
   };
   ${skinStackLine}
   window.__setPlayerAnimation = (${setPlayerAnimation.toString()});
