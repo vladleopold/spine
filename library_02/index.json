@@ -1556,7 +1556,10 @@
     "skeleton": "buff_huifu.skel",
     "atlas": "buff_huifu.atlas",
     "textures": [
-      "buff_huifu.png"
+      "buff_huifu.png",
+      "preview-low.webp",
+      "preview-medium.webp",
+      "preview.webp"
     ],
     "ownerAnonId": "anon_t2zosi24_d0amfn84cd",
     "ownerAnonFingerprint": "xw98ns4w82omwwxaqrg",
@@ -1567,13 +1570,7 @@
     "webmStatus": "ready",
     "dispatchStatus": "rendered",
     "previewStatus": "ready",
-    "previewBlockedAnimation": "__SPINE_AUTO__",
-    "previewBlockedSourceFingerprint": "53352c0f36491ff760766a09d1c429a8d4707df2fe0fc903956f0b42006062d9",
-    "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
-    "previewBlockedSkin": "",
-    "previewBlockedAt": "2026-11-29T10:38:09.413Z",
     "previewError": "",
-    "lastPreviewRetryError": "",
     "previewAnimation": "animation",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-medium.webm",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-low.webm",
@@ -1581,13 +1578,13 @@
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-medium.webp",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-low.webp",
     "webmError": null,
-    "previewUpdatedAt": "2026-12-22T04:58:55.122Z",
-    "webmGeneratedAt": "2026-12-21T23:44:53.081Z",
+    "previewUpdatedAt": "2026-12-22T06:03:04.999Z",
+    "webmGeneratedAt": "2026-12-22T06:02:47.185Z",
     "posterGeneratedAt": "2026-12-21T23:44:53.081Z",
     "previewWidth": 960,
     "previewHeight": 720,
     "previewFrameCount": 21,
-    "previewDuration": 1.4,
+    "previewDuration": 1.3354846239089966,
     "allAnimationPreviews": {
       "animation": {
         "webmPreview": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview.webm",
@@ -1597,7 +1594,19 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview-low.webp"
       }
-    }
+    },
+    "webmPreviewPath": "library_02/Spine-animation-2026-11-26T09-36-47-729Z/preview.webm",
+    "qualityWidths": {
+      "high": 960,
+      "medium": 634,
+      "low": 316
+    },
+    "defaultAnimation": "animation",
+    "animations": [
+      "animation",
+      "animation2",
+      "animation3"
+    ]
   },
   {
     "id": "Spine-animation-2026-11-26T09-36-04-169Z",
