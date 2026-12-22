@@ -39,7 +39,7 @@ function writeJson(file, value) {
 const files = trackedFiles();
 const proofFiles = files.filter((file) => /(^|\/)source-proof\.json$/i.test(file));
 const anchorFiles = files.filter((file) => /(^|\/)blockchain-anchor\.json$/i.test(file));
-const indexFiles = files.filter((file) => /(^|\/)index\.json$/i.test(file) || /(^|\/)preview-index\/[^/]+\.json$/i.test(file));
+const indexFiles = files.filter((file) => /(^|\/)index\.json$/i.test(file));
 
 let redactedProofs = 0;
 let redactedAnchors = 0;
@@ -85,6 +85,51 @@ for (const file of indexFiles) {
     redactedIndexes += 1;
     writeJson(file, result.value);
   }
+}
+
+function synchronizePreviewIndex(entries) {
+  const outputDir = path.join(ROOT, 'library_01', 'preview-index');
+  const shards = buildLibrary01PreviewIndex(entries);
+  const expectedFiles = new Set(['manifest.json']);
+  let changedFiles = 0;
+
+  fs.mkdirSync(outputDir, { recursive: true });
+  for (const [prefix, items] of shards) {
+    const fileName = prefix + '.json';
+    expectedFiles.add(fileName);
+    const filePath = path.join(outputDir, fileName);
+    const expected = JSON.stringify(items);
+    const current = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
+    if (current !== expected) {
+      changedFiles += 1;
+      needsChanges = true;
+      if (!CHECK_ONLY) fs.writeFileSync(filePath, expected);
+    }
+  }
+
+  const totalEntries = [...shards.values()].reduce((sum, items) => sum + items.length, 0);
+  const manifest = {
+    version: 1,
+    totalEntries,
+    shards: Object.fromEntries([...shards].map(([prefix, items]) => [prefix, items.length])),
+  };
+  const expectedManifest = JSON.stringify(manifest, null, 2) + '\n';
+  const manifestPath = path.join(outputDir, 'manifest.json');
+  const currentManifest = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, 'utf8') : null;
+  if (currentManifest !== expectedManifest) {
+    changedFiles += 1;
+    needsChanges = true;
+    if (!CHECK_ONLY) fs.writeFileSync(manifestPath, expectedManifest);
+  }
+
+  for (const fileName of fs.readdirSync(outputDir)) {
+    if (!fileName.endsWith('.json') || expectedFiles.has(fileName)) continue;
+    changedFiles += 1;
+    needsChanges = true;
+    if (!CHECK_ONLY) fs.unlinkSync(path.join(outputDir, fileName));
+  }
+
+  return changedFiles;
 }
 
 const previewIndexChanges = fs.existsSync(path.join(ROOT, 'library_01', 'index.json'))
