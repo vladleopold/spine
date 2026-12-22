@@ -748,6 +748,12 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
 });
   window.__fitPlayerToVisibleBounds = function (targetPlayer) {
     var p = targetPlayer || player;
+    if (${hugeScene}) {
+      return window.__viewportFitDiagnostics = { status: 'skipped', reason: 'explicit-game-camera' };
+    }
+    if (p && p.currentViewport && p.currentViewport.__locked) {
+      return window.__viewportFitDiagnostics = { status: 'skipped', reason: 'explicit-author-viewport' };
+    }
     var skeleton = p && p.skeleton;
     var animationName = window.__selectedAnimation || '';
     if (!skeleton || !skeleton.data || !animationName || !p.currentViewport) {
