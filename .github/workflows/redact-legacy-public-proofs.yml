@@ -1,0 +1,50 @@
+name: Redact legacy public Source Proof telemetry
+
+on:
+  push:
+    branches:
+      - privacy/redact-legacy-source-proofs-20261222
+  pull_request:
+    paths:
+      - "lib/public-proof-redaction.mjs"
+      - "scripts/redact-legacy-public-proofs.mjs"
+      - "tests/legacy-public-proof-redaction.test.mjs"
+      - ".github/workflows/redact-legacy-public-proofs.yml"
+      - "**/source-proof.json"
+      - "**/blockchain-anchor.json"
+      - "**/index.json"
+
+permissions:
+  contents: write
+
+jobs:
+  privacy-redaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run focused redaction tests
+        run: node --test tests/legacy-public-proof-redaction.test.mjs
+      - name: Redact tracked legacy proof artifacts on branch pushes
+        if: github.event_name == 'push'
+        run: node scripts/redact-legacy-public-proofs.mjs
+      - name: Verify the checked-out public artifacts are clean
+        run: node scripts/redact-legacy-public-proofs.mjs --check
+      - name: Commit redacted public artifacts
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet; then
+            echo "No public proof redaction changes were required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "privacy: redact legacy public Source Proof telemetry"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
