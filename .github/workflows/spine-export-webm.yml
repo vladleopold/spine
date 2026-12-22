@@ -53,6 +53,8 @@ jobs:
         run: node scripts/test-game-camera.mjs
       - name: Test configured preview skin selection
         run: node scripts/test-preview-visibility-recovery.mjs
+      - name: Test real-time WebGL canvas frame capture
+        run: node scripts/test-canvas-frame-capture.mjs
       - name: Test SpinePlayer animation viewport updates
         run: node scripts/test-player-animation-viewport.mjs
       - name: Validate exact animation and pinned runtime selection
@@ -83,8 +85,6 @@ jobs:
           export PATH="$RUNNER_TEMP/ffmpeg-bin:$PATH"
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
-      - name: Verify live Spine-Link 4.1.11 binary playback for the repaired target
-        run: node scripts/verify-live-target-player.mjs
       - name: Test transparent WebP poster fidelity
         run: node scripts/test-first-frame-poster.mjs
       - name: Test render command timeouts
@@ -96,6 +96,9 @@ jobs:
         run: node scripts/render-work.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Verify live Spine-Link 4.1.11 binary playback for the repaired target
+        if: steps.source.outputs.skip_render != 'true'
+        run: node scripts/verify-live-target-player.mjs
       - name: Keep render verification report
         if: always()
         uses: actions/upload-artifact@v4
