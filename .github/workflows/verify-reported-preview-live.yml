@@ -21,6 +21,8 @@ jobs:
             /.github/workflows/verify-reported-preview-live.yml
             /scripts/resolve-library.mjs
             /scripts/verify-reported-preview-live.mjs
+            /scripts/lib/reported-preview-ids.mjs
+            /scripts/repair-reported-previews-trigger.json
             /scripts/lib/reported-preview-live-status.mjs
             /scripts/lib/reported-preview-media.mjs
             /scripts/lib/first-frame-poster.mjs
