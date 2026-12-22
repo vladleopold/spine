@@ -56,7 +56,7 @@ assert.ok(
   !targetVerifier.includes('activeCanvas.toDataURL('),
   'the live verifier must not hash the blank WebGL canvas toDataURL output'
 );
-assert.match(targetVerifier, /visiblePixels\s*>=\s*minVisiblePixels/,
+assert.match(targetVerifier, /alphaVisiblePixels\s*>=\s*minVisiblePixels/,
   'the live verifier must reject changing but effectively invisible frames');
 assert.match(targetVerifier, /alphaPeak/,
   'the live verifier must report framebuffer alpha coverage');
