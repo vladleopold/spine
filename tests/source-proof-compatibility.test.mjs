@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sourceProofHashFor, blockchainAnchorHashFor } from '../api/github-upload.js';
+import { sourceProofHashFor, blockchainAnchorHashFor } from '../lib/source-proof-hashes.mjs';
 
 const proofFixture = JSON.parse(readFileSync(new URL('./fixtures/source-proof-v1.json', import.meta.url), 'utf8'));
 const anchorFixture = JSON.parse(readFileSync(new URL('./fixtures/blockchain-anchor-v1.json', import.meta.url), 'utf8'));
