@@ -662,6 +662,38 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
     window.__captureCanvasSource = resolved.source;
     return resolved.canvas;
   };
+  // Read the active WebGL framebuffer directly, then encode those pixels on a
+  // separate 2D canvas. WebGL canvas toDataURL() and compositor screenshots
+  // can both return blank frames even when readPixels sees the rendered scene.
+  window.__captureCanvasPng = function () {
+    try {
+      var canvas = window.__captureCanvas();
+      if (!canvas) return null;
+      var gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      if (!gl) return null;
+      var width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
+      if (!width || !height) return null;
+      if (typeof gl.finish === 'function') gl.finish();
+      var pixels = new Uint8Array(width * height * 4);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      var frameCanvas = document.createElement('canvas');
+      frameCanvas.width = width;
+      frameCanvas.height = height;
+      var frameContext = frameCanvas.getContext('2d');
+      if (!frameContext) return null;
+      var imageData = frameContext.createImageData(width, height);
+      var rowBytes = width * 4;
+      for (var y = 0; y < height; y++) {
+        var sourceOffset = (height - 1 - y) * rowBytes;
+        imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
+      }
+      frameContext.putImageData(imageData, 0, 0);
+      return frameCanvas.toDataURL('image/png');
+    } catch (error) {
+      window.__captureCanvasPngError = String(error && error.message || error);
+      return null;
+    }
+  };
   ${skinStackLine}
   window.__setPlayerAnimation = (${setPlayerAnimation.toString()});
   // Peak brightness of the currently rendered frame (center sample).
@@ -1779,22 +1811,19 @@ try {
       const canvasReady = await page.evaluate(() => {
         const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
         return Boolean(canvas && canvas.width > 0 && canvas.height > 0 &&
-          typeof canvas.toDataURL === 'function');
+          typeof window.__captureCanvasPng === 'function');
       });
-      if (!canvasReady) throw new Error('SPINE_WEBGL_CANVAS_NOT_CAPTUREABLE');
+      if (!canvasReady) throw new Error('SPINE_WEBGL_READPIXELS_NOT_CAPTUREABLE');
       let visibleFrames=0;
       const frameHashes=new Set();
       for(let frame=0;frame<frameCount;frame++){
         await new Promise(r=>setTimeout(r,Math.max(10,intervalMs)));
-        // Read the same preserved WebGL drawing buffer that passed __framePeak.
-        // Element screenshots can be blank while readPixels confirms visible
-        // pixels; toDataURL avoids switching to a second compositor surface.
-        const pngDataUrl = await page.evaluate(() => {
-          const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
-          return canvas ? canvas.toDataURL('image/png') : null;
-        });
+        // Read the complete WebGL framebuffer that passed __framePeak, flip its
+        // bottom-left origin into a 2D canvas, then encode that pixel buffer.
+        const pngDataUrl = await page.evaluate(() =>
+          typeof window.__captureCanvasPng === 'function' ? window.__captureCanvasPng() : null);
         if (typeof pngDataUrl !== 'string' || !pngDataUrl.startsWith('data:image/png;base64,'))
-          throw new Error('SPINE_WEBGL_CANVAS_PNG_UNAVAILABLE');
+          throw new Error('SPINE_WEBGL_READPIXELS_PNG_UNAVAILABLE');
         const png = Buffer.from(pngDataUrl.slice('data:image/png;base64,'.length), 'base64');
         if (png.length < 100) throw new Error('SPINE_WEBGL_CANVAS_PNG_EMPTY');
         const rgb = execFileSync('ffmpeg', [
