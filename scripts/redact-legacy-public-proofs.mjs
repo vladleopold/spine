@@ -16,7 +16,7 @@ function trackedFiles() {
   // output to the JSON artifacts this migration is allowed to touch.
   const result = execFileSync(
     'git',
-    ['ls-files', '-z', '--', ':(glob)**/source-proof.json', ':(glob)**/blockchain-anchor.json', ':(glob)**/index.json', 'index.json'],
+    ['ls-files', '-z', '--', ':(glob)**/source-proof.json', ':(glob)**/blockchain-anchor.json', ':(glob)**/index.json', ':(glob)**/preview-index/*.json', 'index.json'],
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
   );
   return result.split('\0').filter(Boolean);
@@ -38,7 +38,7 @@ function writeJson(file, value) {
 const files = trackedFiles();
 const proofFiles = files.filter((file) => /(^|\/)source-proof\.json$/i.test(file));
 const anchorFiles = files.filter((file) => /(^|\/)blockchain-anchor\.json$/i.test(file));
-const indexFiles = files.filter((file) => /(^|\/)index\.json$/i.test(file));
+const indexFiles = files.filter((file) => /(^|\/)index\.json$/i.test(file) || /(^|\/)preview-index\/[^/]+\.json$/i.test(file));
 
 let redactedProofs = 0;
 let redactedAnchors = 0;
