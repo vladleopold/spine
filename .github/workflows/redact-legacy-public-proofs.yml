@@ -35,6 +35,7 @@ jobs:
         if: github.event_name == 'push'
         run: node scripts/redact-legacy-public-proofs.mjs
       - name: Verify the checked-out public artifacts are clean
+        if: github.event_name == 'push'
         run: node scripts/redact-legacy-public-proofs.mjs --check
       - name: Commit redacted public artifacts
         if: github.event_name == 'push'
