@@ -245,7 +245,7 @@ function censorshipFieldText(entry, field) {
       entry.ownerName,
       entry.publicOwnerId,
       entry.ownerAnonId,
-      entry.ownerAnonFingerprint,
+
       files,
       animations,
       entry.previewPath,
