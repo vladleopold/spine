@@ -12,7 +12,13 @@ const CHECK_ONLY = process.argv.includes('--check');
 const REDACTED_AT = process.env.PUBLIC_PROOF_REDACTION_AT || new Date().toISOString();
 
 function trackedFiles() {
-  const result = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
+  // The repository contains large binary archive trees. Restrict Git's
+  // output to the JSON artifacts this migration is allowed to touch.
+  const result = execFileSync(
+    'git',
+    ['ls-files', '-z', '--', ':(glob)**/source-proof.json', ':(glob)**/blockchain-anchor.json', ':(glob)**/index.json', 'index.json'],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+  );
   return result.split('\0').filter(Boolean);
 }
 
