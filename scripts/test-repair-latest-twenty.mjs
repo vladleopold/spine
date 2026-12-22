@@ -270,7 +270,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
     "previously accepted media can be restored from exact six-file proof even when optional dispatch metadata is absent");
   assert.doesNotMatch(repairSource,/record\.dispatchStatus==="rendered"/,
     "a missing dispatchStatus must never downgrade an independently verified existing preview");
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v21-compositor-canvas-screenshot"/);
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v22-webgl-canvas-capture"/);
 
   const failedRenderBranch=repairSource.slice(
     repairSource.indexOf("if(!complete) {"),
@@ -430,7 +430,7 @@ assert.match(repairSource,/rendererRevision:PREVIEW_RENDERER_REVISION[\s\S]*?ite
 
   assert.ok(workflowSource.includes('scripts/repair-latest-70-trigger.json'),
     'the explicit repair marker must remain a supported recovery trigger');
-  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v21-compositor-canvas-screenshot"/,
+  assert.match(repairSource,/PREVIEW_RENDERER_REVISION="auto-track-recovery-v22-webgl-canvas-capture"/,
     'a runtime compatibility change must invalidate previous blocked-preview decisions');
 
   assert.ok(workflowSource.includes("cron: '*/15 * * * *'"),
