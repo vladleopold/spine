@@ -40,6 +40,10 @@ const domCanvas = {
 };
 assert.deepEqual(
   resolveSpinePlayerCanvas({ canvas: playerCanvas }, { querySelector() { return domCanvas; } }),
+  { canvas: domCanvas, source: "player-dom" },
+);
+assert.deepEqual(
+  resolveSpinePlayerCanvas({ canvas: playerCanvas }, { querySelector() { return null; } }),
   { canvas: playerCanvas, source: "player-property" },
 );
 assert.deepEqual(
