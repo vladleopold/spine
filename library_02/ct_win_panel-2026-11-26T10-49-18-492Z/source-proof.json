@@ -1,0 +1,42 @@
+{
+  "type": "SpineLinkSourceProof",
+  "version": 2,
+  "hashAlgorithm": "SHA-256",
+  "entryId": "ct_win_panel-2026-11-26T10-49-18-492Z",
+  "title": "ct_win_panel",
+  "uploadedAt": "2026-12-22T13:17:24.541Z",
+  "proofPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+  "proofUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json?v=2026-12-22T13-17-24.541Z",
+  "uploader": {
+    "mode": "google-account"
+  },
+  "github": {
+    "owner": "vladleopold",
+    "repo": "spine",
+    "branch": "main",
+    "previewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z"
+  },
+  "blockchain": {
+    "status": "ready-to-anchor",
+    "recommendedAnchorPayload": "sha256:3845479cbdc12e91bfeedc6cf83a97d913a4b3cd79e3bcccdadd3d880a317459",
+    "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
+  },
+  "files": [
+    {
+      "name": "ct_win_panel/ct_win_panel.atlas",
+      "bytes": 3948,
+      "sha256": "0a086a922fed07ead9005a7e626fb5cd85038ec484b311d886d879899b43859d"
+    },
+    {
+      "name": "ct_win_panel/ct_win_panel.json",
+      "bytes": 6676,
+      "sha256": "b52b358991e6abcf259f8c46cdd247355aef8fc6a49e8890f91af32e8d27f5bc"
+    },
+    {
+      "name": "ct_win_panel/ct_win_panel.png",
+      "bytes": 1527069,
+      "sha256": "6e47dda2a80d852a803391534efd7dd520575888bcb1ba31d7ef72426f3c8218"
+    }
+  ],
+  "proofHash": "3845479cbdc12e91bfeedc6cf83a97d913a4b3cd79e3bcccdadd3d880a317459"
+}

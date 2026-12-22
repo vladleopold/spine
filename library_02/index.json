@@ -1,5 +1,171 @@
 [
   {
+    "id": "ct_win_panel-2026-11-26T10-49-18-492Z",
+    "title": "ct_win_panel",
+    "ownerName": "Vladyslav Chaplygin",
+    "ownerPicture": "https://lh3.googleusercontent.com/a/ACg8ocJn_6ovkBPjPBuUqfuHafDn6Lc-LymZgGjKqiEuI9Ld8CR0Dw=s96-c",
+    "showOwnerLibrary": true,
+    "portfolioMode": false,
+    "uploadedAt": "2026-11-26T10:49:18.492Z",
+    "webmGeneratedAt": "2026-12-22T13:17:24.541Z",
+    "skeleton": "ct_win_panel.json",
+    "atlas": "ct_win_panel.atlas",
+    "textures": [
+      "ct_win_panel.png"
+    ],
+    "animations": [
+      "appear",
+      "disappear",
+      "hit",
+      "idle"
+    ],
+    "defaultAnimation": "hit",
+    "files": [
+      "ct_win_panel/ct_win_panel.json",
+      "ct_win_panel/ct_win_panel.atlas",
+      "ct_win_panel/ct_win_panel.png",
+      "source-proof.json",
+      "blockchain-anchor.json"
+    ],
+    "previewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z",
+    "repositoryUrl": "",
+    "thumbnailPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-medium.webp?v=spine-assets-v2-2026-12-21T23-44-52.645Z-2026-12-21T23-44-52.645Z-2026-11-26T10-49-18.492Z",
+    "webmStatus": "ready",
+    "sourceProof": {
+      "type": "SpineLinkSourceProof",
+      "version": 2,
+      "hashAlgorithm": "SHA-256",
+      "entryId": "ct_win_panel-2026-11-26T10-49-18-492Z",
+      "title": "ct_win_panel",
+      "uploadedAt": "2026-12-22T13:17:24.541Z",
+      "proofPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+      "proofUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json?v=2026-12-22T13-17-24.541Z",
+      "uploader": {
+        "mode": "google-account"
+      },
+      "github": {
+        "owner": "vladleopold",
+        "repo": "spine",
+        "branch": "main",
+        "previewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z"
+      },
+      "blockchain": {
+        "status": "ready-to-anchor",
+        "recommendedAnchorPayload": "sha256:3845479cbdc12e91bfeedc6cf83a97d913a4b3cd79e3bcccdadd3d880a317459",
+        "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
+      },
+      "files": [
+        {
+          "name": "ct_win_panel/ct_win_panel.atlas",
+          "bytes": 3948,
+          "sha256": "0a086a922fed07ead9005a7e626fb5cd85038ec484b311d886d879899b43859d"
+        },
+        {
+          "name": "ct_win_panel/ct_win_panel.json",
+          "bytes": 6676,
+          "sha256": "b52b358991e6abcf259f8c46cdd247355aef8fc6a49e8890f91af32e8d27f5bc"
+        },
+        {
+          "name": "ct_win_panel/ct_win_panel.png",
+          "bytes": 1527069,
+          "sha256": "6e47dda2a80d852a803391534efd7dd520575888bcb1ba31d7ef72426f3c8218"
+        }
+      ],
+      "proofHash": "3845479cbdc12e91bfeedc6cf83a97d913a4b3cd79e3bcccdadd3d880a317459"
+    },
+    "sourceProofPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+    "sourceProofUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json?v=2026-12-22T13-17-24.541Z",
+    "publicOwnerId": "u_l7nqq3",
+    "ownerAccountId": "7a695be84a6a0b161d57a6b9056c2125b89c8a77d9dab0104701003fcc8b49f7",
+    "blockchainAnchor": {
+      "type": "SpineLinkGitHubBlockchainAnchor",
+      "version": 2,
+      "createdAt": "2026-12-22T13:17:26.644Z",
+      "entryId": "ct_win_panel-2026-11-26T10-49-18-492Z",
+      "title": "ct_win_panel",
+      "uploadedAt": "2026-12-22T13:17:24.541Z",
+      "sourceProofHash": "3845479cbdc12e91bfeedc6cf83a97d913a4b3cd79e3bcccdadd3d880a317459",
+      "sourceProofPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+      "sourceProofUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json?v=2026-12-22T13-17-24.541Z",
+      "uploader": {
+        "mode": "google-account"
+      },
+      "github": {
+        "owner": "vladleopold",
+        "repo": "spine",
+        "branch": "main",
+        "repositoryUrl": "https://github.com/vladleopold/spine",
+        "uploadPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z",
+        "files": [
+          {
+            "name": "ct_win_panel.json",
+            "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.json",
+            "bytes": 6676,
+            "sha256": "b52b358991e6abcf259f8c46cdd247355aef8fc6a49e8890f91af32e8d27f5bc",
+            "github": {
+              "contentSha": "",
+              "commitSha": "",
+              "commitUrl": "",
+              "downloadUrl": ""
+            }
+          },
+          {
+            "name": "ct_win_panel.atlas",
+            "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.atlas",
+            "bytes": 3948,
+            "sha256": "0a086a922fed07ead9005a7e626fb5cd85038ec484b311d886d879899b43859d",
+            "github": {
+              "contentSha": "",
+              "commitSha": "",
+              "commitUrl": "",
+              "downloadUrl": ""
+            }
+          },
+          {
+            "name": "ct_win_panel.png",
+            "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.png",
+            "bytes": 1527069,
+            "sha256": "6e47dda2a80d852a803391534efd7dd520575888bcb1ba31d7ef72426f3c8218",
+            "github": {
+              "contentSha": "",
+              "commitSha": "",
+              "commitUrl": "",
+              "downloadUrl": ""
+            }
+          },
+          {
+            "name": "source-proof.json",
+            "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+            "bytes": 1536,
+            "sha256": "067b0da6fe91698151982d07d85e1455748ee4a40851b4bb31b7eed2e69e7894",
+            "github": {
+              "contentSha": "",
+              "commitSha": "",
+              "commitUrl": "",
+              "downloadUrl": ""
+            }
+          }
+        ],
+        "anchorPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/blockchain-anchor.json",
+        "anchorUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/blockchain-anchor.json"
+      },
+      "legalEvidence": {
+        "statement": "This record links uploaded-file SHA-256 hashes, upload timestamps, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
+        "privacy": "This public anchor records only the sign-in mode. It excludes email addresses and their hashes, anonymous account identifiers, browser fingerprints, and raw or hashed browser/device characteristics. Legacy version 1 proofs may contain fields that are no longer collected or published."
+      },
+      "anchorHash": "af132ded52ed7f62acf58636fb429140cf1bd0dc8b2fceccb4e0d9be3eb30968",
+      "recommendedAnchorPayload": "sha256:af132ded52ed7f62acf58636fb429140cf1bd0dc8b2fceccb4e0d9be3eb30968",
+      "blockchain": {
+        "status": "disabled",
+        "chain": "evm",
+        "transactionData": "0xaf132ded52ed7f62acf58636fb429140cf1bd0dc8b2fceccb4e0d9be3eb30968",
+        "message": "Blockchain anchoring is temporarily disabled."
+      },
+      "anchorPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/blockchain-anchor.json",
+      "anchorUrl": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/blockchain-anchor.json"
+    }
+  },
+  {
     "id": "project-import-e2e-2026-11-29T12-41-46-127Z",
     "uploadedAt": "2026-11-29T12:41:46.127Z",
     "title": "Spine Project Import Verification",
@@ -1250,194 +1416,6 @@
     "webmPreview": "",
     "dispatchStatus": "project-export-pending",
     "conversionError": "Licensed Spine Editor 4.3.26 cloud exporter is not configured"
-  },
-  {
-    "id": "ct_win_panel-2026-11-26T10-49-18-492Z",
-    "uploadedAt": "2026-11-26T10:49:18.492Z",
-    "previewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z",
-    "title": "ct_win_panel",
-    "files": [
-      "ct_win_panel.atlas",
-      "ct_win_panel.json",
-      "ct_win_panel.png"
-    ],
-    "skeleton": "ct_win_panel.json",
-    "atlas": "ct_win_panel.atlas",
-    "textures": [
-      "ct_win_panel.png"
-    ],
-    "publicOwnerId": "u_l7nqq3",
-    "thumbnail": "",
-    "thumbnailPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webp",
-    "webmStatus": "ready",
-    "dispatchStatus": "rendered",
-    "ownerName": "Vladyslav Chaplygin",
-    "ownerPicture": "https://lh3.googleusercontent.com/a/ACg8ocJn_6ovkBPjPBuUqfuHafDn6Lc-LymZgGjKqiEuI9Ld8CR0Dw=s96-c",
-    "webmError": null,
-    "webmPreviewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webm",
-    "previewWidth": 1448,
-    "previewHeight": 624,
-    "previewDuration": 0.734,
-    "defaultAnimation": "appear",
-    "animations": [
-      "appear",
-      "disappear",
-      "hit",
-      "idle"
-    ],
-    "webmGeneratedAt": "2026-12-21T23:44:52.645Z",
-    "allAnimationPreviews": {
-      "appear": {
-        "qualityWidths": {
-          "high": 1448,
-          "medium": 956,
-          "low": 478
-        },
-        "previewDuration": 0.666700005531311,
-        "webmPreview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webm",
-        "webmAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha.webm",
-        "mp4Preview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-preview.mp4",
-        "movAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha.mov",
-        "gifAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha.gif",
-        "pngAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha.png.zip",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webp",
-        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-medium.webm",
-        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-medium.webm",
-        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-preview-medium.mp4",
-        "movAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-medium.mov",
-        "gifAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-medium.gif",
-        "pngAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-medium.png.zip",
-        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-medium.webp",
-        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-low.webm",
-        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-low.webm",
-        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-preview-low.mp4",
-        "movAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-low.mov",
-        "gifAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-low.gif",
-        "pngAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-0/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-0-alpha-low.png.zip",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-low.webp"
-      },
-      "disappear": {
-        "previewDuration": 0.666700005531311,
-        "qualityWidths": {
-          "high": 1448,
-          "medium": 956,
-          "low": 478
-        },
-        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-low.mp4",
-        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-low.webm",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-low.webp",
-        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-medium.mp4",
-        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-medium.webm",
-        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview-medium.webp",
-        "mp4Preview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview.mp4",
-        "webmPreview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-preview.webp",
-        "gifAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-low.gif",
-        "movAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-low.mov",
-        "pngAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-low.png.zip",
-        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-low.webm",
-        "gifAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-medium.gif",
-        "movAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-medium.mov",
-        "pngAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-medium.png.zip",
-        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha-medium.webm",
-        "gifAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha.gif",
-        "movAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha.mov",
-        "pngAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha.png.zip",
-        "webmAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-1/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-1-alpha.webm"
-      },
-      "hit": {
-        "previewDuration": 2,
-        "qualityWidths": {
-          "high": 1448,
-          "medium": 956,
-          "low": 478
-        },
-        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-low.mp4",
-        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-low.webm",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-low.webp",
-        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-medium.mp4",
-        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-medium.webm",
-        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-medium.webp",
-        "mp4Preview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview.mp4",
-        "webmPreview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview.webp",
-        "gifAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.gif",
-        "movAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.mov",
-        "pngAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.png.zip",
-        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.webm",
-        "gifAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.gif",
-        "movAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.mov",
-        "pngAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.png.zip",
-        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.webm",
-        "gifAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.gif",
-        "movAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.mov",
-        "pngAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.png.zip",
-        "webmAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.webm"
-      },
-      "idle": {
-        "previewDuration": 1,
-        "qualityWidths": {
-          "high": 1448,
-          "medium": 956,
-          "low": 478
-        },
-        "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-low.mp4",
-        "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-low.webm",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-low.webp",
-        "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-medium.mp4",
-        "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-medium.webm",
-        "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview-medium.webp",
-        "mp4Preview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview.mp4",
-        "webmPreview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-preview.webp",
-        "gifAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-low.gif",
-        "movAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-low.mov",
-        "pngAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-low.png.zip",
-        "webmAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-low.webm",
-        "gifAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-medium.gif",
-        "movAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-medium.mov",
-        "pngAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-medium.png.zip",
-        "webmAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha-medium.webm",
-        "gifAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha.gif",
-        "movAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha.mov",
-        "pngAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha.png.zip",
-        "webmAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-3/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-3-alpha.webm"
-      }
-    },
-    "fullExportStatus": "ready",
-    "fullExportGeneratedAt": "2026-11-27T03:23:50.506Z",
-    "posterGeneratedAt": "2026-12-21T23:44:52.645Z",
-    "previewAnimation": "appear",
-    "previewStatus": "ready",
-    "previewError": "",
-    "lastPreviewRetryError": "",
-    "webmPreview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webm",
-    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-medium.webm",
-    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-low.webm",
-    "mp4Preview": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview.mp4",
-    "mp4PreviewMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-medium.mp4",
-    "mp4PreviewLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-preview-low.mp4",
-    "movAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.mov",
-    "movAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.mov",
-    "movAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.mov",
-    "gifAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.gif",
-    "gifAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.gif",
-    "gifAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.gif",
-    "pngAlpha": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha.png.zip",
-    "pngAlphaMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-medium.png.zip",
-    "pngAlphaLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/animations/animation-2/ct_win_panel-2026-11-26T10-49-18-492Z-anim-animation-2-alpha-low.png.zip",
-    "webpPoster": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview.webp",
-    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-medium.webp",
-    "webpPosterLow": "https://spine-link.vercel.app/assets/library_02/ct_win_panel-2026-11-26T10-49-18-492Z/preview-low.webp",
-    "qualityWidths": {
-      "high": 1448,
-      "medium": 956,
-      "low": 478
-    },
-    "previewUpdatedAt": "2026-12-22T11:34:10.560Z",
-    "ownerAccountId": "7a695be84a6a0b161d57a6b9056c2125b89c8a77d9dab0104701003fcc8b49f7",
-    "previewFrameCount": 11,
-    "portfolioMode": true
   },
   {
     "id": "Arackulele-2026-11-26T10-40-27-344Z",

@@ -1,5 +1,149 @@
 [
   {
+    "id": "ct_win_panel-2026-11-26T10-49-18-492Z",
+    "name": "ct_win_panel",
+    "updatedAt": "2026-12-22T13:17:26.652Z",
+    "animation_asset": {
+      "id": "ct_win_panel-2026-11-26T10-49-18-492Z",
+      "name": "ct_win_panel",
+      "domain": "gamedev",
+      "asset_category": "ui",
+      "animation_type": "ui",
+      "skeleton_type": "ui",
+      "content_type": "ui",
+      "taxonomy": {
+        "category": "ui",
+        "class": "interface",
+        "type": "panel",
+        "tags": [
+          "panel"
+        ]
+      },
+      "tags": {
+        "gameplay_role": [
+          "interface"
+        ],
+        "interaction_type": [
+          "clickable",
+          "state"
+        ],
+        "style": [
+          "game-ui"
+        ],
+        "animation_state": [
+          "appear",
+          "disappear",
+          "hit",
+          "idle"
+        ],
+        "loop_type": [
+          "loop-candidate",
+          "loop",
+          "one-shot"
+        ],
+        "state": [
+          "default-hit",
+          "win"
+        ],
+        "action": [
+          "attack"
+        ],
+        "platform": [
+          "web"
+        ],
+        "resolution": [
+          "texture-png"
+        ],
+        "rig_type": [
+          "spine-json"
+        ],
+        "quality_level": [
+          "auto-tagged"
+        ],
+        "material": [
+          "atlas-mapped"
+        ],
+        "procedural": false,
+        "modular": false,
+        "runtime_capable": true
+      }
+    },
+    "source": {
+      "storage": "github",
+      "repository": "vladleopold/spine",
+      "branch": "main",
+      "previewPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z",
+      "manifestPath": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/manifest.json",
+      "files": [
+        {
+          "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.json",
+          "name": "ct_win_panel/ct_win_panel.json",
+          "role": "skeleton",
+          "format": "json"
+        },
+        {
+          "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.atlas",
+          "name": "ct_win_panel/ct_win_panel.atlas",
+          "role": "atlas",
+          "format": "atlas"
+        },
+        {
+          "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/ct_win_panel/ct_win_panel.png",
+          "name": "ct_win_panel/ct_win_panel.png",
+          "role": "texture",
+          "format": "png"
+        },
+        {
+          "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/source-proof.json",
+          "name": "source-proof.json",
+          "role": "skeleton",
+          "format": "json"
+        },
+        {
+          "path": "library_02/ct_win_panel-2026-11-26T10-49-18-492Z/blockchain-anchor.json",
+          "name": "blockchain-anchor.json",
+          "role": "skeleton",
+          "format": "json"
+        }
+      ]
+    },
+    "spine_spec": {
+      "skeleton": "ct_win_panel.json",
+      "atlas": "ct_win_panel.atlas",
+      "textures": [
+        "ct_win_panel.png"
+      ],
+      "animationCount": 4,
+      "animationNames": [
+        "appear",
+        "disappear",
+        "hit",
+        "idle"
+      ],
+      "defaultAnimation": "hit",
+      "fileCount": 5,
+      "skeletonCount": 3,
+      "atlasCount": 1,
+      "textureCount": 1
+    },
+    "inference": {
+      "method": "filename-animation-keyword-rules",
+      "matchedKeywords": [
+        "panel"
+      ],
+      "confidence": 0.55,
+      "needsHumanReview": true
+    },
+    "privacy": {
+      "public": false,
+      "ownerScoped": false,
+      "ownerFieldsRemoved": true,
+      "exposeInSitemap": false,
+      "exposeInProfile": false,
+      "note": "Internal data-science catalog entry. Do not expose through public pages, sitemap, or profile libraries."
+    }
+  },
+  {
     "id": "symbol_baiban-2026-12-07T04-25-53-740Z",
     "name": "symbol_baiban",
     "updatedAt": "2026-12-07T04:25:58.645Z",
