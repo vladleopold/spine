@@ -21,11 +21,10 @@ type IndexEntry = {
 };
 
 type UserEntry = {
-  email: string;
+  ownerId: string;
   name: string;
   anonId: string;
   entries: number;
-  totalViews: number;
 };
 
 type ExclusionRule = {
@@ -212,7 +211,6 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
   const totalViews = entries.length;
   const hiddenCount = entries.filter(e => e.hiddenFromPublicLibrary).length;
   const owners = users;
-  const anonymousOwners = users.filter(u => Boolean(u.anonId));
   const anonymousOwners = users.filter(u => Boolean(u.anonId));
 
   const blocks = [
