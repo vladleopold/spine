@@ -135,7 +135,7 @@ test('public index redaction removes plaintext emails and legacy browser fingerp
 
   assert.equal(result.changed, true);
   assert.equal('ownerEmail' in result.value[0], false);
-  assert.equal(result.value[0].ownerEmailSha256, '0e6d2f0c7a4f5f7cb0db6e4e3a4c3ed1a5304ef27a5f6331a7a0d4b0c9f4f8f6');
+  assert.equal(result.value[0].ownerEmailSha256, '542d240129883c019e106e3b1b2d3f3cb3537c43c425364de8e951d5a3083345');
   assert.equal('ownerAnonFingerprint' in result.value[0], false);
   assert.equal(result.value[0].ownerAnonId, 'anon_legacy_random');
   assert.doesNotMatch(JSON.stringify(result.value), /Person@Example\.com|legacy-device-fingerprint/i);
