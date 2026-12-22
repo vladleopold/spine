@@ -23,6 +23,7 @@ on:
       - 'tests/github-public-storage-read.test.mjs'
       - 'tests/source-proof-compatibility.test.mjs'
       - 'tests/fixtures/**'
+      - 'lib/source-proof-hashes.mjs'
       - 'api/github-upload.js'
       - 'src/SpineApp.tsx'
       - 'tests/source-proof-privacy.test.mjs'
@@ -88,6 +89,7 @@ jobs:
             /scripts/
             /tests/
             /lib/github-actions-oidc.js
+            /lib/source-proof-hashes.mjs
             /workers/spine-license-relay/worker.js
             /api/github-upload.js
             /src/SpineApp.tsx
