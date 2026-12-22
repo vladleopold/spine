@@ -1,0 +1,79 @@
+name: Redact legacy public Source Proof telemetry
+
+on:
+  push:
+    branches:
+      - privacy/redact-legacy-source-proofs-20261222
+  pull_request:
+    paths:
+      - "lib/public-proof-redaction.mjs"
+      - "scripts/redact-legacy-public-proofs.mjs"
+      - "tests/legacy-public-proof-redaction.test.mjs"
+      - ".github/workflows/redact-legacy-public-proofs.yml"
+      - "**/source-proof.json"
+      - "**/blockchain-anchor.json"
+      - "**/index.json"
+
+permissions:
+  contents: write
+
+jobs:
+  privacy-redaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /index.json
+            **/index.json
+            **/source-proof.json
+            **/blockchain-anchor.json
+            **/preview-index/*.json
+            /lib/public-proof-redaction.mjs
+            /lib/public-owner-identity.js
+            /api/github-upload.js
+            /api/github-library.js
+            /src/SpineApp.tsx
+            /src/AdminPanel.tsx
+            /scripts/build-library01-preview-index.mjs
+            /scripts/restore-account-owners.mjs
+            /scripts/redact-legacy-public-proofs.mjs
+            /tests/legacy-public-proof-redaction.test.mjs
+            /tests/public-owner-identity.test.mjs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run focused privacy and identity tests
+        run: node --test tests/legacy-public-proof-redaction.test.mjs tests/public-owner-identity.test.mjs
+      - name: Check modified JavaScript syntax
+        run: |
+          node --check api/github-upload.js
+          node --check api/github-library.js
+          node --check lib/public-owner-identity.js
+          node --check lib/public-proof-redaction.mjs
+          node --check scripts/redact-legacy-public-proofs.mjs
+          node --check scripts/build-library01-preview-index.mjs
+          node --check scripts/restore-account-owners.mjs
+      - name: Redact tracked legacy proof artifacts on branch pushes
+        if: github.event_name == 'push'
+        run: node scripts/redact-legacy-public-proofs.mjs
+      - name: Verify the checked-out public artifacts are clean
+        if: github.event_name == 'push'
+        run: node scripts/redact-legacy-public-proofs.mjs --check
+      - name: Commit redacted public artifacts
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet; then
+            echo "No public proof redaction changes were required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "privacy: redact legacy public Source Proof telemetry"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

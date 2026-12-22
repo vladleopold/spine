@@ -1,39 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-10-01T13:33:58.000Z",
   "entryId": "slepica-2026-10-01T13-33-54-409Z",
   "title": "slepica",
   "uploadedAt": "2026-10-01T13:33:54.409Z",
-  "sourceProofHash": "da947c17390418a9451afbe1efa38f8a526a78cc230ef426e80e5a216d2030c3",
+  "sourceProofHash": "f1484459527046ca740db5f698704799e8cb864d2f79ddee441aa7eda781937c",
   "sourceProofPath": "library/slepica-2026-10-01T13-33-54-409Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/slepica-2026-10-01T13-33-54-409Z/source-proof.json?v=2026-10-01T13-33-54.409Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_7an6lw_110tuzu",
-    "anonymousFingerprint": "7an6lw",
-    "browserFingerprintSha256": "9d8c0e1bc6cbfaab37abd094523ab329b85a1a10206cfe12c0db845187887b97",
-    "browserEnvironmentHashSha256": "e62623a65dd6d2b141eed21e0f374bc5156f95018691dadfd75a34af6f5733d8",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "en-GB",
-      "languages": [
-        "en-GB"
-      ],
-      "hardwareConcurrency": 9,
-      "deviceMemory": 16,
-      "screen": {
-        "width": 3840,
-        "height": 2160,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Europe/Prague",
-      "timezoneOffset": -120,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -107,17 +83,31 @@
     "anchorUrl": "https://spine-link.vercel.app/assets/library/slepica-2026-10-01T13-33-54-409Z/blockchain-anchor.json"
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "3b039d8a404fe55478196ea84bbd9e4c328855b98ea2ff668158d7c3de84333d",
-  "recommendedAnchorPayload": "sha256:3b039d8a404fe55478196ea84bbd9e4c328855b98ea2ff668158d7c3de84333d",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x3b039d8a404fe55478196ea84bbd9e4c328855b98ea2ff668158d7c3de84333d",
+    "transactionData": "0x46359d249e3e8449528d34e98a039a36a5b5b002ce87d2dd7d927d715529cdf3",
     "message": "Blockchain anchoring is temporarily disabled."
   },
   "anchorPath": "library/slepica-2026-10-01T13-33-54-409Z/blockchain-anchor.json",
-  "anchorUrl": "https://spine-link.vercel.app/assets/library/slepica-2026-10-01T13-33-54-409Z/blockchain-anchor.json"
+  "anchorUrl": "https://spine-link.vercel.app/assets/library/slepica-2026-10-01T13-33-54-409Z/blockchain-anchor.json",
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "3b039d8a404fe55478196ea84bbd9e4c328855b98ea2ff668158d7c3de84333d",
+    "previousSourceProofHash": "da947c17390418a9451afbe1efa38f8a526a78cc230ef426e80e5a216d2030c3",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "46359d249e3e8449528d34e98a039a36a5b5b002ce87d2dd7d927d715529cdf3",
+  "recommendedAnchorPayload": "sha256:46359d249e3e8449528d34e98a039a36a5b5b002ce87d2dd7d927d715529cdf3"
 }

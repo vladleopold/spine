@@ -1,44 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-10-02T04:40:21.209Z",
   "entryId": "character_right-2026-10-02T04-40-17-701Z",
   "title": "character_right",
   "uploadedAt": "2026-10-02T04:40:17.701Z",
-  "sourceProofHash": "361e1d0d8df688c0d2625b642c220abcb35ac2cc15b277cb77fa6309f83e90c6",
+  "sourceProofHash": "ba7586f502c0bf42174cb127293256e369b629fb10b11197a681198e692916f5",
   "sourceProofPath": "library/character_right-2026-10-02T04-40-17-701Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/character_right-2026-10-02T04-40-17-701Z/source-proof.json?v=2026-10-02T04-40-17.701Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_107c1u1_88qh5g",
-    "anonymousFingerprint": "107c1u1",
-    "browserFingerprintSha256": "d1b82e0b126ec4d44e4e52df6621524523e7f6596b3bf8af9e0398fd06c560a3",
-    "browserEnvironmentHashSha256": "721d1fe6526b5e5f667cc2d859171a904c7d215fa530f9a14b49d31750737d80",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "zh-TW",
-      "languages": [
-        "zh-TW",
-        "zh",
-        "en-US",
-        "en",
-        "zh-CN",
-        "ja"
-      ],
-      "hardwareConcurrency": 6,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 1344,
-        "height": 840,
-        "colorDepth": 24,
-        "pixelRatio": 2
-      },
-      "timezone": "Asia/Taipei",
-      "timezoneOffset": -480,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -112,17 +83,31 @@
     "anchorUrl": "https://spine-link.vercel.app/assets/library/character_right-2026-10-02T04-40-17-701Z/blockchain-anchor.json"
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "40e6226eb6ece692ee6ab710de28ad16cdd6e881d5662f3e9b2f4878b2585a59",
-  "recommendedAnchorPayload": "sha256:40e6226eb6ece692ee6ab710de28ad16cdd6e881d5662f3e9b2f4878b2585a59",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x40e6226eb6ece692ee6ab710de28ad16cdd6e881d5662f3e9b2f4878b2585a59",
+    "transactionData": "0xc3d3146e38c40b5e7f367a871478307b42609ee62815c482d894a155eb4d314b",
     "message": "Blockchain anchoring is temporarily disabled."
   },
   "anchorPath": "library/character_right-2026-10-02T04-40-17-701Z/blockchain-anchor.json",
-  "anchorUrl": "https://spine-link.vercel.app/assets/library/character_right-2026-10-02T04-40-17-701Z/blockchain-anchor.json"
+  "anchorUrl": "https://spine-link.vercel.app/assets/library/character_right-2026-10-02T04-40-17-701Z/blockchain-anchor.json",
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "40e6226eb6ece692ee6ab710de28ad16cdd6e881d5662f3e9b2f4878b2585a59",
+    "previousSourceProofHash": "361e1d0d8df688c0d2625b642c220abcb35ac2cc15b277cb77fa6309f83e90c6",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "c3d3146e38c40b5e7f367a871478307b42609ee62815c482d894a155eb4d314b",
+  "recommendedAnchorPayload": "sha256:c3d3146e38c40b5e7f367a871478307b42609ee62815c482d894a155eb4d314b"
 }

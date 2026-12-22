@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "r_sophia-falling-in-pit-2026-10-05T17-48-57-640Z",
   "title": "r_sophia falling in pit",
@@ -8,34 +8,7 @@
   "proofPath": "library_02/r_sophia-falling-in-pit-2026-10-05T17-48-57-640Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library_02/r_sophia-falling-in-pit-2026-10-05T17-48-57-640Z/source-proof.json?v=2026-10-05T17-48-57.640Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1u8qfrg_1dkgdwn",
-    "anonymousFingerprint": "1u8qfrg",
-    "browserFingerprintSha256": "617ee792ca0f4f79c2308e85dd14dc2c3a5cbc92087a46ae2102e65994897fe3",
-    "browserEnvironmentHashSha256": "d853177a3f3e7c884306ace42c12a41989409b35eadb02c3b302301e67c7622b",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "ru-RU",
-      "languages": [
-        "ru-RU",
-        "ru",
-        "en-US",
-        "en"
-      ],
-      "hardwareConcurrency": 12,
-      "deviceMemory": 16,
-      "screen": {
-        "width": 1920,
-        "height": 1080,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Europe/Moscow",
-      "timezoneOffset": -180,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -45,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:a37a4faa22ff1ac0d97b421dbb0898340e8e399ca734556eabe9b3dc6b2ae25c",
+    "recommendedAnchorPayload": "sha256:22dcb22de071eb0d8ecf16cd95b32eee66f9fc69467aafe4735d72ca7c71e670",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -75,5 +48,18 @@
       "sha256": "dfe11908395dc56b15436dd43402844d1b250b8cccd205928e30af79c2528d97"
     }
   ],
-  "proofHash": "a37a4faa22ff1ac0d97b421dbb0898340e8e399ca734556eabe9b3dc6b2ae25c"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "a37a4faa22ff1ac0d97b421dbb0898340e8e399ca734556eabe9b3dc6b2ae25c",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "22dcb22de071eb0d8ecf16cd95b32eee66f9fc69467aafe4735d72ca7c71e670"
 }

@@ -23,7 +23,7 @@ for(const folder of listCollectionFolders(process.cwd())){
   }
   if(!recovered){unresolved++;continue;}
   if(recovered.emailHash)entry.ownerEmailSha256=recovered.emailHash;
-  entry.ownerAnonId=recovered.id;if(recovered.fingerprint)entry.ownerAnonFingerprint=recovered.fingerprint;
+  entry.ownerAnonId=recovered.id;
   restored++;dirty=true;
  }
  if(dirty){const file=`${folder}/index.json`;fs.writeFileSync(file,JSON.stringify(entries,null,2));changed.push(file);}

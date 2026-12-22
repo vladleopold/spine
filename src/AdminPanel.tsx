@@ -12,7 +12,7 @@ type AdminSettings = {
 type IndexEntry = {
   id: string;
   title?: string;
-  ownerEmail?: string;
+  publicOwnerId?: string;
   ownerName?: string;
   hiddenFromPublicLibrary?: boolean;
   uploadedAt?: string;
@@ -21,11 +21,10 @@ type IndexEntry = {
 };
 
 type UserEntry = {
-  email: string;
+  ownerId: string;
   name: string;
   anonId: string;
   entries: number;
-  totalViews: number;
 };
 
 type ExclusionRule = {
@@ -206,13 +205,13 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
   const filteredEntries = entries.filter(e => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
-    return (e.id || "").toLowerCase().includes(q) || (e.title || "").toLowerCase().includes(q) || (e.ownerEmail || "").toLowerCase().includes(q) || (e.ownerName || "").toLowerCase().includes(q);
+    return (e.id || "").toLowerCase().includes(q) || (e.title || "").toLowerCase().includes(q) || (e.publicOwnerId || "").toLowerCase().includes(q) || (e.ownerName || "").toLowerCase().includes(q);
   });
 
   const totalViews = entries.length;
   const hiddenCount = entries.filter(e => e.hiddenFromPublicLibrary).length;
-  const googleUsers = users.filter(u => u.email);
-  const anonUsers = users.filter(u => !u.email && u.anonId);
+  const owners = users;
+  const anonymousOwners = users.filter(u => Boolean(u.anonId));
 
   const blocks = [
     { icon: "⚙️", label: "Site Settings" },
@@ -441,7 +440,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                         />
                       </td>
                       <td className="admin-td-id" title={e.id}>{e.title || e.id?.slice(0, 30)}</td>
-                      <td>{e.ownerName || e.ownerEmail || "—"}</td>
+                      <td>{e.ownerName || e.publicOwnerId || "—"}</td>
                       <td>{e.animations || 0}</td>
                       <td>{e.pageMode || "—"}</td>
                       <td>{e.hiddenFromPublicLibrary ? <span className="admin-badge admin-badge-hidden">Hidden</span> : <span className="admin-badge admin-badge-visible">Visible</span>}</td>
@@ -484,7 +483,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                   <option value="all">all</option>
                   <option value="id">id</option>
                   <option value="title">title</option>
-                  <option value="ownerEmail">ownerEmail</option>
+                  <option value="publicOwnerId">publicOwnerId</option>
                   <option value="ownerName">ownerName</option>
                   <option value="note">note</option>
                   <option value="files">files</option>
@@ -514,7 +513,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
         {activeBlock === 3 && (
           <section className="admin-block">
             <h2>User Management</h2>
-            <p className="admin-desc">Overview of all registered users (Google and anonymous).</p>
+            <p className="admin-desc">Owner summaries are grouped by public owner ID; email addresses are not stored in public library indexes.</p>
 
             <div className="admin-stats-row">
               <div className="admin-stat-card">
@@ -522,45 +521,29 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                 <div className="admin-stat-label">Total Users</div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-num">{googleUsers.length}</div>
-                <div className="admin-stat-label">Google Users</div>
+                <div className="admin-stat-num">{owners.length}</div>
+                <div className="admin-stat-label">Indexed Owners</div>
               </div>
               <div className="admin-stat-card">
-                <div className="admin-stat-num">{anonUsers.length}</div>
-                <div className="admin-stat-label">Anonymous Users</div>
+                <div className="admin-stat-num">{anonymousOwners.length}</div>
+                <div className="admin-stat-label">With Anonymous ID</div>
               </div>
             </div>
 
-            <h3>Google Users</h3>
+            <h3>Library owners</h3>
             <table className="admin-table">
               <thead>
-                <tr><th>Email</th><th>Name</th><th>Entries</th></tr>
+                <tr><th>Owner ID</th><th>Name</th><th>Entries</th></tr>
               </thead>
               <tbody>
-                {googleUsers.map(u => (
-                  <tr key={u.email}>
-                    <td>{u.email}</td>
+                {owners.slice(0, 100).map(u => (
+                  <tr key={u.ownerId}>
+                    <td className="admin-td-id">{u.ownerId}</td>
                     <td>{u.name || "—"}</td>
                     <td>{u.entries}</td>
                   </tr>
                 ))}
-                {googleUsers.length === 0 && <tr><td colSpan={3} className="admin-muted">No Google users found.</td></tr>}
-              </tbody>
-            </table>
-
-            <h3>Anonymous Users</h3>
-            <table className="admin-table">
-              <thead>
-                <tr><th>Anon ID</th><th>Entries</th></tr>
-              </thead>
-              <tbody>
-                {anonUsers.slice(0, 50).map(u => (
-                  <tr key={u.anonId}>
-                    <td className="admin-td-id">{u.anonId}</td>
-                    <td>{u.entries}</td>
-                  </tr>
-                ))}
-                {anonUsers.length === 0 && <tr><td colSpan={2} className="admin-muted">No anonymous users found.</td></tr>}
+                {owners.length === 0 && <tr><td colSpan={3} className="admin-muted">No library owners found.</td></tr>}
               </tbody>
             </table>
           </section>
@@ -599,7 +582,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                 {[...entries].sort((a, b) => (b.animations || 0) - (a.animations || 0)).slice(0, 20).map(e => (
                   <tr key={e.id}>
                     <td>{e.title || e.id}</td>
-                    <td>{e.ownerName || e.ownerEmail || "—"}</td>
+                    <td>{e.ownerName || e.publicOwnerId || "—"}</td>
                     <td>{e.animations || 0}</td>
                     <td>{e.pageMode || "—"}</td>
                   </tr>

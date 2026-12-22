@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "everett-face-2026-08-29T22-01-45-112Z",
   "title": "everett-face",
@@ -8,33 +8,7 @@
   "proofPath": "library/everett-face-2026-08-29T22-01-45-112Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library/everett-face-2026-08-29T22-01-45-112Z/source-proof.json?v=2026-08-29T22-01-45.112Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1vg0ely_19kj40y",
-    "anonymousFingerprint": "1vg0ely",
-    "browserFingerprintSha256": "23dbc6ac26648f99f64e272ccef90f4479a7f1985795a863e82631b1b9d1b423",
-    "browserEnvironmentHashSha256": "f7c338b4b1e9e0f8642d215ee06b6b1142e027ad5603a46a511ecf2a326e0cda",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "platform": "Linux armv81",
-      "language": "en-US",
-      "languages": [
-        "en-US",
-        "en",
-        "de"
-      ],
-      "hardwareConcurrency": 8,
-      "deviceMemory": 8,
-      "screen": {
-        "width": 800,
-        "height": 1280,
-        "colorDepth": 24,
-        "pixelRatio": 1.5
-      },
-      "timezone": "America/New_York",
-      "timezoneOffset": 240,
-      "maxTouchPoints": 5,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -44,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:e539e4d0e7437adb6027ade853c98507d2789c7435180346b3edcdc787ff6b8d",
+    "recommendedAnchorPayload": "sha256:f7f72da8680826f228360aef7f0d4103a49062fd9cce76a3219546f4161db24c",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -69,5 +43,18 @@
       "sha256": "112f578a0958d40469845093a2631d8248895b86604b8bea375d5c3114b00428"
     }
   ],
-  "proofHash": "e539e4d0e7437adb6027ade853c98507d2789c7435180346b3edcdc787ff6b8d"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "e539e4d0e7437adb6027ade853c98507d2789c7435180346b3edcdc787ff6b8d",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "f7f72da8680826f228360aef7f0d4103a49062fd9cce76a3219546f4161db24c"
 }

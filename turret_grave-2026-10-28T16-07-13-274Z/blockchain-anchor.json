@@ -1,40 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-10-28T16:07:14.651Z",
   "entryId": "turret_grave-2026-10-28T16-07-13-274Z",
   "title": "turret_grave",
   "uploadedAt": "2026-10-28T16:07:13.274Z",
-  "sourceProofHash": "5ac3b5c57786fb9edac59061700401356c20038cd2210b2b895daae311c85201",
+  "sourceProofHash": "aa7f8c34dfafc419a05fa494a2e7afe8ec5ec76b0b8d5866672361d65b68d0d0",
   "sourceProofPath": "turret_grave-2026-10-28T16-07-13-274Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/turret_grave-2026-10-28T16-07-13-274Z/source-proof.json?v=2026-10-28T16-07-13.274Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1fibk44_z7335r",
-    "anonymousFingerprint": "1fibk44",
-    "browserFingerprintSha256": "a55766bd2fa5503da9383473b1ed30ad2651ff923ec17d53a0696c4a1c14c08d",
-    "browserEnvironmentHashSha256": "059ce1b0b7e3c4344122404c10d19690c687675b9a94341caa2589e96651bf01",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "en-US",
-      "languages": [
-        "en-US",
-        "en"
-      ],
-      "hardwareConcurrency": 8,
-      "deviceMemory": 16,
-      "screen": {
-        "width": 1920,
-        "height": 1080,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Asia/Calcutta",
-      "timezoneOffset": -330,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -108,17 +83,31 @@
     "anchorUrl": "https://spine-link.vercel.app/assets/turret_grave-2026-10-28T16-07-13-274Z/blockchain-anchor.json"
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "220108a1e678984f3c6ae2fc7e37e2ea96ac7bfa5b242e72382a61a1652ab47c",
-  "recommendedAnchorPayload": "sha256:220108a1e678984f3c6ae2fc7e37e2ea96ac7bfa5b242e72382a61a1652ab47c",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x220108a1e678984f3c6ae2fc7e37e2ea96ac7bfa5b242e72382a61a1652ab47c",
+    "transactionData": "0x5af17fdc0f0fd98d4cc3ac2306a3f7703fafc0d328c6e2343b9ebf4d287b7b44",
     "message": "Blockchain anchoring is temporarily disabled."
   },
   "anchorPath": "turret_grave-2026-10-28T16-07-13-274Z/blockchain-anchor.json",
-  "anchorUrl": "https://spine-link.vercel.app/assets/turret_grave-2026-10-28T16-07-13-274Z/blockchain-anchor.json"
+  "anchorUrl": "https://spine-link.vercel.app/assets/turret_grave-2026-10-28T16-07-13-274Z/blockchain-anchor.json",
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "220108a1e678984f3c6ae2fc7e37e2ea96ac7bfa5b242e72382a61a1652ab47c",
+    "previousSourceProofHash": "5ac3b5c57786fb9edac59061700401356c20038cd2210b2b895daae311c85201",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "5af17fdc0f0fd98d4cc3ac2306a3f7703fafc0d328c6e2343b9ebf4d287b7b44",
+  "recommendedAnchorPayload": "sha256:5af17fdc0f0fd98d4cc3ac2306a3f7703fafc0d328c6e2343b9ebf4d287b7b44"
 }

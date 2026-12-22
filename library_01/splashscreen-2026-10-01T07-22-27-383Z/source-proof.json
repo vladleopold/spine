@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "splashscreen-2026-10-01T07-22-27-383Z",
   "title": "splashscreen",
@@ -8,36 +8,7 @@
   "proofPath": "library/splashscreen-2026-10-01T07-22-27-383Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library/splashscreen-2026-10-01T07-22-27-383Z/source-proof.json?v=2026-10-01T07-22-27.383Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_107c1u1_88qh5g",
-    "anonymousFingerprint": "107c1u1",
-    "browserFingerprintSha256": "cc3b4a2544f534242715b9d9ff33a729327188a020454b9a1ba3f4abe3ecd4d2",
-    "browserEnvironmentHashSha256": "3ffdd666cfc6393715d5ce02f125c0a5189a8d79d6ab94fc005dc3393a5eb2ed",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "zh-TW",
-      "languages": [
-        "zh-TW",
-        "zh",
-        "en-US",
-        "en",
-        "zh-CN",
-        "ja"
-      ],
-      "hardwareConcurrency": 6,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 1344,
-        "height": 840,
-        "colorDepth": 24,
-        "pixelRatio": 2
-      },
-      "timezone": "Asia/Taipei",
-      "timezoneOffset": -480,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -47,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:be20cba7861f8aab21e2ec4cd74ed0ee51ce3ef5ed0cde27e11bfd1bba466f20",
+    "recommendedAnchorPayload": "sha256:74bda94a475bca96011a68bc1f0fe8c5ff72d283517006af6e86c53d9699871f",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -72,5 +43,18 @@
       "sha256": "9eafbfb886aa453ef3318caef332317da828618299a2bf43a84f9ccff7185332"
     }
   ],
-  "proofHash": "be20cba7861f8aab21e2ec4cd74ed0ee51ce3ef5ed0cde27e11bfd1bba466f20"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "be20cba7861f8aab21e2ec4cd74ed0ee51ce3ef5ed0cde27e11bfd1bba466f20",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "74bda94a475bca96011a68bc1f0fe8c5ff72d283517006af6e86c53d9699871f"
 }

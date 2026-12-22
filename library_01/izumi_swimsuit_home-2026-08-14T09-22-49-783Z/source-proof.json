@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "izumi_swimsuit_home-2026-08-14T09-22-49-783Z",
   "title": "izumi_swimsuit_home",
@@ -8,31 +8,7 @@
   "proofPath": "library/izumi_swimsuit_home-2026-08-14T09-22-49-783Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library/izumi_swimsuit_home-2026-08-14T09-22-49-783Z/source-proof.json?v=2026-08-14T09-22-49.783Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_41o7gh_1x3z7ui",
-    "anonymousFingerprint": "41o7gh",
-    "browserFingerprintSha256": "971ff73c462feea7b6aae57e4c35b76086c50ec03bb9e99840d19f9a31037a86",
-    "browserEnvironmentHashSha256": "432afd594ddc3d0d64777ae24173d19714b9cad30b52b492af8d07cc01764d8a",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "en-US",
-      "languages": [
-        "en-US"
-      ],
-      "hardwareConcurrency": 4,
-      "deviceMemory": 4,
-      "screen": {
-        "width": 1680,
-        "height": 1050,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Asia/Bangkok",
-      "timezoneOffset": -420,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -42,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:9ade10deb0a289c819003c467d7f9db9b11752f3c8704806e8d229247753bb2a",
+    "recommendedAnchorPayload": "sha256:bc1cfa88264391b905c8c4d196cf8322b366a5cc1de44c3a2fb6acdb3661dcbd",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -72,5 +48,18 @@
       "sha256": "d477922d2dc6616310b9fa1986482c99340285b6b69e06730e382b74c14017bc"
     }
   ],
-  "proofHash": "9ade10deb0a289c819003c467d7f9db9b11752f3c8704806e8d229247753bb2a"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "9ade10deb0a289c819003c467d7f9db9b11752f3c8704806e8d229247753bb2a",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "bc1cfa88264391b905c8c4d196cf8322b366a5cc1de44c3a2fb6acdb3661dcbd"
 }

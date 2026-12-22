@@ -1,41 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-08-29T21:47:39.922Z",
   "entryId": "lyla-gameplay-2026-08-29T21-47-35-660Z",
   "title": "lyla-gameplay",
   "uploadedAt": "2026-08-29T21:47:35.660Z",
-  "sourceProofHash": "c3cc0cddf20b84848ff41db77dbf9edc06d9965a942b90f2662085e225c393d9",
+  "sourceProofHash": "80676c75a30d9de570bddbd6b456f7a9480df03ddbfb0b0b4a2f5b57d9c465f4",
   "sourceProofPath": "library/lyla-gameplay-2026-08-29T21-47-35-660Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/lyla-gameplay-2026-08-29T21-47-35-660Z/source-proof.json?v=2026-08-29T21-47-35.660Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1vg0ely_19kj40y",
-    "anonymousFingerprint": "1vg0ely",
-    "browserFingerprintSha256": "23dbc6ac26648f99f64e272ccef90f4479a7f1985795a863e82631b1b9d1b423",
-    "browserEnvironmentHashSha256": "f7c338b4b1e9e0f8642d215ee06b6b1142e027ad5603a46a511ecf2a326e0cda",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "platform": "Linux armv81",
-      "language": "en-US",
-      "languages": [
-        "en-US",
-        "en",
-        "de"
-      ],
-      "hardwareConcurrency": 8,
-      "deviceMemory": 8,
-      "screen": {
-        "width": 800,
-        "height": 1280,
-        "colorDepth": 24,
-        "pixelRatio": 1.5
-      },
-      "timezone": "America/New_York",
-      "timezoneOffset": 240,
-      "maxTouchPoints": 5,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -107,15 +81,29 @@
     ]
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "7ca38dfa27608895d52224e893947992e59d4392966b1d9bba6cdd9f32685fd5",
-  "recommendedAnchorPayload": "sha256:7ca38dfa27608895d52224e893947992e59d4392966b1d9bba6cdd9f32685fd5",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x7ca38dfa27608895d52224e893947992e59d4392966b1d9bba6cdd9f32685fd5",
+    "transactionData": "0xbdb7d8939ca08870e9f0d401186d9c74a18b89065d8346a1554ef4a98e740ac3",
     "message": "Blockchain anchoring is temporarily disabled."
-  }
+  },
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "7ca38dfa27608895d52224e893947992e59d4392966b1d9bba6cdd9f32685fd5",
+    "previousSourceProofHash": "c3cc0cddf20b84848ff41db77dbf9edc06d9965a942b90f2662085e225c393d9",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "bdb7d8939ca08870e9f0d401186d9c74a18b89065d8346a1554ef4a98e740ac3",
+  "recommendedAnchorPayload": "sha256:bdb7d8939ca08870e9f0d401186d9c74a18b89065d8346a1554ef4a98e740ac3"
 }

@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "ciliegia-2026-08-19T08-44-23-910Z",
   "title": "ciliegia",
@@ -8,34 +8,7 @@
   "proofPath": "library/ciliegia-2026-08-19T08-44-23-910Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library/ciliegia-2026-08-19T08-44-23-910Z/source-proof.json?v=2026-08-19T08-44-23.910Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_2xfu0l_hqvq02",
-    "anonymousFingerprint": "2xfu0l",
-    "browserFingerprintSha256": "bd14a19d0fc1a5ecbdc723718aa9c0552fc0cfeadfe14a3e8c8f015ae3aeff4d",
-    "browserEnvironmentHashSha256": "09d2515bcceced9ae1a5f296ebbaddb5ed95ffe1fcd428564f0178be5ebaa4dc",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "it-IT",
-      "languages": [
-        "it-IT",
-        "it",
-        "en-US",
-        "en"
-      ],
-      "hardwareConcurrency": 24,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 2560,
-        "height": 1440,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Europe/Rome",
-      "timezoneOffset": -120,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -45,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:a2e1adf8442f8689e3812b629efbaf243f6a0d6a36d73609f69f7f798a0a606b",
+    "recommendedAnchorPayload": "sha256:2b044a4ae07116edceac0445bf18ea078d3f858b67b0e609062ff23ffb996b35",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -70,5 +43,18 @@
       "sha256": "a7fca4ae40beaee5167c98ce32cff4e5dfa79bc420a1ca7a9d19d51b4d082ecd"
     }
   ],
-  "proofHash": "a2e1adf8442f8689e3812b629efbaf243f6a0d6a36d73609f69f7f798a0a606b"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "a2e1adf8442f8689e3812b629efbaf243f6a0d6a36d73609f69f7f798a0a606b",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "2b044a4ae07116edceac0445bf18ea078d3f858b67b0e609062ff23ffb996b35"
 }

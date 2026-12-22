@@ -241,9 +241,7 @@ type BlockchainAnchor = {
 type LibraryEntry = {
   id: string;
   title: string;
-  ownerEmail?: string;
   ownerAnonId?: string;
-  ownerAnonFingerprint?: string;
   ownerName?: string;
   ownerPicture?: string;
   publicOwnerId?: string;
@@ -4626,12 +4624,10 @@ export function App({ initialFiles, initialOpenLibrary = false, initialLogin = f
         const entry: LibraryEntry = {
           id: uploadId,
           title: nextSettings.title || existingEntry?.title || spine.label,
-          ownerEmail: googleUser?.email || existingEntry?.ownerEmail,
           ownerName: accountDisplayName || existingEntry?.ownerName || googleUser?.name,
           ownerPicture: googleUser?.picture || existingEntry?.ownerPicture,
           publicOwnerId: existingEntry?.publicOwnerId || publicOwnerIdFor(googleUser, anonymousAccount),
           ownerAnonId: existingEntry?.ownerAnonId || anonymousAccount.id,
-          ownerAnonFingerprint: existingEntry?.ownerAnonFingerprint || anonymousAccount.fingerprint,
           showOwnerLibrary: existingEntry?.showOwnerLibrary ?? showProfileOnSharedPages,
           portfolioMode: existingEntry?.portfolioMode ?? isPortfolioMode,
           hiddenFromPublicLibrary: existingEntry?.hiddenFromPublicLibrary,
