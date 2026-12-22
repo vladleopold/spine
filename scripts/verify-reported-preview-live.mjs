@@ -60,7 +60,7 @@ if (repairManifest) {
   const indexCache = new Map();
   for (const item of repairManifest) {
     const basePath = String(item?.basePath || '');
-    if (!/^library(?:_\\d+)?$/.test(basePath)) throw new Error('Invalid production audit collection path');
+    if (!/^library(?:_\d+)?$/.test(basePath)) throw new Error('Invalid production audit collection path');
     if (!indexCache.has(basePath)) indexCache.set(basePath, readIndex(process.cwd(), basePath) || []);
     const entry = indexCache.get(basePath).find((candidate) => candidate?.id === item.id);
     if (entry) entriesById.set(item.id, entry);
