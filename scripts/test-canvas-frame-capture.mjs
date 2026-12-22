@@ -31,6 +31,12 @@ assert.match(
 assert.match(source, /alphaPeak/, 'capture diagnostics must report framebuffer alpha');
 assert.match(source, /VisiblePixels/, 'capture diagnostics must count actual non-background pixels');
 assert.match(source, /SPINE_READPIXELS_FRAME_STATS/, 'renderer logs must expose sanitized readPixels visibility statistics');
+assert.match(source, /window\.__fitPlayerToVisibleBounds\s*=\s*function/,
+  'the renderer must fit the active animation around robust non-outlier attachment bounds');
+assert.match(source, /window\.__fitPlayerToVisibleBounds\(player\);[\s\S]*?window\.__ready = true;/,
+  'the robust viewport fit must be applied before the renderer reports the player ready');
+assert.match(source, /SPINE_VIEWPORT_FIT_DIAGNOSTICS/,
+  'the renderer must log which outlier slots were excluded from viewport fitting');
 assert.ok(
   !source.includes('canvasHost.screenshot('),
   'the recovery path must not use the known blank Playwright element screenshot surface'
@@ -71,6 +77,6 @@ assert.match(
   'the exact target renderer must not be starved by the recurring archive quick-sweep concurrency queue'
 );
 const renderCheck = JSON.parse(fs.readFileSync(new URL('./render-check.json', import.meta.url), 'utf8'));
-assert.equal(renderCheck.revision, 62, 'the exact blocked target must be queued for a fresh production render');
+assert.equal(renderCheck.revision, 63, 'the exact blocked target must be queued for a fresh production render');
 
 console.log('PASS real-time WebGL recovery and live target verification encode readPixels frames');
