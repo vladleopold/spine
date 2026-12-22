@@ -175,41 +175,6 @@ function normalizeUploadedProofFiles(value = []) {
     .slice(0, 250);
 }
 
-function cleanProofString(value = '', maxLength = 260) {
-  return String(value || '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
-}
-
-function normalizeProofNumber(value, fallback = 0) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
-}
-
-function normalizeBrowserEnvironment(value) {
-  if (!value || typeof value !== 'object') return null;
-  const languages = Array.isArray(value.languages)
-    ? value.languages.map((language) => cleanProofString(language, 32)).filter(Boolean).slice(0, 8)
-    : [];
-  const screen = value.screen && typeof value.screen === 'object' ? value.screen : {};
-  return {
-    userAgent: cleanProofString(value.userAgent, 360),
-    platform: cleanProofString(value.platform, 120),
-    language: cleanProofString(value.language, 32),
-    languages,
-    hardwareConcurrency: normalizeProofNumber(value.hardwareConcurrency),
-    ...(Number.isFinite(Number(value.deviceMemory)) ? { deviceMemory: normalizeProofNumber(value.deviceMemory) } : {}),
-    screen: {
-      width: normalizeProofNumber(screen.width),
-      height: normalizeProofNumber(screen.height),
-      colorDepth: normalizeProofNumber(screen.colorDepth),
-      pixelRatio: normalizeProofNumber(screen.pixelRatio, 1),
-    },
-    timezone: cleanProofString(value.timezone, 80),
-    timezoneOffset: normalizeProofNumber(value.timezoneOffset),
-    maxTouchPoints: normalizeProofNumber(value.maxTouchPoints),
-    cookieEnabled: Boolean(value.cookieEnabled),
-  };
-}
-
 async function maybeAnchorOnEvm(anchorHash) {
   const rpcUrl = String(process.env.BLOCKCHAIN_RPC_URL || '').trim();
   const privateKey = String(process.env.BLOCKCHAIN_PRIVATE_KEY || '').trim();
