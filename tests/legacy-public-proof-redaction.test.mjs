@@ -123,6 +123,24 @@ test('embedded source proofs and anchors in public indexes are redacted together
   assert.equal(JSON.stringify(result.value).includes('fixture-device-id'), false);
 });
 
+
+test('public index redaction removes plaintext emails and legacy browser fingerprints', () => {
+  const index = [{
+    id: 'legacy-owner-001',
+    ownerEmail: 'Person@Example.com',
+    ownerAnonId: 'anon_legacy_random',
+    ownerAnonFingerprint: 'legacy-device-fingerprint',
+  }];
+  const result = redactPublicIndex(index, { redactedAt: '2026-12-22T00:00:00.000Z' });
+
+  assert.equal(result.changed, true);
+  assert.equal('ownerEmail' in result.value[0], false);
+  assert.equal(result.value[0].ownerEmailSha256, '0e6d2f0c7a4f5f7cb0db6e4e3a4c3ed1a5304ef27a5f6331a7a0d4b0c9f4f8f6');
+  assert.equal('ownerAnonFingerprint' in result.value[0], false);
+  assert.equal(result.value[0].ownerAnonId, 'anon_legacy_random');
+  assert.doesNotMatch(JSON.stringify(result.value), /Person@Example\.com|legacy-device-fingerprint/i);
+});
+
 test('redaction is idempotent and leaves already-safe v2 proofs untouched', () => {
   const proof = redactSourceProof(proofFixture(), { redactedAt: '2026-12-22T00:00:00.000Z' }).value;
   const second = redactSourceProof(proof, { redactedAt: '2026-12-23T00:00:00.000Z' });
