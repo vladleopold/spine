@@ -10,7 +10,7 @@ assert.match(
 );
 assert.match(
   source,
-  /g\.readPixels\(0,\s*0,\s*w,\s*h,\s*g\.RGBA,\s*g\.UNSIGNED_BYTE,\s*pixels\)/,
+  /gl\.readPixels\(0,\s*0,\s*w,\s*h,\s*g\.RGBA,\s*g\.UNSIGNED_BYTE,\s*pixels\)/,
   'recovery PNGs must be built from full-frame WebGL readPixels rather than the WebGL canvas export surface'
 );
 assert.match(
