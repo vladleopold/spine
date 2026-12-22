@@ -163,7 +163,7 @@ begin
 
   if v_owner_id is null then
     insert into owner_private.owner_accounts default values
-      returning owner_private.owner_accounts.owner_id into v_owner_id;
+      returning owner_id into v_owner_id;
 
     insert into owner_private.owner_identities(provider, subject_hmac, owner_id)
       values ('google', p_subject_hmac, v_owner_id);
@@ -196,11 +196,11 @@ begin
   end if;
 
   insert into owner_private.owner_accounts default values
-    returning owner_private.owner_accounts.owner_id into v_owner_id;
+    returning owner_id into v_owner_id;
 
   insert into owner_private.anonymous_credentials(owner_id, credential_hash, expires_at)
     values (v_owner_id, p_credential_hash, p_expires_at)
-    returning owner_private.anonymous_credentials.credential_id into v_credential_id;
+    returning credential_id into v_credential_id;
 
   return query select v_owner_id, v_credential_id;
 end;
@@ -224,7 +224,7 @@ begin
 
   insert into owner_private.owner_groups(owner_id)
     values (p_owner_id)
-    returning owner_private.owner_groups.group_id into v_group_id;
+    returning group_id into v_group_id;
 
   return v_group_id;
 end;
@@ -441,7 +441,7 @@ begin
     p_entry_id, p_candidate_owner_id, p_recovery_method, p_evidence_hmac,
     case when p_is_conflict then 'conflict' else 'pending' end
   )
-  returning owner_private.recovery_cases.case_id into v_case_id;
+  returning case_id into v_case_id;
 
   return v_case_id;
 end;
@@ -476,7 +476,7 @@ begin
     actor_owner_id, entry_id, action, outcome, request_hmac
   )
   values (p_actor_owner_id, p_entry_id, p_action, p_outcome, p_request_hmac)
-  returning owner_private.audit_events.event_id into v_event_id;
+  returning event_id into v_event_id;
 
   return v_event_id;
 end;
