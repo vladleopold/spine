@@ -195,11 +195,15 @@ assert.match(exporter,/console\.error\(Array\.isArray\(skin\) \? 'SOURCE_SKIN_MO
 assert.match(exporter,/console\.error\('RECORDER_STATE=recording'\)/);
 assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=started'\)/);
 assert.match(exporter,/console\.error\('CANVAS_FALLBACK_CAPTURE=passed'\)/);
-assert.ok(exporter.includes("const png = await canvasHost.screenshot({ type: 'png', timeout: 15000 });"),
-  'deterministic fallback must save the browser-composited canvas frame');
+assert.match(exporter,/const pngDataUrl = await page\.evaluate\(\(\) => \{/,
+  'deterministic fallback must read a PNG from the same verified Spine canvas');
+assert.match(exporter,/canvas \? canvas\.toDataURL\('image\/png'\) : null/,
+  'deterministic fallback must avoid the separate Playwright compositor screenshot surface');
+assert.ok(!exporter.includes("canvasHost.screenshot("),
+  'the recovery path must not regress to the blank Playwright element screenshot');
 assert.ok(exporter.includes("if (hasVisibleScreenshotPixels(rgb)) visibleFrames++;"),
   'the exact PNG saved for encoding must pass the existing RGB visibility gate');
-assert.ok(exporter.includes('DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT'));
+assert.ok(exporter.includes('DETERMINISTIC_CAPTURE_SOURCE=SPINE_WEBGL_CANVAS'));
 assert.ok(!exporter.includes('window.__captureSpineFrame'),
   'deterministic fallback must not depend on WebGL readPixels');
 assert.ok(!exporter.includes('page.screenshot('),
