@@ -7,6 +7,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {readIndex} from './resolve-library.mjs';
+import {selectReportedPreviewIds} from './lib/reported-preview-ids.mjs';
 import {
   classifyOriginHttpStatus,
   classifyPreviewHttpStatus,
@@ -18,7 +19,7 @@ import {
   isSameWorkMediaPair,
 } from './lib/reported-preview-media.mjs';
 
-const reportedIds = [
+const defaultReportedIds = [
   "boss_1-2026-11-14T20-07-17-943Z",
   "Spine-animation-2026-11-14T22-21-53-616Z",
   "Spine-animation-2026-11-17T05-25-45-640Z",
@@ -39,8 +40,35 @@ const reportedIds = [
   "Spine-animation-2026-11-17T18-39-06-745Z",
 ];
 const priorityId = "Spine-animation-2026-11-17T18-45-14-132Z";
-const allIds = [...reportedIds, priorityId];
-const entries = readIndex(process.cwd(), 'library_02') || [];
+const defaultIds = [...defaultReportedIds, priorityId];
+const triggerPath = path.join(process.cwd(), 'scripts/repair-reported-previews-trigger.json');
+let triggerConfig = {};
+try { triggerConfig = JSON.parse(fs.readFileSync(triggerPath, 'utf8')); } catch {}
+let repairManifest = null;
+if (process.env.REPAIR_IDS_JSON) {
+  repairManifest = JSON.parse(process.env.REPAIR_IDS_JSON);
+  if (!Array.isArray(repairManifest) || repairManifest.length === 0) {
+    throw new Error('Explicit production audit manifest is empty or invalid');
+  }
+}
+const allIds = selectReportedPreviewIds(
+  repairManifest ? { uploadIds: repairManifest.map((item) => item?.id) } : triggerConfig,
+  defaultIds,
+);
+const entriesById = new Map();
+if (repairManifest) {
+  const indexCache = new Map();
+  for (const item of repairManifest) {
+    const basePath = String(item?.basePath || '');
+    if (!/^library(?:_\\d+)?$/.test(basePath)) throw new Error('Invalid production audit collection path');
+    if (!indexCache.has(basePath)) indexCache.set(basePath, readIndex(process.cwd(), basePath) || []);
+    const entry = indexCache.get(basePath).find((candidate) => candidate?.id === item.id);
+    if (entry) entriesById.set(item.id, entry);
+  }
+} else {
+  const entries = readIndex(process.cwd(), 'library_02') || [];
+  for (const entry of entries) if (entry?.id) entriesById.set(entry.id, entry);
+}
 const summary = {
   requested: allIds.length,
   ready: 0,
@@ -140,7 +168,7 @@ try {
   } else {
     for (let slot = 0; slot < allIds.length; slot += 1) {
       const id = allIds[slot];
-      const entry = entries.find((item) => item && item.id === id);
+      const entry = entriesById.get(id);
       if (!entry) {
         summary.failed += 1;
         console.error('REPORTED_PREVIEW_LIVE_FAILED slot=' + slot + ' reason=SOURCE_INDEX_MISSING');
