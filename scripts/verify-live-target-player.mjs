@@ -67,9 +67,20 @@ try {
 
   const canvas = page.locator('#player canvas').first();
   await canvas.waitFor({ state: 'visible', timeout: 15000 });
-  const frameA = await canvas.screenshot();
+  const captureVisibleCanvasFrame = async () => {
+    const dataUrl = await page.evaluate(() => {
+      const activeCanvas = document.querySelector('#player canvas');
+      return activeCanvas && typeof activeCanvas.toDataURL === 'function'
+        ? activeCanvas.toDataURL('image/png')
+        : null;
+    });
+    assert.ok(typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,'),
+      'live Spine canvas must expose a PNG frame from its preserved WebGL buffer');
+    return Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
+  };
+  const frameA = await captureVisibleCanvasFrame();
   await page.waitForTimeout(1200);
-  const frameB = await canvas.screenshot();
+  const frameB = await captureVisibleCanvasFrame();
   const hashA = createHash('sha256').update(frameA).digest('hex');
   const hashB = createHash('sha256').update(frameB).digest('hex');
   assert.notEqual(hashA, hashB, 'selected animation must visibly advance between canvas frames');
