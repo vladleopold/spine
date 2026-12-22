@@ -429,6 +429,9 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
 function publicLibraryEntry(origin, entry) {
   if (!entry || typeof entry !== 'object') return entry;
   const next = { ...entry };
+  delete next.ownerEmail;
+  delete next.ownerEmailSha256;
+  delete next.ownerAnonFingerprint;
   const version = assetVersionForEntry(entry);
   next.thumbnail = appendAssetVersion(safeHttpAsset(next.thumbnail), version);
   next.thumbnailPoster =
