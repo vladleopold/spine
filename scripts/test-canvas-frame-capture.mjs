@@ -37,6 +37,10 @@ assert.match(source, /window\.__fitPlayerToVisibleBounds\(player\);[\s\S]*?windo
   'the robust viewport fit must be applied before the renderer reports the player ready');
 assert.match(source, /SPINE_VIEWPORT_FIT_DIAGNOSTICS/,
   'the renderer must log which outlier slots were excluded from viewport fitting');
+assert.match(source, /explicit-game-camera/,
+  'the robust auto-fit must preserve explicit game-camera framing');
+assert.match(source, /explicit-author-viewport/,
+  'the robust auto-fit must preserve locked author viewports');
 assert.ok(
   !source.includes('canvasHost.screenshot('),
   'the recovery path must not use the known blank Playwright element screenshot surface'
