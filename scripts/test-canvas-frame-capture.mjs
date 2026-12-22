@@ -5,29 +5,48 @@ const source = fs.readFileSync(new URL('./spine-export-webm.mjs', import.meta.ur
 
 assert.match(
   source,
-  /window\.__captureCanvas\(\)[\s\S]{0,240}toDataURL\(['"]image\/png['"]\)/,
-  'real-time WebGL recovery must read PNG pixels from the same player canvas that passed the live readPixels visibility probe'
+  /window\.__captureCanvasPng\s*=\s*function/,
+  'recovery must expose a dedicated PNG encoder for pixels read from the active Spine WebGL buffer'
+);
+assert.match(
+  source,
+  /g\.readPixels\(0,\s*0,\s*w,\s*h,\s*g\.RGBA,\s*g\.UNSIGNED_BYTE,\s*pixels\)/,
+  'recovery PNGs must be built from full-frame WebGL readPixels rather than the WebGL canvas export surface'
+);
+assert.match(
+  source,
+  /frameContext\.putImageData\(imageData,\s*0,\s*0\)/,
+  'readPixels rows must be copied into a 2D canvas before PNG encoding'
+);
+assert.match(
+  source,
+  /window\.__captureCanvasPng\(\)/,
+  'the deterministic fallback must use the readPixels-backed PNG capture helper'
 );
 assert.ok(
   !source.includes('canvasHost.screenshot('),
-  'the recovery path must not switch to Playwright element screenshots, which produced blank frames while the live WebGL buffer was visibly populated'
+  'the recovery path must not use the known blank Playwright element screenshot surface'
 );
 assert.match(
   source,
   /hasVisibleScreenshotPixels\(rgb\)[\s\S]*?frameHashes\.add/,
-  'captured canvas frames must still pass the strict visibility and changing-frame gates'
+  'captured frames must still pass strict pixel visibility and distinct-frame gates'
 );
-
 
 const targetVerifier = fs.readFileSync(new URL('./verify-live-target-player.mjs', import.meta.url), 'utf8');
 assert.match(
   targetVerifier,
-  /activeCanvas\.toDataURL\('image\/png'\)/,
-  'the exact production target playback verifier must sample the same WebGL drawing buffer'
+  /gl\.readPixels\(0,\s*0,\s*width,\s*height,\s*gl\.RGBA,\s*gl\.UNSIGNED_BYTE,\s*pixels\)/,
+  'the exact production target playback verifier must sample the active WebGL framebuffer'
+);
+assert.match(
+  targetVerifier,
+  /frameContext\.putImageData\(imageData,\s*0,\s*0\)/,
+  'the live verifier must hash a PNG created from readPixels data, not the WebGL canvas export surface'
 );
 assert.ok(
-  !targetVerifier.includes('canvas.screenshot('),
-  'the production target verifier must not use the known-unreliable compositor screenshot surface'
+  !targetVerifier.includes('activeCanvas.toDataURL('),
+  'the live verifier must not hash the blank WebGL canvas toDataURL output'
 );
 const workflow = fs.readFileSync(new URL('../.github/workflows/spine-export-webm.yml', import.meta.url), 'utf8');
 assert.ok(
@@ -35,4 +54,4 @@ assert.ok(
   'live target verification must run after the repaired preview has been published'
 );
 
-console.log('PASS real-time WebGL recovery and live target verification use the verified Spine canvas');
+console.log('PASS real-time WebGL recovery and live target verification encode readPixels frames');
