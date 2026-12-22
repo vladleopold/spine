@@ -20,6 +20,11 @@ assert.match(
 );
 assert.match(
   source,
+  /requestAnimationFrame\(function \(\) \{[\s\S]*?gl\.readPixels/,
+  'the full framebuffer must be read on the browser frame after Spine has rendered'
+);
+assert.match(
+  source,
   /window\.__captureCanvasPng\(\)/,
   'the deterministic fallback must use the readPixels-backed PNG capture helper'
 );
