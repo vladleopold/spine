@@ -30,7 +30,6 @@ import { parseGameCamera, shouldUseGameCamera } from './lib/game-camera.mjs';
 import { setPlayerAnimation } from './lib/player-animation.mjs';
 import { normalizeSpineJsonForLegacy38Runtime } from './lib/spine-json-runtime-compat.mjs';
 import { sanitizeRuntimeDiagnostics } from './renderer-failure-class.mjs';
-import { detectSpineBoundsOutliers } from './lib/spine-viewport-bounds.mjs';
 
 const args = {
   uploadId: '',
@@ -735,6 +734,111 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
   };
   ${skinStackLine}
   window.__setPlayerAnimation = (${setPlayerAnimation.toString()});
+  window.__detectSpineBoundsOutliers = (function detectSpineBoundsOutliers(rows) {
+  const valid = (Array.isArray(rows) ? rows : []).filter(row =>
+    Number.isInteger(row?.index) && [row.x, row.y, row.width, row.height].every(Number.isFinite) && row.width > 0 && row.height > 0
+  );
+  const median = values => { const sorted=[...values].sort((a,b)=>a-b); if(!sorted.length)return 0; const m=Math.floor(sorted.length/2); return sorted.length%2?sorted[m]:(sorted[m-1]+sorted[m])/2; };
+  if(valid.length<5)return {excludedIndices:[],excludedSlots:[],stats:{totalRows:valid.length,excludedCount:0,reason:"insufficient-attachments"}};
+  const medianCenterX=median(valid.map(r=>r.x+r.width/2)),medianCenterY=median(valid.map(r=>r.y+r.height/2));
+  const medianArea=median(valid.map(r=>r.width*r.height)),medianDimension=median(valid.flatMap(r=>[r.width,r.height]));
+  const areaLimit=Math.max(medianArea*100,100_000_000),distanceLimit=Math.max(medianDimension*8,1_000);
+  const excluded=valid.filter(r=>r.width*r.height>areaLimit&&Math.hypot(r.x+r.width/2-medianCenterX,r.y+r.height/2-medianCenterY)>distanceLimit);
+  return {excludedIndices:excluded.map(r=>r.index),excludedSlots:excluded.map(r=>String(r.slot||r.attachment||r.index)),stats:{totalRows:valid.length,excludedCount:excluded.length,medianArea,areaLimit,medianDimension,distanceLimit,medianCenterX,medianCenterY}};
+});
+  window.__fitPlayerToVisibleBounds = function (targetPlayer) {
+    var p = targetPlayer || player;
+    var skeleton = p && p.skeleton;
+    var animationName = window.__selectedAnimation || '';
+    if (!skeleton || !skeleton.data || !animationName || !p.currentViewport) {
+      return window.__viewportFitDiagnostics = { status: 'skipped', reason: 'missing-player-animation-or-viewport' };
+    }
+    var animation = typeof skeleton.data.findAnimation === 'function' ? skeleton.data.findAnimation(animationName) : null;
+    if (!animation) return window.__viewportFitDiagnostics = { status: 'skipped', reason: 'animation-not-found', animationName: animationName };
+    var originalAttachments = skeleton.slots.map(function (slot) { return slot.attachment; });
+    var rows = [];
+    var scratch = [0, 0];
+    function makeVector() {
+      var vector = spine.Vector2 ? new spine.Vector2() : { x: 0, y: 0 };
+      if (typeof vector.set !== 'function') vector.set = function (x, y) { this.x = x; this.y = y; };
+      return vector;
+    }
+    try {
+      skeleton.updateWorldTransform();
+      for (var index = 0; index < skeleton.slots.length; index++) {
+        var attachment = originalAttachments[index];
+        if (!attachment) continue;
+        for (var other = 0; other < skeleton.slots.length; other++) {
+          skeleton.slots[other].attachment = other === index ? attachment : null;
+        }
+        try {
+          var slotOffset = makeVector(), slotSize = makeVector();
+          skeleton.getBounds(slotOffset, slotSize, scratch);
+          if ([slotOffset.x, slotOffset.y, slotSize.x, slotSize.y].every(Number.isFinite) && slotSize.x > 0 && slotSize.y > 0) {
+            rows.push({ index:index, slot:skeleton.slots[index].data && skeleton.slots[index].data.name || '', attachment:attachment.name || '', x:slotOffset.x, y:slotOffset.y, width:slotSize.x, height:slotSize.y });
+          }
+        } catch (error) {}
+      }
+    } finally {
+      for (var restoreIndex = 0; restoreIndex < skeleton.slots.length; restoreIndex++) skeleton.slots[restoreIndex].attachment = originalAttachments[restoreIndex];
+      try { p.animationState && p.animationState.apply(skeleton); skeleton.updateWorldTransform(); } catch (error) {}
+    }
+    var detection = window.__detectSpineBoundsOutliers(rows);
+    var excludedIndices = new Set(detection.excludedIndices || []);
+    var duration = Number(animation.duration) || 0;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var blend = spine.MixBlend ? spine.MixBlend.setup : 0;
+    var direction = spine.MixDirection ? spine.MixDirection.mixIn : 0;
+    var steps = 60;
+    for (var frame = 0; frame <= steps; frame++) {
+      var time = duration > 0 ? duration * frame / steps : 0;
+      try {
+        skeleton.setToSetupPose();
+        animation.apply(skeleton, time, time, false, [], 1, blend, direction);
+        skeleton.updateWorldTransform();
+        var hidden = [];
+        excludedIndices.forEach(function (slotIndex) {
+          var slot = skeleton.slots[slotIndex];
+          if (!slot) return;
+          hidden.push([slot, slot.attachment]);
+          slot.attachment = null;
+        });
+        var offset = makeVector(), size = makeVector();
+        skeleton.getBounds(offset, size, scratch);
+        for (var hiddenIndex = 0; hiddenIndex < hidden.length; hiddenIndex++) hidden[hiddenIndex][0].attachment = hidden[hiddenIndex][1];
+        if ([offset.x, offset.y, size.x, size.y].every(Number.isFinite) && size.x > 0 && size.y > 0) {
+          minX = Math.min(minX, offset.x); minY = Math.min(minY, offset.y);
+          maxX = Math.max(maxX, offset.x + size.x); maxY = Math.max(maxY, offset.y + size.y);
+        }
+      } catch (error) {}
+    }
+    try { skeleton.setToSetupPose(); if (p.animationState && typeof p.animationState.apply === 'function') p.animationState.apply(skeleton); skeleton.updateWorldTransform(); } catch (error) {}
+    if (![minX, minY, maxX, maxY].every(Number.isFinite) || maxX <= minX || maxY <= minY) {
+      return window.__viewportFitDiagnostics = { status:'skipped', reason:'no-measurable-bounds', excludedSlots:detection.excludedSlots, stats:detection.stats };
+    }
+    var bounds = { x:minX, y:minY, width:maxX-minX, height:maxY-minY };
+    var canvas = p.canvas || document.querySelector('#player canvas');
+    var rect = canvas && canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var canvasWidth = rect && rect.width || canvas && canvas.width || ${videoWidth};
+    var canvasHeight = rect && rect.height || canvas && canvas.height || ${videoHeight};
+    var aspect = canvasWidth > 0 && canvasHeight > 0 ? canvasWidth / canvasHeight : ${videoWidth / videoHeight};
+    var margin = 1.16;
+    var width = Math.max(0.0001, bounds.width * margin), height = Math.max(0.0001, bounds.height * margin);
+    if (width / height < aspect) width = height * aspect; else height = width / aspect;
+    var centerX = bounds.x + bounds.width / 2, centerY = bounds.y + bounds.height / 2;
+    var next = Object.assign({}, p.currentViewport, {
+      x:centerX-width/2, y:centerY-height/2, width:width, height:height,
+      padLeft:0, padRight:0, padTop:0, padBottom:0
+    });
+    p.previousViewport = Object.assign({}, next);
+    p.currentViewport = next;
+    p.viewportTransitionStart = performance.now();
+    return window.__viewportFitDiagnostics = {
+      status:'fitted', animation:animationName, bounds:bounds, viewport:next,
+      excludedSlots:detection.excludedSlots, excludedCount:(detection.excludedIndices||[]).length,
+      stats:detection.stats, canvasAspect:aspect
+    };
+  };
   // Peak brightness of the currently rendered frame (center sample).
   // Used by the exporter to detect "rendered nothing but background" and
   // mark the selected preview as blocked. Requires preserveDrawingBuffer (set below).
@@ -887,6 +991,7 @@ ${skinLine}    showLoading: false,
         window.__animationNames.find(function(name) { return /idle/i.test(name); }) ||
         window.__animationNames[0] || '';
       if (window.__selectedAnimation) window.__setPlayerAnimation(player, window.__selectedAnimation);
+      window.__fitPlayerToVisibleBounds(player);
       window.__ready = true;
       var initialCanvas = window.__captureCanvas();
       window.__canvasWidth = initialCanvas ? initialCanvas.width : 0;
@@ -1233,6 +1338,8 @@ try {
       console.error(`Capture with skin ${label} failed: ${error}`);
       break; // player/skeleton broken — another skin will not fix it
     }
+    const viewportFitDiagnostics = await page.evaluate(() => window.__viewportFitDiagnostics || null);
+    console.error('SPINE_VIEWPORT_FIT_DIAGNOSTICS=' + JSON.stringify(viewportFitDiagnostics));
     if (Array.isArray(skin)) {
       const appliedSkinStack = await page.evaluate(() => window.__previewSkinStackApplied || '');
       if (!appliedSkinStack) {
