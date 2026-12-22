@@ -156,6 +156,19 @@ function sourceProofHashFor(sourceProof) {
   return provided || calculated;
 }
 
+
+function blockchainAnchorHashFor(anchor) {
+  if (!anchor || typeof anchor !== 'object') return '';
+  const provided = sanitizeSha256(anchor.anchorHash);
+  const payload = JSON.parse(JSON.stringify(anchor));
+  delete payload.anchorHash;
+  delete payload.recommendedAnchorPayload;
+  delete payload.blockchain;
+  const calculated = sha256Hex(canonicalJson(payload));
+  if (provided && calculated !== provided) throw new Error('Blockchain anchor hash mismatch');
+  return provided || calculated;
+}
+
 function normalizeUploadedProofFiles(value = []) {
   const files = Array.isArray(value) ? value : [];
   return files
@@ -1706,3 +1719,4 @@ export default async function handler(request, response) {
     return response.status(statusCode).json({ error: message });
   }
 }
+export { sourceProofHashFor, blockchainAnchorHashFor };
