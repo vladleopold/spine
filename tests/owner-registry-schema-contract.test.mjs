@@ -20,7 +20,7 @@ test('owner registry uses a non-exposed private schema with client access revoke
   );
   assert.match(sql, /alter default privileges in schema owner_private revoke all on tables/i);
   assert.doesNotMatch(sql, /create\s+policy\b/i);
-  assert.doesNotMatch(sql, /grant\s+[^;]*\b(?:anon|authenticated|public)\b/i);
+  assert.doesNotMatch(sql, /grant\s+[^;]*\bto\s+(?:public|anon|authenticated)\b/i);
 });
 
 test('every private owner table has RLS enabled and no direct Data API grants', () => {
