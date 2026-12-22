@@ -1,0 +1,57 @@
+{
+  "type": "SpineLinkSourceProof",
+  "version": 1,
+  "hashAlgorithm": "SHA-256",
+  "entryId": "legacy-fixture-entry",
+  "title": "Legacy privacy fixture",
+  "uploadedAt": "2026-01-01T00:00:00.000Z",
+  "proofPath": "library_01/legacy-fixture/source-proof.json",
+  "proofUrl": "https://example.test/assets/library_01/legacy-fixture/source-proof.json",
+  "uploader": {
+    "mode": "anonymous-browser",
+    "anonymousAccountId": "anon_fixture_123",
+    "anonymousFingerprint": "fp_fixture",
+    "browserFingerprintSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "browserEnvironmentHashSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "browserEnvironment": {
+      "userAgent": "Fixture Browser/1.0",
+      "platform": "FixtureOS",
+      "language": "en-US",
+      "languages": [
+        "en-US",
+        "en"
+      ],
+      "hardwareConcurrency": 4,
+      "deviceMemory": 8,
+      "screen": {
+        "width": 1440,
+        "height": 900,
+        "colorDepth": 24,
+        "pixelRatio": 2
+      },
+      "timezone": "UTC",
+      "timezoneOffset": 0,
+      "maxTouchPoints": 0,
+      "cookieEnabled": true
+    }
+  },
+  "github": {
+    "owner": "fixture-owner",
+    "repo": "fixture-repo",
+    "branch": "main",
+    "previewPath": "library_01/legacy-fixture"
+  },
+  "blockchain": {
+    "status": "ready-to-anchor",
+    "recommendedAnchorPayload": "sha256:26259c3cadbf058f12f407098c59f4b623dedc168d316abb9172ea1f96b6c1f3",
+    "note": "Fixture note"
+  },
+  "files": [
+    {
+      "name": "skeleton.json",
+      "bytes": 42,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "proofHash": "26259c3cadbf058f12f407098c59f4b623dedc168d316abb9172ea1f96b6c1f3"
+}
