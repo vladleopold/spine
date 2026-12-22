@@ -162,8 +162,8 @@ begin
     and i.revoked_at is null;
 
   if v_owner_id is null then
-    insert into owner_private.owner_accounts default values
-      returning owner_id into v_owner_id;
+    insert into owner_private.owner_accounts as new_owner default values
+      returning new_owner.owner_id into v_owner_id;
 
     insert into owner_private.owner_identities(provider, subject_hmac, owner_id)
       values ('google', p_subject_hmac, v_owner_id);
@@ -195,12 +195,12 @@ begin
     raise exception 'credential_expiry_must_be_future' using errcode = '22023';
   end if;
 
-  insert into owner_private.owner_accounts default values
-    returning owner_id into v_owner_id;
+  insert into owner_private.owner_accounts as new_owner default values
+    returning new_owner.owner_id into v_owner_id;
 
-  insert into owner_private.anonymous_credentials(owner_id, credential_hash, expires_at)
+  insert into owner_private.anonymous_credentials as new_credential(owner_id, credential_hash, expires_at)
     values (v_owner_id, p_credential_hash, p_expires_at)
-    returning credential_id into v_credential_id;
+    returning new_credential.credential_id into v_credential_id;
 
   return query select v_owner_id, v_credential_id;
 end;
