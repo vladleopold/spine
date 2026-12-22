@@ -28,6 +28,7 @@ jobs:
           persist-credentials: true
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /package.json
             /index.json
             **/index.json
             **/source-proof.json
@@ -35,14 +36,29 @@ jobs:
             **/preview-index/*.json
             /lib/public-proof-redaction.mjs
             /lib/public-owner-identity.js
+            /api/github-upload.js
+            /api/github-library.js
+            /src/SpineApp.tsx
+            /src/AdminPanel.tsx
+            /scripts/build-library01-preview-index.mjs
+            /scripts/restore-account-owners.mjs
             /scripts/redact-legacy-public-proofs.mjs
             /tests/legacy-public-proof-redaction.test.mjs
             /tests/public-owner-identity.test.mjs
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Run focused redaction tests
+      - name: Run focused privacy and identity tests
         run: node --test tests/legacy-public-proof-redaction.test.mjs tests/public-owner-identity.test.mjs
+      - name: Check modified JavaScript syntax
+        run: |
+          node --check api/github-upload.js
+          node --check api/github-library.js
+          node --check lib/public-owner-identity.js
+          node --check lib/public-proof-redaction.mjs
+          node --check scripts/redact-legacy-public-proofs.mjs
+          node --check scripts/build-library01-preview-index.mjs
+          node --check scripts/restore-account-owners.mjs
       - name: Redact tracked legacy proof artifacts on branch pushes
         if: github.event_name == 'push'
         run: node scripts/redact-legacy-public-proofs.mjs
