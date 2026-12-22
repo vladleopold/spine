@@ -241,7 +241,6 @@ function censorshipFieldText(entry, field) {
     all: [
       entry.id,
       entry.title,
-      entry.ownerEmail,
       entry.ownerName,
       entry.publicOwnerId,
       entry.ownerAnonId,
@@ -252,10 +251,9 @@ function censorshipFieldText(entry, field) {
     ],
     id: [entry.id],
     title: [entry.title],
-    ownerEmail: [entry.ownerEmail],
     ownerName: [entry.ownerName],
     publicOwnerId: [entry.publicOwnerId],
-    owner: [entry.publicOwnerId, entry.ownerAnonId, entry.ownerAnonFingerprint, entry.id],
+    owner: [entry.publicOwnerId, entry.ownerAnonId, entry.id],
     ownerAnonId: [entry.ownerAnonId],
     
     files: [files],
