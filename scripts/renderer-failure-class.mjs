@@ -41,12 +41,136 @@ export function readRendererLogExcerpt(filePath, maxBytes = 64 * 1024, headBytes
 }
 
 
+export function sanitizePageLifecycleDiagnostics(lifecycle={}) {
+  const count=value=>Number.isFinite(Number(value))
+    ? Math.min(100000,Math.max(0,Math.floor(Number(value)))):0;
+  return {
+    closeCount:count(lifecycle.closeCount),
+    crashCount:count(lifecycle.crashCount),
+    mainFrameNavigationCount:count(lifecycle.mainFrameNavigationCount),
+    domContentLoadedCount:count(lifecycle.domContentLoadedCount),
+    pageClosed:Boolean(lifecycle.pageClosed),
+    contextPageCount:count(lifecycle.contextPageCount),
+  };
+}
+
 export function sanitizeRuntimeDiagnostics(diagnostics={}) {
   const list=value=>Array.isArray(value)?value:[];
   const numeric=value=>Number.isFinite(Number(value))?Number(value):0;
+  const dimensions=value=>value?{
+    width:numeric(value.width),
+    height:numeric(value.height),
+    ...(typeof value.originalWidth!=="undefined"?{originalWidth:numeric(value.originalWidth)}:{}),
+    ...(typeof value.originalHeight!=="undefined"?{originalHeight:numeric(value.originalHeight)}:{}),
+  }:null;
   const slots=list(diagnostics.attachedSlots);
   const pages=list(diagnostics.atlasPages);
+  const bones=list(diagnostics.bones);
+  const slotGeometry=slots.slice(0,64).map((slot,index)=>{
+    const vertices=list(slot?.worldVertices);
+    const finiteVertices=vertices.length>=4 && vertices.length%2===0 && vertices.every(Number.isFinite);
+    let worldBounds=null;
+    if(finiteVertices&&vertices.length>=2){
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(let i=0;i<vertices.length;i+=2){
+        minX=Math.min(minX,vertices[i]);minY=Math.min(minY,vertices[i+1]);
+        maxX=Math.max(maxX,vertices[i]);maxY=Math.max(maxY,vertices[i+1]);
+      }
+      worldBounds={minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY};
+    }
+    return {
+      slotIndex:Number.isInteger(slot?.slotIndex)?slot.slotIndex:index,
+      attachmentType:["mesh","region","vertex"].includes(slot?.attachmentType)?slot.attachmentType:"other",
+      attachmentSize:dimensions(slot?.attachmentSize),
+      regionUV:slot?.regionUV?{u:numeric(slot.regionUV.u),v:numeric(slot.regionUV.v),u2:numeric(slot.regionUV.u2),v2:numeric(slot.regionUV.v2)}:null,
+      vertexCount:Math.floor(vertices.length/2),
+      finiteVertices,
+      worldBounds,
+      slotAlpha:slot?.slotColor?numeric(slot.slotColor.a):null,
+      attachmentAlpha:slot?.attachmentColor?numeric(slot.attachmentColor.a):null,
+      regionSize:dimensions(slot?.regionSize),
+      imageSize:slot?.image?{width:numeric(slot.image.width),height:numeric(slot.image.height)}:null,
+      pageLoaded:Boolean(slot?.pageLoaded),
+    };
+  });
+  const boneGeometry=bones.slice(0,256).map((bone,boneIndex)=>{
+    const matrix=bone?.matrix&&typeof bone.matrix==="object"?bone.matrix:{};
+    const local=bone?.local&&typeof bone.local==="object"?bone.local:{};
+    const matrixValues=[matrix.a,matrix.b,matrix.c,matrix.d];
+    const matrixFinite=matrixValues.every(Number.isFinite);
+    return {
+      boneIndex,
+      x:Number.isFinite(bone?.x)?bone.x:null,
+      y:Number.isFinite(bone?.y)?bone.y:null,
+      scaleX:Number.isFinite(bone?.scaleX)?bone.scaleX:null,
+      scaleY:Number.isFinite(bone?.scaleY)?bone.scaleY:null,
+      matrixFinite,
+      matrix: {
+        a:Number.isFinite(matrix.a)?matrix.a:null,
+        b:Number.isFinite(matrix.b)?matrix.b:null,
+        c:Number.isFinite(matrix.c)?matrix.c:null,
+        d:Number.isFinite(matrix.d)?matrix.d:null,
+      },
+      matrixDeterminant:matrixFinite?matrix.a*matrix.d-matrix.b*matrix.c:null,
+      local: {
+        x:Number.isFinite(local.x)?local.x:null,
+        y:Number.isFinite(local.y)?local.y:null,
+        rotation:Number.isFinite(local.rotation)?local.rotation:null,
+        scaleX:Number.isFinite(local.scaleX)?local.scaleX:null,
+        scaleY:Number.isFinite(local.scaleY)?local.scaleY:null,
+      },
+      parentIndex:Number.isInteger(bone?.parentIndex)?bone.parentIndex:null,
+      active:Boolean(bone?.active),
+      appliedValid:Boolean(bone?.appliedValid),
+    };
+  });
+  const invalidBoneMatrixCount=boneGeometry.filter(bone=>!bone.matrixFinite).length;
+  const bonePoints=bones.filter(bone=>Number.isFinite(bone?.x)&&Number.isFinite(bone?.y));
+  let boneWorldBounds=null;
+  if(bonePoints.length){
+    const bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+    for(const bone of bonePoints){
+      bounds.minX=Math.min(bounds.minX,bone.x);bounds.minY=Math.min(bounds.minY,bone.y);
+      bounds.maxX=Math.max(bounds.maxX,bone.x);bounds.maxY=Math.max(bounds.maxY,bone.y);
+    }
+    boneWorldBounds=bounds;
+  }
+  const ready=diagnostics.playerReadySnapshot&&typeof diagnostics.playerReadySnapshot==='object'?diagnostics.playerReadySnapshot:{};
   return {
+    pageLifecycle:sanitizePageLifecycleDiagnostics(diagnostics.pageLifecycle),
+    readySnapshotCurrentDocument:
+      Number.isFinite(Number(diagnostics.playerReadySnapshotGeneration))
+      && Number.isFinite(Number(diagnostics.currentDocumentGeneration))
+        ? Number(diagnostics.playerReadySnapshotGeneration) === Number(diagnostics.currentDocumentGeneration)
+        : Boolean(diagnostics.readySnapshotCurrentDocument),
+    playerReadySnapshotPresent:Boolean(diagnostics.playerReadySnapshot),
+    playerReadySnapshotGeneration:Number.isFinite(Number(diagnostics.playerReadySnapshotGeneration))?Number(diagnostics.playerReadySnapshotGeneration):null,
+    currentDocumentGeneration:Number.isFinite(Number(diagnostics.currentDocumentGeneration))?Number(diagnostics.currentDocumentGeneration):null,
+    playerPresent:Boolean(diagnostics.playerPresent),
+    readyPlayerPresent:Boolean(ready.playerPresent),
+    readySkeletonPresent:Boolean(ready.playerSkeletonPresent),
+    readySkeletonDataPresent:Boolean(ready.playerSkeletonDataPresent),
+    readyCanvasPresent:Boolean(ready.playerCanvasPresent),
+    readyAssetManagerPresent:Boolean(ready.playerAssetManagerPresent),
+    readyAnimationCount:numeric(ready.runtimeAnimationCount),
+    readyBoneCount:numeric(ready.runtimeBoneCount),
+    readySlotCount:numeric(ready.runtimeSlotCount),
+    readySkinCount:numeric(ready.runtimeSkinCount),
+    spineRuntimePresent:Boolean(diagnostics.spineRuntimePresent),
+    playerElementPresent:Boolean(diagnostics.playerElementPresent),
+    captureCanvasPresent:Boolean(diagnostics.captureCanvasPresent),
+    canvasElementCount:Math.min(64,Math.max(0,Math.floor(numeric(diagnostics.canvasElementCount)))),
+    captureErrorPresent:Boolean(diagnostics.captureErrorPresent),
+    warmupPlayerPresent:Boolean(diagnostics.warmupPlayerPresent),
+    warmupErrorPresent:Boolean(diagnostics.warmupErrorPresent),
+    playerSkeletonPresent:Boolean(diagnostics.playerSkeletonPresent),
+    playerSkeletonDataPresent:Boolean(diagnostics.playerSkeletonDataPresent),
+    playerCanvasPresent:Boolean(diagnostics.playerCanvasPresent),
+    playerAssetManagerPresent:Boolean(diagnostics.playerAssetManagerPresent),
+    runtimeAnimationCount:list(diagnostics.runtimeAnimationNames).length,
+    runtimeBoneCount:numeric(diagnostics.runtimeBoneCount),
+    runtimeSlotCount:numeric(diagnostics.runtimeSlotCount),
+    runtimeSkinCount:numeric(diagnostics.runtimeSkinCount),
     selectedAnimationPresent:Boolean(diagnostics.selectedAnimation),
     trackAnimationPresent:Boolean(diagnostics.trackAnimation),
     trackTime:numeric(diagnostics.trackTime),
@@ -54,15 +178,36 @@ export function sanitizeRuntimeDiagnostics(diagnostics={}) {
     skinCount:list(diagnostics.skinNames).length,
     activeSkinPresent:Boolean(diagnostics.activeSkin),
     attachedSlotCount:slots.length,
-    attachedSlotWithWorldVerticesCount:slots.filter(slot=>list(slot?.worldVertices).length>=4).length,
-    bounds:{width:numeric(diagnostics.bounds?.width),height:numeric(diagnostics.bounds?.height)},
-    boneCount:list(diagnostics.bones).length,
+    attachedSlotWithWorldVerticesCount:slots.filter(slot=>{
+      const vertices=list(slot?.worldVertices);
+      return vertices.length>=4&&vertices.length%2===0&&vertices.every(Number.isFinite);
+    }).length,
+    slotGeometry,
+    slotGeometryTruncated:slots.length>slotGeometry.length,
+    bounds:diagnostics.bounds?{
+      x:numeric(diagnostics.bounds.x),y:numeric(diagnostics.bounds.y),
+      width:numeric(diagnostics.bounds.width),height:numeric(diagnostics.bounds.height),
+    }:null,
+    boneCount:bones.length,
+    invalidBoneMatrixCount,
+    boneWorldBounds,
+    boneGeometry,
+    boneGeometryTruncated:bones.length>boneGeometry.length,
     atlasPageCount:pages.length,
     loadedAtlasPageCount:pages.filter(page=>Boolean(page?.textureLoaded)).length,
+    atlasPages:pages.slice(0,16).map((page,pageIndex)=>({
+      pageIndex,
+      textureLoaded:Boolean(page?.textureLoaded),
+      textureWidth:numeric(page?.textureWidth),
+      textureHeight:numeric(page?.textureHeight),
+    })),
     assetErrorCount:list(diagnostics.assetErrors).length,
     gl:diagnostics.gl?{error:numeric(diagnostics.gl.error),contextLost:Boolean(diagnostics.gl.contextLost)}:null,
     canvas:diagnostics.canvas?{width:numeric(diagnostics.canvas.width),height:numeric(diagnostics.canvas.height)}:null,
-    viewport:diagnostics.viewport?{width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height)}:null,
+    viewport:diagnostics.viewport?{
+      x:numeric(diagnostics.viewport.x),y:numeric(diagnostics.viewport.y),
+      width:numeric(diagnostics.viewport.width),height:numeric(diagnostics.viewport.height),
+    }:null,
   };
 }
 
