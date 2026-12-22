@@ -645,7 +645,7 @@ function normalizeArchiveExclusionRules(value) {
     .map((rule) => ({
       enabled: rule?.enabled !== false,
       type: rule?.type === 'regex' ? 'regex' : 'contains',
-      field: ['all', 'id', 'title', 'ownerEmail', 'ownerName', 'note', 'files', 'animations', 'path'].includes(String(rule?.field || ''))
+      field: ['all', 'id', 'title', 'publicOwnerId', 'ownerName', 'note', 'files', 'animations', 'path'].includes(String(rule?.field || ''))
         ? String(rule.field)
         : 'all',
       pattern: String(rule?.pattern || '').trim().slice(0, 400),
@@ -1198,6 +1198,7 @@ export default async function handler(request, response) {
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
       };
        delete nextEntry.ownerEmail;
+      delete nextEntry.ownerAnonFingerprint;
       const nextEntries = existingEntry
          ? currentEntries.map((e) => (e.id === entry.id ? nextEntry : e))
          : [...currentEntries, nextEntry];
@@ -1308,6 +1309,7 @@ export default async function handler(request, response) {
         const nextEntry = { ...currentEntry, ownerName, publicOwnerId };
         if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
         delete nextEntry.ownerEmail;
+        delete nextEntry.ownerAnonFingerprint;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         changed =
           changed ||
@@ -1349,6 +1351,7 @@ export default async function handler(request, response) {
         const nextEntry = { ...currentEntry, publicOwnerId, showOwnerLibrary };
         if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
          delete nextEntry.ownerEmail;
+         delete nextEntry.ownerAnonFingerprint;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         return nextEntry;
@@ -1466,6 +1469,7 @@ export default async function handler(request, response) {
             : {}),
         };
         delete mergedEntry.ownerEmail;
+        delete mergedEntry.ownerAnonFingerprint;
         return mergedEntry;
       });
       if (changed) {
@@ -1589,7 +1593,7 @@ export default async function handler(request, response) {
       const userMap = new Map();
       for (const e of (Array.isArray(data) ? data : [])) {
         const key = e.publicOwnerId || e.ownerAnonId || 'unknown';
-        if (!userMap.has(key)) userMap.set(key, { email: '', name: e.ownerName || '', anonId: e.ownerAnonId || '', entries: 0 });
+        if (!userMap.has(key)) userMap.set(key, { ownerId: key, name: e.ownerName || '', anonId: e.ownerAnonId || '', entries: 0 });
         userMap.get(key).entries++;
       }
       return response.status(200).json({ ok: true, users: Array.from(userMap.values()), total: userMap.size });
