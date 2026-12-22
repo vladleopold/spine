@@ -29,7 +29,7 @@ assert.match(
   'the deterministic fallback must use the readPixels-backed PNG capture helper'
 );
 assert.match(source, /alphaPeak/, 'capture diagnostics must report framebuffer alpha');
-assert.match(source, /visiblePixels/, 'capture diagnostics must count actual non-background pixels');
+assert.match(source, /VisiblePixels/, 'capture diagnostics must count actual non-background pixels');
 assert.match(source, /SPINE_READPIXELS_FRAME_STATS/, 'renderer logs must expose sanitized readPixels visibility statistics');
 assert.ok(
   !source.includes('canvasHost.screenshot('),
