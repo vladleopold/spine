@@ -92,22 +92,56 @@ try {
             const sourceOffset = (height - 1 - y) * rowBytes;
             imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
           }
+          const corners = [0, (width - 1) * 4, (height - 1) * width * 4, (width * height - 1) * 4];
+          const background = [0, 1, 2].map(channel => {
+            const values = corners.map(offset => pixels[offset + channel]).sort((a, b) => a - b);
+            return (values[1] + values[2]) / 2;
+          });
+          let rgbPeak = 0, alphaPeak = 0, opaquePixels = 0;
+          let rgbVisiblePixels = 0, alphaVisiblePixels = 0;
+          for (let p = 0; p < pixels.length; p += 4) {
+            const red = pixels[p], green = pixels[p + 1], blue = pixels[p + 2], alpha = pixels[p + 3];
+            rgbPeak = Math.max(rgbPeak, red, green, blue);
+            alphaPeak = Math.max(alphaPeak, alpha);
+            if (alpha >= 16) opaquePixels++;
+            const contrast = Math.max(
+              Math.abs(red - background[0]),
+              Math.abs(green - background[1]),
+              Math.abs(blue - background[2])
+            );
+            if (contrast >= 12) {
+              rgbVisiblePixels++;
+              if (alpha >= 16) alphaVisiblePixels++;
+            }
+          }
+          const stats = {
+            width, height, rgbPeak, alphaPeak, opaquePixels, rgbVisiblePixels, alphaVisiblePixels,
+            minVisiblePixels: Math.max(8, Math.ceil(width * height * 0.003))
+          };
           frameContext.putImageData(imageData, 0, 0);
-          resolve(frameCanvas.toDataURL('image/png'));
+          resolve({ dataUrl: frameCanvas.toDataURL('image/png'), stats });
         } catch {
           resolve(null);
         }
       });
     }));
-    assert.ok(typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,'),
+    assert.ok(dataUrl && typeof dataUrl.dataUrl === 'string' && dataUrl.dataUrl.startsWith('data:image/png;base64,'),
       'live Spine frame must be encoded from the actual WebGL readPixels buffer');
-    return Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
+    return {
+      buffer: Buffer.from(dataUrl.dataUrl.slice('data:image/png;base64,'.length), 'base64'),
+      stats: dataUrl.stats,
+    };
   };
   const frameA = await captureVisibleCanvasFrame();
   await page.waitForTimeout(1200);
   const frameB = await captureVisibleCanvasFrame();
-  const hashA = createHash('sha256').update(frameA).digest('hex');
-  const hashB = createHash('sha256').update(frameB).digest('hex');
+  const minVisiblePixels = Math.max(frameA.stats?.minVisiblePixels || 0, frameB.stats?.minVisiblePixels || 0);
+  assert.ok(Number.isFinite(frameA.stats?.alphaVisiblePixels) && frameA.stats.alphaVisiblePixels >= minVisiblePixels,
+    'first live frame must contain a measurable area of visible alpha-backed artwork: ' + JSON.stringify(frameA.stats));
+  assert.ok(Number.isFinite(frameB.stats?.alphaVisiblePixels) && frameB.stats.alphaVisiblePixels >= minVisiblePixels,
+    'second live frame must contain a measurable area of visible alpha-backed artwork: ' + JSON.stringify(frameB.stats));
+  const hashA = createHash('sha256').update(frameA.buffer).digest('hex');
+  const hashB = createHash('sha256').update(frameB.buffer).digest('hex');
   assert.notEqual(hashA, hashB, 'selected animation must visibly advance between canvas frames');
   assert.deepEqual(pageErrors, [], 'player must not raise JavaScript errors: ' + JSON.stringify(pageErrors));
   console.log('PASS SPINE 4.1.11 POPULATED SKIN PLAYBACK', JSON.stringify({
@@ -117,6 +151,8 @@ try {
     targetAssetResponses: targetResponses.length,
     frameA: hashA,
     frameB: hashB,
+    frameAVisibility: frameA.stats,
+    frameBVisibility: frameB.stats,
   }));
 } finally {
   await page.close();
