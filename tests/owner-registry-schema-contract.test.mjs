@@ -18,7 +18,7 @@ test('owner registry uses a non-exposed private schema with client access revoke
     sql,
     /revoke all on all tables in schema owner_private from public, anon, authenticated, service_role/i,
   );
-  assert.match(sql, /alter default privileges in schema owner_private revoke all on tables/i);
+  assert.match(sql, /alter default privileges in schema owner_private\s+revoke all on tables/i);
   assert.doesNotMatch(sql, /create\s+policy\b/i);
   assert.doesNotMatch(sql, /grant\s+[^;]*\bto\s+(?:public|anon|authenticated)\b/i);
 });
