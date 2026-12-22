@@ -1191,7 +1191,9 @@ export default async function handler(request, response) {
       const existingEntry = currentEntries.find((c) => c.id === entry.id);
       const nextEntry = {
         ...entry,
-        ...(googlePayload?.email ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) } : {}),
+        ...(googlePayload?.email
+          ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) }
+          : existingEntry?.ownerEmailSha256 ? { ownerEmailSha256: existingEntry.ownerEmailSha256 } : {}),
         ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
         ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
         ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id } : {}),
@@ -1389,6 +1391,7 @@ export default async function handler(request, response) {
         const nextEntry = { ...currentEntry, publicOwnerId, portfolioMode };
         if (googlePayload?.email) nextEntry.ownerEmailSha256 = ownerEmailHashFor(googlePayload.email);
          delete nextEntry.ownerEmail;
+         delete nextEntry.ownerAnonFingerprint;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         return nextEntry;
@@ -1718,7 +1721,9 @@ export default async function handler(request, response) {
     const blockedAnimationMetadata = missingAnimationPreviewMetadata(entry);
     const nextEntry = {
       ...entry,
-      ...(googlePayload?.email ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) } : {}),
+      ...(googlePayload?.email
+          ? { ownerEmailSha256: ownerEmailHashFor(googlePayload.email) }
+          : existingEntry?.ownerEmailSha256 ? { ownerEmailSha256: existingEntry.ownerEmailSha256 } : {}),
       ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
       ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
       ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id } : {}),
@@ -1728,6 +1733,7 @@ export default async function handler(request, response) {
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
     };
     delete nextEntry.ownerEmail;
+    delete nextEntry.ownerAnonFingerprint;
     const nextEntries = [...currentEntries, nextEntry];
 
     await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
