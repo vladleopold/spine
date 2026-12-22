@@ -32,7 +32,12 @@ function readJson(file) {
 
 function writeJson(file, value) {
   if (CHECK_ONLY) return;
-  fs.writeFileSync(path.join(ROOT, file), JSON.stringify(value, null, 2) + '\n');
+  const isPreviewIndexFile = /(^|\\/)preview-index\\/[^/]+\\.json$/i.test(file);
+  const isPreviewIndexManifest = isPreviewIndexFile && path.basename(file).toLowerCase() === 'manifest.json';
+  const serialized = isPreviewIndexFile && !isPreviewIndexManifest
+    ? JSON.stringify(value)
+    : JSON.stringify(value, null, 2) + '\\n';
+  fs.writeFileSync(path.join(ROOT, file), serialized);
 }
 
 const files = trackedFiles();
