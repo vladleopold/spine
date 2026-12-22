@@ -18,4 +18,21 @@ assert.match(
   'captured canvas frames must still pass the strict visibility and changing-frame gates'
 );
 
-console.log('PASS real-time WebGL recovery captures the verified Spine canvas buffer directly');
+
+const targetVerifier = fs.readFileSync(new URL('./verify-live-target-player.mjs', import.meta.url), 'utf8');
+assert.match(
+  targetVerifier,
+  /activeCanvas\.toDataURL\('image\/png'\)/,
+  'the exact production target playback verifier must sample the same WebGL drawing buffer'
+);
+assert.ok(
+  !targetVerifier.includes('canvas.screenshot('),
+  'the production target verifier must not use the known-unreliable compositor screenshot surface'
+);
+const workflow = fs.readFileSync(new URL('../.github/workflows/spine-export-webm.yml', import.meta.url), 'utf8');
+assert.ok(
+  workflow.indexOf('run: node scripts/render-work.mjs') < workflow.indexOf('run: node scripts/verify-live-target-player.mjs'),
+  'live target verification must run after the repaired preview has been published'
+);
+
+console.log('PASS real-time WebGL recovery and live target verification use the verified Spine canvas');
