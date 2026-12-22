@@ -16,6 +16,7 @@ test('historical Source Proof v1 golden hash remains verifiable', () => {
 test('historical Anchor v1 golden hash remains verifiable', () => {
   const before = JSON.stringify(anchorFixture);
   assert.equal(anchorFixture.version, 1);
+  assert.equal(anchorFixture.sourceProofHash, sourceProofHashFor(proofFixture));
   assert.equal(blockchainAnchorHashFor(anchorFixture), '6a65a3a9d7539f8cc59a68ad916cf14d15b683ab22e1363d73709128703d188b');
   assert.equal(JSON.stringify(anchorFixture), before, 'verification must not mutate the historical anchor');
 });
