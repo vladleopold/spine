@@ -60,10 +60,10 @@ assert.ok(
 );
 assert.match(
   workflow,
-  /group: spine-preview-latest-twenty-\$\{\{ github\.ref \}\}-quick/,
-  'the targeted renderer must serialize with the archive quick sweep to prevent source-change races during publication'
+  /group: spine-webm-render-public-\$\{\{ github\.ref \}\}/,
+  'the exact target renderer must not be starved by the recurring archive quick-sweep concurrency queue'
 );
 const renderCheck = JSON.parse(fs.readFileSync(new URL('./render-check.json', import.meta.url), 'utf8'));
-assert.equal(renderCheck.revision, 59, 'the exact blocked target must be queued for a fresh production render');
+assert.equal(renderCheck.revision, 60, 'the exact blocked target must be queued for a fresh production render');
 
 console.log('PASS real-time WebGL recovery and live target verification encode readPixels frames');
