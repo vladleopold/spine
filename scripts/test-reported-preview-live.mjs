@@ -11,6 +11,7 @@ import {
   classifyPreviewHttpStatus,
   classifyReportedPreviewEntry,
 } from './lib/reported-preview-live-status.mjs';
+import { selectReportedPreviewIds } from './lib/reported-preview-ids.mjs';
 
 const webm = new Uint8Array(256);
 webm.set([0x1a, 0x45, 0xdf, 0xa3]);
@@ -45,6 +46,50 @@ assert.equal(classifyReportedPreviewEntry({webmStatus: 'ready', previewStatus: '
 assert.equal(classifyReportedPreviewEntry({webmStatus: 'ready', previewStatus: 'blocked'}), 'blocked');
 assert.equal(classifyReportedPreviewEntry({webmStatus: 'ready', previewStatus: 'failed'}), 'failed');
 assert.equal(classifyReportedPreviewEntry({webmStatus: 'pending', previewStatus: 'pending'}), 'blocked');
+
+const defaultIds = ['legacy-work-a', 'legacy-work-b'];
+const selectedProfileIds = [
+  'Spine-animation-2026-11-26T11-31-00-747Z',
+  'Spine-animation-2026-11-26T09-36-47-729Z',
+  'Spine-animation-2026-11-26T09-36-04-169Z',
+  'Spine-animation-2026-11-26T09-35-00-477Z',
+  'Spine-animation-2026-11-26T09-34-07-884Z',
+  'Spine-animation-2026-11-26T09-32-50-283Z',
+  'Spine-animation-2026-11-26T03-14-35-327Z',
+  'Spine-animation-2026-11-26T03-01-39-753Z',
+  'Spine-animation-2026-11-26T02-53-26-850Z',
+  'Spine-animation-2026-11-26T02-18-11-068Z',
+];
+assert.deepEqual(
+  selectReportedPreviewIds({ uploadIds: selectedProfileIds }, defaultIds),
+  selectedProfileIds,
+  'an explicit profile manifest must override the historical hard-coded recovery list',
+);
+assert.deepEqual(
+  selectReportedPreviewIds({ scope: 'historical-default' }, defaultIds),
+  defaultIds,
+  'a trigger without uploadIds must preserve the historical recovery list',
+);
+assert.throws(
+  () => selectReportedPreviewIds({ uploadIds: ['duplicate', 'duplicate'] }, defaultIds),
+  /duplicate/i,
+  'duplicate upload IDs must be rejected before rendering',
+);
+assert.throws(
+  () => selectReportedPreviewIds({ uploadIds: ['../outside'] }, defaultIds),
+  /invalid/i,
+  'path-like upload IDs must be rejected before sparse checkout',
+);
+assert.throws(
+  () => selectReportedPreviewIds({ uploadIds: [] }, defaultIds),
+  /empty/i,
+  'an explicit empty manifest must not fall back to unrelated projects',
+);
+assert.throws(
+  () => selectReportedPreviewIds({ uploadIds: Array.from({ length: 51 }, (_, i) => 'work-' + i) }, defaultIds),
+  /maximum/i,
+  'explicit manifests must remain bounded to 50 works per workflow run',
+);
 
 const read = (path) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const verifier = read('./verify-reported-preview-live.mjs');
