@@ -690,8 +690,41 @@ html, body { width: 100%; height: 100%; background: ${args.alpha ? 'transparent'
             var sourceOffset = (height - 1 - y) * rowBytes;
             imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
           }
+          var corners = [0, (width - 1) * 4, (height - 1) * width * 4, (width * height - 1) * 4];
+          var background = [0, 1, 2].map(function (channel) {
+            var values = corners.map(function (offset) { return pixels[offset + channel]; }).sort(function (a, b) { return a - b; });
+            return (values[1] + values[2]) / 2;
+          });
+          var rgbPeak = 0, alphaPeak = 0, opaquePixels = 0;
+          var rgbVisiblePixels = 0, alphaVisiblePixels = 0;
+          for (var p = 0; p < pixels.length; p += 4) {
+            var red = pixels[p], green = pixels[p + 1], blue = pixels[p + 2], alpha = pixels[p + 3];
+            rgbPeak = Math.max(rgbPeak, red, green, blue);
+            alphaPeak = Math.max(alphaPeak, alpha);
+            if (alpha >= 16) opaquePixels++;
+            var contrast = Math.max(
+              Math.abs(red - background[0]),
+              Math.abs(green - background[1]),
+              Math.abs(blue - background[2])
+            );
+            if (contrast >= 12) {
+              rgbVisiblePixels++;
+              if (alpha >= 16) alphaVisiblePixels++;
+            }
+          }
+          var stats = {
+            source: window.__captureCanvasSource || 'unknown',
+            width: width,
+            height: height,
+            rgbPeak: rgbPeak,
+            alphaPeak: alphaPeak,
+            opaquePixels: opaquePixels,
+            rgbVisiblePixels: rgbVisiblePixels,
+            alphaVisiblePixels: alphaVisiblePixels,
+            minVisiblePixels: Math.max(8, Math.ceil(width * height * 0.003))
+          };
           frameContext.putImageData(imageData, 0, 0);
-          resolve(frameCanvas.toDataURL('image/png'));
+          resolve({ dataUrl: frameCanvas.toDataURL('image/png'), stats: stats });
         } catch (error) {
           window.__captureCanvasPngError = String(error && error.message || error);
           resolve(null);
@@ -1825,10 +1858,13 @@ try {
         await new Promise(r=>setTimeout(r,Math.max(10,intervalMs)));
         // Read the complete WebGL framebuffer that passed __framePeak, flip its
         // bottom-left origin into a 2D canvas, then encode that pixel buffer.
-        const pngDataUrl = await page.evaluate(() =>
+        const captureResult = await page.evaluate(() =>
           typeof window.__captureCanvasPng === 'function' ? window.__captureCanvasPng() : null);
+        const pngDataUrl = captureResult && captureResult.dataUrl;
         if (typeof pngDataUrl !== 'string' || !pngDataUrl.startsWith('data:image/png;base64,'))
           throw new Error('SPINE_WEBGL_READPIXELS_PNG_UNAVAILABLE');
+        if (frame === 0 && captureResult.stats)
+          console.error('SPINE_READPIXELS_FRAME_STATS=' + JSON.stringify(captureResult.stats));
         const png = Buffer.from(pngDataUrl.slice('data:image/png;base64,'.length), 'base64');
         if (png.length < 100) throw new Error('SPINE_WEBGL_CANVAS_PNG_EMPTY');
         const rgb = execFileSync('ffmpeg', [
