@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import {
   entryOwnedByEmail,
   ownerEmailHashFor,
@@ -31,4 +32,21 @@ test('new index writes keep only the email digest', () => {
   assert.equal(entry.ownerEmailSha256, ownerEmailHashFor('person@example.com'));
   assert.equal('ownerEmail' in entry, false);
   assert.equal(entry.ownerName, 'Owner');
+});
+
+test('upload API writes owner email digests and authenticates against the digest', async () => {
+  const source = await readFile(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.match(source, /ownerEmailSha256: ownerEmailHashFor\(googlePayload\.email\)/);
+  assert.match(source, /entryOwnedByEmail\(entry, userEmail\)/);
+  assert.match(source, /delete next\.ownerEmailSha256/);
+  assert.doesNotMatch(source, /ownerEmail:\s*googlePayload\.email/);
+});
+
+test('new preview index generation omits legacy browser fingerprint fields', async () => {
+  const [builder, restore] = await Promise.all([
+    readFile(new URL('../scripts/build-library01-preview-index.mjs', import.meta.url), 'utf8'),
+    readFile(new URL('../scripts/restore-account-owners.mjs', import.meta.url), 'utf8'),
+  ]);
+  assert.doesNotMatch(builder, /ownerAnonFingerprint/);
+  assert.doesNotMatch(restore, /ownerAnonFingerprint/);
 });
