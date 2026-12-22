@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     concurrency:
-      group: spine-preview-latest-twenty-${{ github.ref }}-quick
+      group: spine-webm-render-public-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
