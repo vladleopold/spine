@@ -56,11 +56,10 @@
     ],
     "uploadedAt": "2026-12-22T05:00:42.294Z",
     "previewPath": "library_03/licensed-e2e-2026-12-22T05-00-36-831Z",
-    "webmStatus": "pending",
-    "skeleton": "export/spineboy-ess.json",
-    "atlas": "export/spineboy-ess.atlas",
+    "webmStatus": "ready",
+    "skeleton": "spineboy-ess.json",
+    "atlas": "spineboy-ess.atlas",
     "animations": [
-      "aim",
       "death",
       "hit",
       "idle",
@@ -71,12 +70,34 @@
     ],
     "publicOwnerId": "u_04ba5773c80a6b652b8c",
     "ownerAnonId": "anon_licensed_e2e_6b03dc1a628d13",
-    "dispatchStatus": "pending",
+    "dispatchStatus": "rendered",
     "conversionError": "",
     "textures": [
-      "export/spineboy-ess.png"
+      "spineboy-ess.png"
     ],
-    "defaultAnimation": "aim"
+    "defaultAnimation": "idle",
+    "webmError": null,
+    "webmPreview": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview.webm",
+    "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview-medium.webm",
+    "webmPreviewLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview-low.webm",
+    "webmPreviewPath": "library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview.webm",
+    "webpPoster": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview.webp",
+    "webpPosterMedium": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview-medium.webp",
+    "webpPosterLow": "https://spine-link.vercel.app/assets/library_03/licensed-e2e-2026-12-22T05-00-36-831Z/preview-low.webp",
+    "previewWidth": 602,
+    "previewHeight": 936,
+    "previewDuration": 1.6666666,
+    "previewFrameCount": 25,
+    "qualityWidths": {
+      "high": 602,
+      "medium": 396,
+      "low": 198
+    },
+    "previewAnimation": "idle",
+    "webmGeneratedAt": "2026-12-22T05:02:03.791Z",
+    "previewStatus": "ready",
+    "previewError": "",
+    "previewUpdatedAt": "2026-12-22T05:02:20.091Z"
   },
   {
     "id": "skeleton-2026-12-18T12-39-22-026Z",
