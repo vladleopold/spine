@@ -93,10 +93,15 @@ assert.throws(
 
 const read = (path) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const verifier = read('./verify-reported-preview-live.mjs');
-const idsBlock = verifier.match(/const reportedIds = \[([\s\S]*?)\];/);
-assert.ok(idsBlock, 'retain the explicit reported-work manifest');
-assert.equal((idsBlock[1].match(/"/g) || []).length / 2, 18, 'keep all 18 reported works');
+const idsBlock = verifier.match(/const defaultReportedIds = \[([\s\S]*?)\];/);
+assert.ok(idsBlock, 'retain the historical default reported-work manifest');
+assert.equal((idsBlock[1].match(/"/g) || []).length / 2, 18, 'keep the 18 historical fallback works');
 assert.match(verifier, /const priorityId =/,
+  'audit the separately prioritized historical work too');
+assert.match(verifier, /process\.env\.REPAIR_IDS_JSON/,
+  'post-publish verification must use the exact frozen inventory manifest');
+assert.match(verifier, /selectReportedPreviewIds/,
+  'scheduled audits must honor explicit trigger manifests while retaining historical defaults');assert.match(verifier, /const priorityId =/,
   'audit the separately prioritized work too');
 assert.match(verifier, /classifyOriginHttpStatus\(originStatus\)/,
   'a blocked production origin must block the whole audit');
