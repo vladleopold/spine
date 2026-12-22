@@ -212,6 +212,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
   const totalViews = entries.length;
   const hiddenCount = entries.filter(e => e.hiddenFromPublicLibrary).length;
   const owners = users;
+  const anonymousOwners = users.filter(u => Boolean(u.anonId));
 
   const blocks = [
     { icon: "⚙️", label: "Site Settings" },
@@ -513,7 +514,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
         {activeBlock === 3 && (
           <section className="admin-block">
             <h2>User Management</h2>
-            <p className="admin-desc">Overview of all registered users (Google and anonymous).</p>
+            <p className="admin-desc">Owner summaries are grouped by public owner ID; email addresses are not stored in public library indexes.</p>
 
             <div className="admin-stats-row">
               <div className="admin-stat-card">
@@ -582,7 +583,7 @@ function AdminPanel({ googleUser, onSignOut }: AdminPanelProps) {
                 {[...entries].sort((a, b) => (b.animations || 0) - (a.animations || 0)).slice(0, 20).map(e => (
                   <tr key={e.id}>
                     <td>{e.title || e.id}</td>
-                    <td>{e.ownerName || e.ownerEmail || "—"}</td>
+                    <td>{e.ownerName || e.publicOwnerId || "—"}</td>
                     <td>{e.animations || 0}</td>
                     <td>{e.pageMode || "—"}</td>
                   </tr>
