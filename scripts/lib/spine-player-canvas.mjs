@@ -1,7 +1,7 @@
 export function resolveSpinePlayerCanvas(player, root) {
   const candidates = [
-    { canvas: player?.canvas, source: 'player-property' },
     { canvas: root?.querySelector?.('#player canvas'), source: 'player-dom' },
+    { canvas: player?.canvas, source: 'player-property' },
     { canvas: root?.querySelector?.('canvas'), source: 'document-dom' },
   ];
   return candidates.find(({ canvas }) =>
