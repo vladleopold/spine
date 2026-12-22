@@ -1,39 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-06-09T03:03:41.693Z",
   "entryId": "basic_mythic-water-queen-thalassa_3_v1_hd_spine-3-8-59_atitc-2026-06-09T03-03-28-053Z",
   "title": "basic_mythic-water-queen-thalassa_3_v1_hd_spine-3-8-59_atitc",
   "uploadedAt": "2026-06-09T03:03:28.053Z",
-  "sourceProofHash": "ff773fe0f85c60e7ebb6d722bedfb00ce86c84f5a3d81b5179706926375f2ece",
+  "sourceProofHash": "400783f9d2535f49ea25202944ca5ed9b7f0255698021d1f24309302f3e8ecf9",
   "sourceProofPath": "library/basic_mythic-water-queen-thalassa_3_v1_hd_spine-3-8-59_atitc-2026-06-09T03-03-28-053Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/basic_mythic-water-queen-thalassa_3_v1_hd_spine-3-8-59_atitc-2026-06-09T03-03-28-053Z/source-proof.json?v=2026-06-09T03-03-28.053Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_4oadzt_1p4sqwo",
-    "anonymousFingerprint": "4oadzt",
-    "browserFingerprintSha256": "66150b17df8c963e0f4d4350bf34f07e7a036274c8599c830fa92856e6435318",
-    "browserEnvironmentHashSha256": "b0e55fff78bcc3c1a8b00e84781722f9e19a6316216c781ca98481a0f7d364fb",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
-      "platform": "Linux x86_64",
-      "language": "en-US",
-      "languages": [
-        "en-US"
-      ],
-      "hardwareConcurrency": 10,
-      "deviceMemory": 16,
-      "screen": {
-        "width": 1920,
-        "height": 1080,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "America/Cordoba",
-      "timezoneOffset": 180,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -117,15 +93,29 @@
     ]
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "03f3e9867143d2a74995d2deb30849d63e11d5e268459cb44b6152bad9582c80",
-  "recommendedAnchorPayload": "sha256:03f3e9867143d2a74995d2deb30849d63e11d5e268459cb44b6152bad9582c80",
   "blockchain": {
     "status": "ready-to-anchor",
     "chain": "evm",
     "transactionData": "0x03f3e9867143d2a74995d2deb30849d63e11d5e268459cb44b6152bad9582c80",
     "message": "Set BLOCKCHAIN_RPC_URL and BLOCKCHAIN_PRIVATE_KEY in the server environment to write this proof hash to an EVM blockchain transaction."
-  }
+  },
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "03f3e9867143d2a74995d2deb30849d63e11d5e268459cb44b6152bad9582c80",
+    "previousSourceProofHash": "ff773fe0f85c60e7ebb6d722bedfb00ce86c84f5a3d81b5179706926375f2ece",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "af06274b2ea7f970548cc6053a48eb267168e92a54cf4d5252eb6173372c302c",
+  "recommendedAnchorPayload": "sha256:af06274b2ea7f970548cc6053a48eb267168e92a54cf4d5252eb6173372c302c"
 }

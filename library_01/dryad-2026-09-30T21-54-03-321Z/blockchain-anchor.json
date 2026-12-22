@@ -1,40 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-09-30T21:54:06.107Z",
   "entryId": "dryad-2026-09-30T21-54-03-321Z",
   "title": "dryad",
   "uploadedAt": "2026-09-30T21:54:03.321Z",
-  "sourceProofHash": "824629dd99350d8b315de943c78d7290dd9f47b8ecba582ae54244a3eca2160d",
+  "sourceProofHash": "41fd7ec493acd0e8074d73568e0e8f36f7bcfce31a142af76c4df35b8ca53bda",
   "sourceProofPath": "library/dryad-2026-09-30T21-54-03-321Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/dryad-2026-09-30T21-54-03-321Z/source-proof.json?v=2026-09-30T21-54-03.321Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_fuvhuq_7r83x1",
-    "anonymousFingerprint": "fuvhuq",
-    "browserFingerprintSha256": "d16091d063be6c6cc00f5b6d017568f0a0f1bb7a446afb2e0243a7ba08813bce",
-    "browserEnvironmentHashSha256": "27fe2dcc2e29318b4e5ec894dedea81cacd58267ca1d8c503bd8d13ca3a4bfb0",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "en-US",
-      "languages": [
-        "en-US",
-        "en"
-      ],
-      "hardwareConcurrency": 14,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 1728,
-        "height": 1117,
-        "colorDepth": 30,
-        "pixelRatio": 2
-      },
-      "timezone": "America/New_York",
-      "timezoneOffset": 240,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -108,17 +83,31 @@
     "anchorUrl": "https://spine-link.vercel.app/assets/library/dryad-2026-09-30T21-54-03-321Z/blockchain-anchor.json"
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "b9c83da0e965f6ff4e0e9ea2855ebcd1b1eac651a3411a94f6d4ccdf657fde38",
-  "recommendedAnchorPayload": "sha256:b9c83da0e965f6ff4e0e9ea2855ebcd1b1eac651a3411a94f6d4ccdf657fde38",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0xb9c83da0e965f6ff4e0e9ea2855ebcd1b1eac651a3411a94f6d4ccdf657fde38",
+    "transactionData": "0xa4edf24e03d2d422d5ad12ffec6fa94bf8fd09fc0fa6291eae39614d55aeab54",
     "message": "Blockchain anchoring is temporarily disabled."
   },
   "anchorPath": "library/dryad-2026-09-30T21-54-03-321Z/blockchain-anchor.json",
-  "anchorUrl": "https://spine-link.vercel.app/assets/library/dryad-2026-09-30T21-54-03-321Z/blockchain-anchor.json"
+  "anchorUrl": "https://spine-link.vercel.app/assets/library/dryad-2026-09-30T21-54-03-321Z/blockchain-anchor.json",
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "b9c83da0e965f6ff4e0e9ea2855ebcd1b1eac651a3411a94f6d4ccdf657fde38",
+    "previousSourceProofHash": "824629dd99350d8b315de943c78d7290dd9f47b8ecba582ae54244a3eca2160d",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "a4edf24e03d2d422d5ad12ffec6fa94bf8fd09fc0fa6291eae39614d55aeab54",
+  "recommendedAnchorPayload": "sha256:a4edf24e03d2d422d5ad12ffec6fa94bf8fd09fc0fa6291eae39614d55aeab54"
 }

@@ -1,42 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-09-08T17:18:43.346Z",
   "entryId": "animlogo-2026-09-08T17-18-43-338Z",
   "title": "animlogo",
   "uploadedAt": "2026-09-08T17:18:43.338Z",
-  "sourceProofHash": "7e946540519699056449c334302ac784834aedb1a19c0128a1c6d69c1d5b769b",
+  "sourceProofHash": "95c7a0dcbd9757c407c183dcc3dfbd194d896269c16dbdcdecf8bb070886eef3",
   "sourceProofPath": "library/animlogo-2026-09-08T17-18-43-338Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/animlogo-2026-09-08T17-18-43-338Z/source-proof.json?v=2026-09-08T17-18-43.338Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1olt2mx_ktov64",
-    "anonymousFingerprint": "1olt2mx",
-    "browserFingerprintSha256": "b78bd5579e557e456c63b9eda7961e3f459180aa66da5f9e36f0354889e175ad",
-    "browserEnvironmentHashSha256": "3f14db300ca4cd5bef224069a9df7dcab3ba91b31958a3cbcb38da80354840fd",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "pt-BR",
-      "languages": [
-        "pt-BR",
-        "pt",
-        "en-US",
-        "en"
-      ],
-      "hardwareConcurrency": 12,
-      "deviceMemory": 16,
-      "screen": {
-        "width": 1920,
-        "height": 1080,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "America/Sao_Paulo",
-      "timezoneOffset": 180,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -108,15 +81,29 @@
     ]
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "b44fde5cc5b8793b982a9f594be683701970368badd3256fb35356c37cba7a42",
-  "recommendedAnchorPayload": "sha256:b44fde5cc5b8793b982a9f594be683701970368badd3256fb35356c37cba7a42",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0xb44fde5cc5b8793b982a9f594be683701970368badd3256fb35356c37cba7a42",
+    "transactionData": "0xeed888230761c4c38f447b08df723ce6e86e71da3efa06ad032651dc584ff75d",
     "message": "Blockchain anchoring is temporarily disabled."
-  }
+  },
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "b44fde5cc5b8793b982a9f594be683701970368badd3256fb35356c37cba7a42",
+    "previousSourceProofHash": "7e946540519699056449c334302ac784834aedb1a19c0128a1c6d69c1d5b769b",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "eed888230761c4c38f447b08df723ce6e86e71da3efa06ad032651dc584ff75d",
+  "recommendedAnchorPayload": "sha256:eed888230761c4c38f447b08df723ce6e86e71da3efa06ad032651dc584ff75d"
 }

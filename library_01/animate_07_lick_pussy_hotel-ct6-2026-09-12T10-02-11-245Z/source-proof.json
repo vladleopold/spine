@@ -1,6 +1,6 @@
 {
   "type": "SpineLinkSourceProof",
-  "version": 1,
+  "version": 2,
   "hashAlgorithm": "SHA-256",
   "entryId": "animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z",
   "title": "animate_07_lick_pussy_hotel ct6",
@@ -8,34 +8,7 @@
   "proofPath": "library/animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z/source-proof.json",
   "proofUrl": "https://spine-link.vercel.app/assets/library/animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z/source-proof.json?v=2026-09-12T10-02-11.245Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_pg7khi_1ej6ncr",
-    "anonymousFingerprint": "pg7khi",
-    "browserFingerprintSha256": "f787f71c70715a9b4b07bf6b28477956eb09ed28c7366ead26d22d22bea81060",
-    "browserEnvironmentHashSha256": "263233dcb012878cccaa6f77e42febaeabdf1111ea655f8c8ab9e11fd5c1579c",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "vi",
-      "languages": [
-        "vi",
-        "en-US",
-        "en",
-        "ja"
-      ],
-      "hardwareConcurrency": 20,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 2560,
-        "height": 1440,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Asia/Bangkok",
-      "timezoneOffset": -420,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -45,7 +18,7 @@
   },
   "blockchain": {
     "status": "ready-to-anchor",
-    "recommendedAnchorPayload": "sha256:5b31ba89c01ac29faeecfd8e58c21f0a315a464da9893d77f8f4d6e55b4d0c82",
+    "recommendedAnchorPayload": "sha256:442db6ef1969d410bdebd7ed974ff5bedb7a65e552066d4c0c5f665c3ab135b5",
     "note": "Anchor proofHash on-chain together with the GitHub commit/file path to timestamp the original upload evidence."
   },
   "files": [
@@ -80,5 +53,18 @@
       "sha256": "65d5854ac8484ed1c3292bed718b5e48e8fac33abe35df4eca9c61f75b47473b"
     }
   ],
-  "proofHash": "5b31ba89c01ac29faeecfd8e58c21f0a315a464da9893d77f8f4d6e55b4d0c82"
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousProofHash": "5b31ba89c01ac29faeecfd8e58c21f0a315a464da9893d77f8f4d6e55b4d0c82",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "proofHash": "442db6ef1969d410bdebd7ed974ff5bedb7a65e552066d4c0c5f665c3ab135b5"
 }

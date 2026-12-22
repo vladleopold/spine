@@ -1,42 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-10-30T11:24:59.556Z",
   "entryId": "cherry-2026-10-30T11-24-57-053Z",
   "title": "cherry",
   "uploadedAt": "2026-10-30T11:24:57.053Z",
-  "sourceProofHash": "dbdad16a6d8e9be86c40ecbec7eda8fd66d0651208486af19635ca59c66629b6",
+  "sourceProofHash": "7110654bd12ec8edb4bc24e367aac9455d58930295610e4f9147250682da463a",
   "sourceProofPath": "cherry-2026-10-30T11-24-57-053Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/cherry-2026-10-30T11-24-57-053Z/source-proof.json?v=2026-10-30T11-24-57.053Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_1ws934d_1q144oy",
-    "anonymousFingerprint": "1ws934d",
-    "browserFingerprintSha256": "45646d9b9b6b3c4d2383ba605165ae367a115e46d76e15a4b96f37c1575b79e5",
-    "browserEnvironmentHashSha256": "63da60a3f901f38620b4aae74fa890169ac72befb3756ec243b641b3b153ef71",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
-      "platform": "MacIntel",
-      "language": "en-GB",
-      "languages": [
-        "en-GB",
-        "en-US",
-        "en",
-        "ru"
-      ],
-      "hardwareConcurrency": 14,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 1728,
-        "height": 1117,
-        "colorDepth": 30,
-        "pixelRatio": 2
-      },
-      "timezone": "Europe/London",
-      "timezoneOffset": 0,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -110,17 +83,31 @@
     "anchorUrl": "https://spine-link.vercel.app/assets/cherry-2026-10-30T11-24-57-053Z/blockchain-anchor.json"
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "359394ee28abac3e3d7f49ed7a55a46d8ed49bd32651cd64f6c108677f311644",
-  "recommendedAnchorPayload": "sha256:359394ee28abac3e3d7f49ed7a55a46d8ed49bd32651cd64f6c108677f311644",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x359394ee28abac3e3d7f49ed7a55a46d8ed49bd32651cd64f6c108677f311644",
+    "transactionData": "0x4dd9b4dee615d0a838b9abc20cf32cfb2106460eae07547f248dc8621af62651",
     "message": "Blockchain anchoring is temporarily disabled."
   },
   "anchorPath": "cherry-2026-10-30T11-24-57-053Z/blockchain-anchor.json",
-  "anchorUrl": "https://spine-link.vercel.app/assets/cherry-2026-10-30T11-24-57-053Z/blockchain-anchor.json"
+  "anchorUrl": "https://spine-link.vercel.app/assets/cherry-2026-10-30T11-24-57-053Z/blockchain-anchor.json",
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "359394ee28abac3e3d7f49ed7a55a46d8ed49bd32651cd64f6c108677f311644",
+    "previousSourceProofHash": "dbdad16a6d8e9be86c40ecbec7eda8fd66d0651208486af19635ca59c66629b6",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "4dd9b4dee615d0a838b9abc20cf32cfb2106460eae07547f248dc8621af62651",
+  "recommendedAnchorPayload": "sha256:4dd9b4dee615d0a838b9abc20cf32cfb2106460eae07547f248dc8621af62651"
 }

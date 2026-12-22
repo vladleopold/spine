@@ -1,42 +1,15 @@
 {
   "type": "SpineLinkGitHubBlockchainAnchor",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-09-12T10:02:54.045Z",
   "entryId": "animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z",
   "title": "animate_07_lick_pussy_hotel ct6",
   "uploadedAt": "2026-09-12T10:02:11.245Z",
-  "sourceProofHash": "5b31ba89c01ac29faeecfd8e58c21f0a315a464da9893d77f8f4d6e55b4d0c82",
+  "sourceProofHash": "442db6ef1969d410bdebd7ed974ff5bedb7a65e552066d4c0c5f665c3ab135b5",
   "sourceProofPath": "library/animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z/source-proof.json",
   "sourceProofUrl": "https://spine-link.vercel.app/assets/library/animate_07_lick_pussy_hotel-ct6-2026-09-12T10-02-11-245Z/source-proof.json?v=2026-09-12T10-02-11.245Z",
   "uploader": {
-    "mode": "anonymous-browser",
-    "anonymousAccountId": "anon_pg7khi_1ej6ncr",
-    "anonymousFingerprint": "pg7khi",
-    "browserFingerprintSha256": "f787f71c70715a9b4b07bf6b28477956eb09ed28c7366ead26d22d22bea81060",
-    "browserEnvironmentHashSha256": "263233dcb012878cccaa6f77e42febaeabdf1111ea655f8c8ab9e11fd5c1579c",
-    "browserEnvironment": {
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
-      "platform": "Win32",
-      "language": "vi",
-      "languages": [
-        "vi",
-        "en-US",
-        "en",
-        "ja"
-      ],
-      "hardwareConcurrency": 20,
-      "deviceMemory": 32,
-      "screen": {
-        "width": 2560,
-        "height": 1440,
-        "colorDepth": 24,
-        "pixelRatio": 1
-      },
-      "timezone": "Asia/Bangkok",
-      "timezoneOffset": -420,
-      "maxTouchPoints": 0,
-      "cookieEnabled": true
-    }
+    "mode": "anonymous-browser"
   },
   "github": {
     "owner": "vladleopold",
@@ -132,15 +105,29 @@
     ]
   },
   "legalEvidence": {
-    "statement": "This record links file SHA-256 hashes, browser/account identity hashes, browser environment evidence, GitHub repository writes, and an optional EVM transaction payload for source-origin evidence.",
-    "privacy": "Email is stored only as SHA-256 in the proof. Anonymous browser/account identifiers are pseudonymous and should be treated as evidence metadata, not personal identity by themselves."
+    "statement": "This record links source-file SHA-256 hashes, uploader sign-in mode and repository writes for source-origin evidence.",
+    "privacy": "This public record stores only uploader sign-in mode. Browser/device identifiers, environment telemetry and email digests were removed in a privacy redaction."
   },
-  "anchorHash": "3c8f5b5b4f67cb2485b3ad0425890ca22283012aff2fbec6822cdd2f97636906",
-  "recommendedAnchorPayload": "sha256:3c8f5b5b4f67cb2485b3ad0425890ca22283012aff2fbec6822cdd2f97636906",
   "blockchain": {
     "status": "disabled",
     "chain": "evm",
-    "transactionData": "0x3c8f5b5b4f67cb2485b3ad0425890ca22283012aff2fbec6822cdd2f97636906",
+    "transactionData": "0x756575e5816e2c64fec001cd66571b0708c513db9ede185ce137c9adee1d2dbc",
     "message": "Blockchain anchoring is temporarily disabled."
-  }
+  },
+  "privacyRedaction": {
+    "schemaVersion": 1,
+    "redactedAt": "2026-12-22T02:44:33.590Z",
+    "previousVersion": 1,
+    "previousAnchorHash": "3c8f5b5b4f67cb2485b3ad0425890ca22283012aff2fbec6822cdd2f97636906",
+    "previousSourceProofHash": "5b31ba89c01ac29faeecfd8e58c21f0a315a464da9893d77f8f4d6e55b4d0c82",
+    "removedUploaderFields": [
+      "anonymousAccountId",
+      "anonymousFingerprint",
+      "browserEnvironment",
+      "browserEnvironmentHashSha256",
+      "browserFingerprintSha256"
+    ]
+  },
+  "anchorHash": "756575e5816e2c64fec001cd66571b0708c513db9ede185ce137c9adee1d2dbc",
+  "recommendedAnchorPayload": "sha256:756575e5816e2c64fec001cd66571b0708c513db9ede185ce137c9adee1d2dbc"
 }
