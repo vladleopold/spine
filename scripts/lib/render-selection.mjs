@@ -11,6 +11,14 @@ export function resolveRenderSelection(config = {}, entry = {}) {
   return { status: 'selected', code: null, animation };
 }
 
+export function resolveBlockedAnimation(selection, entry = {}) {
+  const requested = typeof selection === 'string' ? selection : '';
+  if (requested === '__SPINE_AUTO__') {
+    return typeof entry?.defaultAnimation === 'string' ? entry.defaultAnimation : '';
+  }
+  return requested;
+}
+
 export function writeRenderVerification(path, report) {
   writeFileSync(path, JSON.stringify(report, null, 2));
 }

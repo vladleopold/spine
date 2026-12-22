@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveRenderSelection, writeRenderVerification } from './lib/render-selection.mjs';
+import { resolveRenderSelection, resolveBlockedAnimation, writeRenderVerification } from './lib/render-selection.mjs';
 import { runtimeVersionOverrideForSpineSkeleton, runtimeMinorForSpineSkeleton, spinePlayerSourceBlocker } from './lib/spine-player-source-support.mjs';
 import { resolveLocalSpinePlayerAssets } from './lib/spine-player-runtime-assets.mjs';
 
@@ -28,6 +28,12 @@ test('indexed default is used only when no explicit animation was supplied', () 
   assert.equal(resolveRenderSelection({ animation: 'run' }, { defaultAnimation: 'walk' }).animation, 'run');
 });
 
+test('blocked auto-selection resolves against the indexed default, not the auto sentinel', () => {
+  assert.equal(resolveBlockedAnimation('__SPINE_AUTO__', { defaultAnimation: 'walk' }), 'walk');
+  assert.equal(resolveBlockedAnimation('run', { defaultAnimation: 'walk' }), 'run');
+  assert.equal(resolveBlockedAnimation('__SPINE_AUTO__', {}), '');
+});
+
 
 test('blocked status is written as a diagnostic artifact before the workflow exits non-successfully', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-render-report-'));
@@ -48,6 +54,9 @@ test('blocked status is written as a diagnostic artifact before the workflow exi
     const prepareRender = fs.readFileSync(new URL('./prepare-render.mjs', import.meta.url), 'utf8');
     assert.match(renderWork, /if\(selection\.status==='blocked'\)\s*\{\s*writeReport\(\);[\s\S]*?process\.exit\(1\);\s*\}/);
     assert.match(renderWork, /::add-mask::/);
+    assert.match(renderWork, /const expectedDefaultAnimation\s*=\s*String\(found\.entry\.defaultAnimation\s*\|\|\s*''\)/);
+    assert.match(renderWork, /record\.defaultAnimation\s*!==\s*expectedDefaultAnimation/);
+    assert.match(renderWork, /record\.previewBlockedAnimation\s*=\s*blockedAnimation/);
     assert.match(prepareRender, /::add-mask::/);
     assert.doesNotMatch(renderWork, /report\.(?:uploadId|animation|error)|console\.error\(error\)/,
       'public logs and artifacts must not expose private IDs, animation names, or raw renderer errors');

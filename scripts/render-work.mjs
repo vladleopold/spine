@@ -7,7 +7,7 @@ import {entryForUpload} from './resolve-library.mjs';
 import {previewSourceFingerprint} from './repair-manifest-guard.mjs';
 import {missingAnimationPreviewMetadata} from './lib/spine-export-entry.mjs';
 import {acceptPreviewRender} from './lib/preview-ready-state.mjs';
-import {resolveRenderSelection,writeRenderVerification} from './lib/render-selection.mjs';
+import {resolveRenderSelection,resolveBlockedAnimation,writeRenderVerification} from './lib/render-selection.mjs';
 import {parseGameCamera} from './lib/game-camera.mjs';
 const event=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
 const config=process.env.GITHUB_EVENT_NAME==='push'?JSON.parse(fs.readFileSync('scripts/render-check.json','utf8')):(event.client_payload||event.inputs||{});
@@ -112,7 +112,9 @@ function staleRenderError(message){
 async function markBlockedRender(status,distinctError){
  const expectedFingerprint=previewSourceFingerprint(found.entry);
  const expectedSkin=String(found.entry.defaultSkin||found.entry.skin||'');
+ const expectedDefaultAnimation=String(found.entry.defaultAnimation||'');
  const animation=selection.animation;
+ const blockedAnimation=resolveBlockedAnimation(animation,found.entry);
  const message={
   'blocked-static-animation':'Selected default animation has no changing frames; choose an animated track before rendering',
   'blocked-invisible-default-skin':'Source-default skin produces no visible Spine pixels; choose an explicit skin before rendering',
@@ -129,13 +131,13 @@ async function markBlockedRender(status,distinctError){
   const indexPosition=index.findIndex(entry=>entry?.id===id);
   if(indexPosition<0)throw staleRenderError('Upload removed before blocked render status update');
   const record=index[indexPosition];
-  if(record.defaultAnimation!==animation)throw staleRenderError('Default animation changed before blocked render status update');
+  if(record.defaultAnimation!==expectedDefaultAnimation)throw staleRenderError('Default animation changed before blocked render status update');
   const fingerprint=previewSourceFingerprint(record);
   const skin=String(record.defaultSkin||record.skin||'');
   if(fingerprint!==expectedFingerprint||skin!==expectedSkin)throw staleRenderError('Source or skin selection changed before blocked render status update');
   record.webmStatus=status;
   record.previewStatus='blocked';
-  record.previewBlockedAnimation=animation;
+  record.previewBlockedAnimation=blockedAnimation;
   record.previewBlockedSourceFingerprint=fingerprint;
   record.previewBlockedSkin=skin;
   record.previewBlockedDistinctError=distinctError;

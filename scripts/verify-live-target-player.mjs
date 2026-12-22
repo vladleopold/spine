@@ -68,14 +68,39 @@ try {
   const canvas = page.locator('#player canvas').first();
   await canvas.waitFor({ state: 'visible', timeout: 15000 });
   const captureVisibleCanvasFrame = async () => {
-    const dataUrl = await page.evaluate(() => {
-      const activeCanvas = document.querySelector('#player canvas');
-      return activeCanvas && typeof activeCanvas.toDataURL === 'function'
-        ? activeCanvas.toDataURL('image/png')
-        : null;
-    });
+    const dataUrl = await page.evaluate(() => new Promise(resolve => {
+      requestAnimationFrame(() => {
+        try {
+          const activeCanvas = document.querySelector('#player canvas');
+          if (!activeCanvas) return resolve(null);
+          const gl = activeCanvas.getContext('webgl2') || activeCanvas.getContext('webgl');
+          if (!gl) return resolve(null);
+          const width = gl.drawingBufferWidth;
+          const height = gl.drawingBufferHeight;
+          if (!width || !height) return resolve(null);
+          if (typeof gl.finish === 'function') gl.finish();
+          const pixels = new Uint8Array(width * height * 4);
+          gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          const frameCanvas = document.createElement('canvas');
+          frameCanvas.width = width;
+          frameCanvas.height = height;
+          const frameContext = frameCanvas.getContext('2d');
+          if (!frameContext) return resolve(null);
+          const imageData = frameContext.createImageData(width, height);
+          const rowBytes = width * 4;
+          for (let y = 0; y < height; y++) {
+            const sourceOffset = (height - 1 - y) * rowBytes;
+            imageData.data.set(pixels.subarray(sourceOffset, sourceOffset + rowBytes), y * rowBytes);
+          }
+          frameContext.putImageData(imageData, 0, 0);
+          resolve(frameCanvas.toDataURL('image/png'));
+        } catch {
+          resolve(null);
+        }
+      });
+    }));
     assert.ok(typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,'),
-      'live Spine canvas must expose a PNG frame from its preserved WebGL buffer');
+      'live Spine frame must be encoded from the actual WebGL readPixels buffer');
     return Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
   };
   const frameA = await captureVisibleCanvasFrame();
