@@ -27,8 +27,6 @@ on:
       - 'api/github-upload.js'
       - 'src/SpineApp.tsx'
       - 'tests/source-proof-privacy.test.mjs'
-      - 'tests/source-proof-compatibility.test.mjs'
-      - 'tests/fixtures/**'
       - 'api/github-preview.js'
       - 'vercel.json'
       - 'tests/spine-link-upload-contract.test.mjs'
