@@ -1577,19 +1577,28 @@ try {
         window.__setPlayerAnimation(player, name);
       },targetAnimation);
       console.error('CANVAS_FALLBACK_CAPTURE=started');
-      console.error('DETERMINISTIC_CAPTURE_SOURCE=CHROMIUM_COMPOSITOR_SCREENSHOT');
-      const canvasHost=page.locator('#player canvas').first();
-      await canvasHost.waitFor({state:'visible',timeout:10000});
+      console.error('DETERMINISTIC_CAPTURE_SOURCE=SPINE_WEBGL_CANVAS');
+      const canvasReady = await page.evaluate(() => {
+        const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
+        return Boolean(canvas && canvas.width > 0 && canvas.height > 0 &&
+          typeof canvas.toDataURL === 'function');
+      });
+      if (!canvasReady) throw new Error('SPINE_WEBGL_CANVAS_NOT_CAPTUREABLE');
       let visibleFrames=0;
       const frameHashes=new Set();
       for(let frame=0;frame<frameCount;frame++){
         await new Promise(r=>setTimeout(r,Math.max(10,intervalMs)));
-        // Capture the exact browser-composited canvas frame. WebGL readPixels
-        // may expose an empty back buffer even while Chromium displays the
-        // rendered Spine scene, so the PNG written here is the source of truth.
-        const png = await canvasHost.screenshot({ type: 'png', timeout: 15000 });
-        if (!Buffer.isBuffer(png) || png.length < 100)
-          throw new Error('CHROMIUM_COMPOSITOR_SCREENSHOT_EMPTY');
+        // Read the same preserved WebGL drawing buffer that passed __framePeak.
+        // Element screenshots can be blank while readPixels confirms visible
+        // pixels; toDataURL avoids switching to a second compositor surface.
+        const pngDataUrl = await page.evaluate(() => {
+          const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
+          return canvas ? canvas.toDataURL('image/png') : null;
+        });
+        if (typeof pngDataUrl !== 'string' || !pngDataUrl.startsWith('data:image/png;base64,'))
+          throw new Error('SPINE_WEBGL_CANVAS_PNG_UNAVAILABLE');
+        const png = Buffer.from(pngDataUrl.slice('data:image/png;base64,'.length), 'base64');
+        if (png.length < 100) throw new Error('SPINE_WEBGL_CANVAS_PNG_EMPTY');
         const rgb = execFileSync('ffmpeg', [
           '-v', 'error', '-f', 'image2pipe', '-i', 'pipe:0',
           '-vf', 'scale=64:64', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1',
