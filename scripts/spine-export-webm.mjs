@@ -43,7 +43,7 @@ const args = {
   branch: 'main',
   githubToken: '',
   sanitizeSkel: false,
-  fps: 30,
+  fps: 60,
   alpha: false,
   allowVisibleTrackFallback: false,
 };
@@ -1589,9 +1589,8 @@ try {
       for(let frame=0;frame<frameCount;frame++){
         await new Promise(r=>setTimeout(r,Math.max(10,intervalMs)));
         // Read the same preserved WebGL drawing buffer that passed __framePeak.
-        // Element screenshots were blank on the real Spine 4.1.11 project even
-        // though readPixels measured visible pixels (peak 239) and all atlas
-        // textures were loaded. toDataURL avoids a second compositor surface.
+        // Element screenshots can be blank while readPixels confirms visible
+        // pixels; toDataURL avoids switching to a second compositor surface.
         const pngDataUrl = await page.evaluate(() => {
           const canvas = typeof window.__captureCanvas === 'function' ? window.__captureCanvas() : null;
           return canvas ? canvas.toDataURL('image/png') : null;
