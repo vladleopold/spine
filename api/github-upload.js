@@ -3,6 +3,7 @@ const defaultRepo = 'spine';
 const defaultBranch = 'main';
 const defaultBasePath = 'library';
 import { createHash } from 'node:crypto';
+import { sourceProofHashFor } from '../lib/source-proof-hashes.mjs';
 import { dataScienceSchema, inferDataScienceMetadata } from '../lib/spine-data-science.js';
 import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricIds } from '../lib/spine-metrics.js';
 import { appendAssetVersion, assetVersionForEntry, assetVersionForWebm } from '../lib/asset-version.js';
@@ -143,31 +144,6 @@ function safeHttpAsset(value = '') {
   return /^https?:\/\/[^\s"'<>]+$/i.test(url) ? url : '';
 }
 
-function sourceProofHashFor(sourceProof) {
-  if (!sourceProof || typeof sourceProof !== 'object') return '';
-  const provided = sanitizeSha256(sourceProof.proofHash);
-  const payload = JSON.parse(JSON.stringify(sourceProof));
-  delete payload.proofHash;
-  if (payload.blockchain && typeof payload.blockchain === 'object') {
-    payload.blockchain.recommendedAnchorPayload = '';
-  }
-  const calculated = sha256Hex(canonicalJson(payload));
-  if (provided && calculated !== provided) throw new Error('Source proof hash mismatch');
-  return provided || calculated;
-}
-
-
-function blockchainAnchorHashFor(anchor) {
-  if (!anchor || typeof anchor !== 'object') return '';
-  const provided = sanitizeSha256(anchor.anchorHash);
-  const payload = JSON.parse(JSON.stringify(anchor));
-  delete payload.anchorHash;
-  delete payload.recommendedAnchorPayload;
-  delete payload.blockchain;
-  const calculated = sha256Hex(canonicalJson(payload));
-  if (provided && calculated !== provided) throw new Error('Blockchain anchor hash mismatch');
-  return provided || calculated;
-}
 
 function normalizeUploadedProofFiles(value = []) {
   const files = Array.isArray(value) ? value : [];
@@ -1719,4 +1695,3 @@ export default async function handler(request, response) {
     return response.status(statusCode).json({ error: message });
   }
 }
-export { sourceProofHashFor, blockchainAnchorHashFor };
