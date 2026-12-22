@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { buildLibrary01PreviewIndex } from './build-library01-preview-index.mjs';
 import {
   redactSourceProof,
   redactBlockchainAnchor,
@@ -16,7 +17,7 @@ function trackedFiles() {
   // output to the JSON artifacts this migration is allowed to touch.
   const result = execFileSync(
     'git',
-    ['ls-files', '-z', '--', ':(glob)**/source-proof.json', ':(glob)**/blockchain-anchor.json', ':(glob)**/index.json', ':(glob)**/preview-index/*.json', 'index.json'],
+    ['ls-files', '-z', '--', ':(glob)**/source-proof.json', ':(glob)**/blockchain-anchor.json', ':(glob)**/index.json', 'index.json'],
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
   );
   return result.split('\0').filter(Boolean);
@@ -32,13 +33,7 @@ function readJson(file) {
 
 function writeJson(file, value) {
   if (CHECK_ONLY) return;
-  const normalizedPath = file.split(path.sep).join('/');
-  const isPreviewIndexFile = normalizedPath.includes('/preview-index/') && normalizedPath.endsWith('.json');
-  const isPreviewIndexManifest = isPreviewIndexFile && path.basename(file).toLowerCase() === 'manifest.json';
-  const serialized = isPreviewIndexFile && !isPreviewIndexManifest
-    ? JSON.stringify(value)
-    : JSON.stringify(value, null, 2) + '\n';
-  fs.writeFileSync(path.join(ROOT, file), serialized);
+  fs.writeFileSync(path.join(ROOT, file), JSON.stringify(value, null, 2) + '\n');
 }
 
 const files = trackedFiles();
@@ -92,6 +87,10 @@ for (const file of indexFiles) {
   }
 }
 
+const previewIndexChanges = fs.existsSync(path.join(ROOT, 'library_01', 'index.json'))
+  ? synchronizePreviewIndex(readJson('library_01/index.json'))
+  : 0;
+
 const summary = {
   trackedSourceProofFiles: proofFiles.length,
   trackedBlockchainAnchorFiles: anchorFiles.length,
@@ -99,6 +98,7 @@ const summary = {
   redactedProofFiles: redactedProofs,
   redactedAnchorFiles: redactedAnchors,
   redactedIndexFiles: redactedIndexes,
+  synchronizedPreviewIndexFiles: previewIndexChanges,
   checkOnly: CHECK_ONLY,
 };
 process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
