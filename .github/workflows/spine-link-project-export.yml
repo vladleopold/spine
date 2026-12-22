@@ -22,6 +22,9 @@ on:
       - 'tests/github-api-retry.test.mjs'
       - 'tests/github-public-storage-read.test.mjs'
       - 'api/github-upload.js'
+      - 'lib/owner-index-audit.mjs'
+      - 'scripts/owner-index-audit.mjs'
+      - 'tests/owner-index-audit.test.mjs'
       - 'api/github-preview.js'
       - 'vercel.json'
       - 'tests/spine-link-upload-contract.test.mjs'
@@ -50,6 +53,9 @@ on:
       - 'tests/github-api-retry.test.mjs'
       - 'tests/github-public-storage-read.test.mjs'
       - 'api/github-upload.js'
+      - 'lib/owner-index-audit.mjs'
+      - 'scripts/owner-index-audit.mjs'
+      - 'tests/owner-index-audit.test.mjs'
       - 'tests/spine-link-upload-contract.test.mjs'
       - 'tests/spine-link-project-cloud-export.test.mjs'
       - 'tests/helpers/mock-github-storage-api.mjs'
@@ -82,6 +88,7 @@ jobs:
             /scripts/
             /tests/
             /lib/github-actions-oidc.js
+            /lib/owner-index-audit.mjs
             /workers/spine-license-relay/worker.js
             /api/github-upload.js
             /api/github-preview.js
@@ -104,7 +111,7 @@ jobs:
           node --check lib/github-actions-oidc.js
           node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
+          node --test tests/owner-index-audit.test.mjs scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
 
   licensed_export:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'spine-project-export'
