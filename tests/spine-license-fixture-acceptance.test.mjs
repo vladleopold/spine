@@ -57,7 +57,7 @@ test('rejects a packed texture page with an invalid image signature', () => {
     fs.writeFileSync(path.join(root, 'skeleton.json'), JSON.stringify({
       skeleton: { spine: '4.3.26' }, animations: { idle: {} },
     }));
-    fs.writeFileSync(path.join(root, 'skeleton.atlas'), 'page.png\\nsize: 1,1\\n');
+    fs.writeFileSync(path.join(root, 'skeleton.atlas'), 'page.png\nsize: 1,1\n');
     fs.writeFileSync(path.join(root, 'page.png'), Buffer.from('not-a-png'));
     assert.throws(() => validateSpineExport(root), /invalid image signature/i);
   } finally {
@@ -78,5 +78,5 @@ test('workflow exposes a separate repository-dispatch fixture route without prod
   assert.match(job, /25f3ffa397a126df957a0b50b5648f6f50831a41/);
   assert.ok(job.includes('git ls-tree -r --name-only FETCH_HEAD -- examples/spineboy/images'));
   assert.match(job, /PNG_BASE64=/);
-  assert.doesNotMatch(job, /git clone --depth 1 --branch 4\\.3/);
+  assert.doesNotMatch(job, /git clone --depth 1 --branch 4\.3/);
 });
