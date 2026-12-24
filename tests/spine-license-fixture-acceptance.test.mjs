@@ -58,5 +58,5 @@ test('workflow exposes a separate repository-dispatch fixture route without prod
   assert.match(job, /contents:\s*read/);
   assert.doesNotMatch(job, /contents:\s*write|SPINE_UPLOAD_PATH|spine-link-project-cloud-export/);
   assert.match(job, /spine-license-fixture-acceptance\.mjs/);
-  assert.match(job, /Spine Editor deactivation/);
+  assert.match(job, /Deactivate licensed Spine Editor/);
 });
