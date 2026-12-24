@@ -275,14 +275,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch 4.3 https://github.com/EsotericSoftware/spine-runtimes.git "$RUNNER_TEMP/spine-runtimes"
-          FIXTURE="$RUNNER_TEMP/spine-runtimes/examples/spineboy"
+          SOURCE="$RUNNER_TEMP/spine-runtimes"
+          mkdir -p "$SOURCE"
+          git -C "$SOURCE" init -q
+          git -C "$SOURCE" remote add origin https://github.com/EsotericSoftware/spine-runtimes.git
+          git -C "$SOURCE" fetch --quiet --depth 1 --filter=blob:none origin 25f3ffa397a126df957a0b50b5648f6f50831a41
+          git -C "$SOURCE" sparse-checkout init --no-cone
+          printf '/examples/spineboy/spineboy-ess.spine\n' > "$SOURCE/.git/info/sparse-checkout"
+          git -C "$SOURCE" checkout --quiet FETCH_HEAD
+          FIXTURE="$SOURCE/examples/spineboy"
           test -s "$FIXTURE/spineboy-ess.spine"
-          test -d "$FIXTURE/images"
-          image_count="$(find "$FIXTURE/images" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | wc -l)"
+          mkdir -p "$FIXTURE/images"
+          # The upstream Spineboy project file is public domain, but its artwork
+          # is explicitly non-commercial. Generate local placeholder pixels
+          # instead of downloading or using those restricted image assets.
+          PNG_BASE64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/b7sAAAAASUVORK5CYII='
+          image_count=0
+          while IFS= read -r image_path; do
+            filename="${image_path##*/}"
+            case "$filename" in
+              *.png) printf '%s' "$PNG_BASE64" | base64 --decode > "$FIXTURE/images/$filename" ;;
+              *) echo "Unsupported Spineboy fixture image extension: $filename" >&2; exit 1 ;;
+            esac
+            image_count=$((image_count + 1))
+          done < <(git -C "$SOURCE" ls-tree -r --name-only FETCH_HEAD -- examples/spineboy/images)
           test "$image_count" -ge 30
           echo "SPINE_FIXTURE_DIR=$FIXTURE" >> "$GITHUB_ENV"
-          echo "Official Spineboy fixture ready: $image_count image files."
+          echo "Public-domain Spineboy project with $image_count locally generated placeholder textures ready."
 
       - name: Obtain license through exact-workflow OIDC relay
         id: credentials
