@@ -14,6 +14,20 @@ function walkFiles(root, relative = '') {
   });
 }
 
+
+function assertTextureSignature(filePath, relativePath) {
+  const bytes = fs.readFileSync(filePath);
+  const png = bytes.length >= 8 &&
+    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const webp = bytes.length >= 12 &&
+    bytes.toString('ascii', 0, 4) === 'RIFF' &&
+    bytes.toString('ascii', 8, 12) === 'WEBP';
+  if (!png && !jpeg && !webp) {
+    throw new Error('Spine atlas texture page has an invalid image signature: ' + relativePath);
+  }
+}
+
 export function validateSpineExport(outputDir) {
   const root = path.resolve(outputDir);
   if (!fs.statSync(root).isDirectory()) throw new Error('Spine export output is not a directory');
@@ -51,6 +65,7 @@ export function validateSpineExport(outputDir) {
       }
       const expected = path.posix.join(path.posix.dirname(atlasFile), page);
       if (!files.includes(expected)) throw new Error('Spine atlas texture page is missing: ' + page);
+      assertTextureSignature(path.join(root, expected), expected);
       texturePages.add(expected);
     }
   }
