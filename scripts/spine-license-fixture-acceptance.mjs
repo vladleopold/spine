@@ -71,7 +71,7 @@ export function validateSpineExport(outputDir) {
 }
 
 async function main() {
-  const workspace = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd());
+  const workspace = path.resolve(process.env.RUNNER_TEMP || process.env.GITHUB_WORKSPACE || process.cwd());
   const fixtureDir = path.resolve(process.env.SPINE_FIXTURE_DIR || path.join(workspace, 'official/examples/spineboy'));
   const cli = String(process.env.SPINE_CLI || '');
   const license = String(process.env.SPINE_LICENSE || '');
