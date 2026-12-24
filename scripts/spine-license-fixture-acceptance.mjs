@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runLicensedSpineExport } from './spine-editor-export.mjs';
 
 function walkFiles(root, relative = '') {
@@ -45,7 +46,7 @@ export function validateSpineExport(outputDir) {
     const atlas = fs.readFileSync(path.join(root, atlasFile), 'utf8');
     for (const match of atlas.matchAll(/^\s*([^\r\n]+\.(?:png|jpe?g|webp))\s*$/gim)) {
       const page = match[1].trim();
-      if (page.includes('/') || page.includes('\\\\') || page === '.' || page === '..') {
+      if (page.includes('/') || page.includes(String.fromCharCode(92)) || page === '.' || page === '..') {
         throw new Error('Spine atlas contains an unsafe texture page path');
       }
       const expected = path.posix.join(path.posix.dirname(atlasFile), page);
@@ -94,7 +95,9 @@ async function main() {
   console.log(JSON.stringify(report));
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : 'Licensed Spine fixture acceptance failed');
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : 'Licensed Spine fixture acceptance failed');
+    process.exitCode = 1;
+  });
+}
