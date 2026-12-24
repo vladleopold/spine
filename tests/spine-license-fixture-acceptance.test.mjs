@@ -13,7 +13,7 @@ test('accepts a real 4.3 skeleton, atlas and packed texture page', () => {
       animations: { run: {}, idle: {} },
     }));
     fs.writeFileSync(path.join(root, 'spineboy.atlas'), 'page.png\nsize: 64,64\nformat: RGBA8888\nfilter: Linear,Linear\nrepeat: none\n');
-    fs.writeFileSync(path.join(root, 'page.png'), Buffer.from([137,80,78,71]));
+    fs.writeFileSync(path.join(root, 'page.png'), Buffer.from([137,80,78,71,13,10,26,10]));
     const report = validateSpineExport(root);
     assert.equal(report.spineVersion, '4.3.26');
     assert.deepEqual(report.animations, ['run', 'idle']);
@@ -45,6 +45,21 @@ test('rejects exports without animation data or packed texture pages', () => {
     }));
     fs.writeFileSync(path.join(root, 'skeleton.atlas'), 'page.png\nsize: 1,1\n');
     assert.throws(() => validateSpineExport(root), /animation/i);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('rejects a packed texture page with an invalid image signature', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-fixture-invalid-texture-'));
+  try {
+    fs.writeFileSync(path.join(root, 'skeleton.json'), JSON.stringify({
+      skeleton: { spine: '4.3.26' }, animations: { idle: {} },
+    }));
+    fs.writeFileSync(path.join(root, 'skeleton.atlas'), 'page.png\\nsize: 1,1\\n');
+    fs.writeFileSync(path.join(root, 'page.png'), Buffer.from('not-a-png'));
+    assert.throws(() => validateSpineExport(root), /invalid image signature/i);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
