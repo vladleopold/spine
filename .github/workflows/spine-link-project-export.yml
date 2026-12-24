@@ -289,7 +289,7 @@ jobs:
           # The upstream Spineboy project file is public domain, but its artwork
           # is explicitly non-commercial. Generate local placeholder pixels
           # instead of downloading or using those restricted image assets.
-          PNG_BASE64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/b7sAAAAASUVORK5CYII='
+          PNG_BASE64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='
           image_count=0
           while IFS= read -r image_path; do
             filename="${image_path##*/}"
