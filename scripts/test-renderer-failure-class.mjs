@@ -261,7 +261,7 @@ const alphaFailureDetails = safeRenderFailureDetails({
 });
 assert.deepEqual(alphaFailureDetails, {
   stage: "alpha-preview-render",
-  failureClass: "PLAYER_INITIALIZATION_TIMEOUT",
+  failureClass: "RENDER_TIMEOUT",
   exitCode: 1,
   signal: null,
   timedOut: false,
