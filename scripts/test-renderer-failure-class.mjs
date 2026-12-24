@@ -257,7 +257,7 @@ const alphaFailureDetails = safeRenderFailureDetails({
     signal: null,
     stderr: "Error: Timed out waiting for player ready at /private/project/secret.spine",
   }),
-  log: "Skeleton: /private/project/secret.spine (v4.3.26)\\nCapture with skin (default) failed: Timed out waiting for player ready",
+  log: "Skeleton: /private/project/secret.spine (v4.3.26)\nCapture with skin (default) failed: Timed out waiting for player ready",
 });
 assert.deepEqual(alphaFailureDetails, {
   stage: "alpha-preview-render",
@@ -266,7 +266,9 @@ assert.deepEqual(alphaFailureDetails, {
   signal: null,
   timedOut: false,
 });
-assert.doesNotMatch(JSON.stringify(alphaFailureDetails), /secret\\.spine|private\\/project|Timed out waiting/);
+assert.equal(JSON.stringify(alphaFailureDetails).includes("secret.spine"), false);
+assert.equal(JSON.stringify(alphaFailureDetails).includes("private/project"), false);
+assert.equal(JSON.stringify(alphaFailureDetails).includes("Timed out waiting"), false);
 
 const unknownFailureDetails = safeRenderFailureDetails({
   stage: "alpha-media-encode",
@@ -274,14 +276,13 @@ const unknownFailureDetails = safeRenderFailureDetails({
 });
 assert.equal(unknownFailureDetails.failureClass, "COMMAND_EXIT_NONZERO");
 assert.equal(unknownFailureDetails.stage, "alpha-media-encode");
-assert.doesNotMatch(JSON.stringify(unknownFailureDetails), /private path/);
+assert.equal(JSON.stringify(unknownFailureDetails).includes("private path"), false);
 console.log("PASS safe render failure report retains stage and stable error class without source paths");
 
 const renderWorkSource = fs.readFileSync(new URL("./render-work.mjs", import.meta.url), "utf8");
-assert.match(renderWorkSource, /currentStage='alpha-preview-render';\\s*runCaptured\\('node'/,
-  "the transparent preview render must capture stdout/stderr so failures can be classified");
-assert.match(renderWorkSource, /safeRenderFailureDetails\\(\\{stage:currentStage,error,log:error\\?\\.renderOutput\\|\\|error\\?\\.stderr\\|\\|''\\}\\)/,
-  "the final report must store only sanitized failure metadata");
-assert.match(renderWorkSource, /report\\.failureStage=details\\.stage/);
-assert.match(renderWorkSource, /report\\.failureClass=details\\.failureClass/);
+assert.ok(renderWorkSource.includes("currentStage='alpha-preview-render';"));
+assert.ok(renderWorkSource.includes("runCaptured('node',['scripts/spine-export-webm.mjs'"));
+assert.ok(renderWorkSource.includes("safeRenderFailureDetails({stage:currentStage,error,log:error?.renderOutput||error?.stderr||''})"));
+assert.ok(renderWorkSource.includes("report.failureStage=details.stage"));
+assert.ok(renderWorkSource.includes("report.failureClass=details.failureClass"));
 console.log("PASS alpha render command captures diagnostic output and writes safe stage metadata");
