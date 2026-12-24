@@ -53,7 +53,8 @@ test('rejects exports without animation data or packed texture pages', () => {
 test('workflow exposes a separate repository-dispatch fixture route without production writes', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/spine-link-project-export.yml', import.meta.url), 'utf8');
   assert.match(workflow, /spine-license-fixture-acceptance/);
-  const job = workflow.split('  licensed_fixture_acceptance:')[1]?.split('\n  [a-z_]+:')[0] || '';
+  const match = workflow.match(/  licensed_fixture_acceptance:([\s\S]*?)(?=\n  [a-z_]+:|$)/);
+  const job = match?.[1] || '';
   assert.match(job, /id-token:\s*write/);
   assert.match(job, /contents:\s*read/);
   assert.doesNotMatch(job, /contents:\s*write|SPINE_UPLOAD_PATH|spine-link-project-cloud-export/);
