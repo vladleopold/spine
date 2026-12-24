@@ -76,7 +76,7 @@ test('workflow exposes a separate repository-dispatch fixture route without prod
   assert.match(job, /spine-license-fixture-acceptance\.mjs/);
   assert.match(job, /Deactivate licensed Spine Editor/);
   assert.match(job, /25f3ffa397a126df957a0b50b5648f6f50831a41/);
-  assert.match(job, /git ls-tree -r --name-only FETCH_HEAD -- examples\\/spineboy\\/images/);
+  assert.ok(job.includes('git ls-tree -r --name-only FETCH_HEAD -- examples/spineboy/images'));
   assert.match(job, /PNG_BASE64=/);
   assert.doesNotMatch(job, /git clone --depth 1 --branch 4\\.3/);
 });
