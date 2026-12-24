@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { classifyFfmpegFailure, classifyRendererError, summarizeRendererLog, readRendererLogSample, sanitizeRuntimeDiagnostics, readRendererLogExcerpt } from "./renderer-failure-class.mjs";
+import { classifyFfmpegFailure, classifyRendererError, summarizeRendererLog, readRendererLogSample, sanitizeRuntimeDiagnostics, readRendererLogExcerpt, safeRenderFailureDetails } from "./renderer-failure-class.mjs";
 
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libwebp'"), "FFMPEG_WEBP_ENCODER_UNAVAILABLE");
 assert.equal(classifyFfmpegFailure("Unknown encoder 'libvpx-vp9'"), "FFMPEG_VP9_ENCODER_UNAVAILABLE");
@@ -249,3 +249,30 @@ console.log("PASS renderer stage diagnostics distinguish player-ready from invis
   }
 }
 
+
+const alphaFailureDetails = safeRenderFailureDetails({
+  stage: "alpha-preview-render",
+  error: Object.assign(new Error("Command failed: /private/project/secret.spine"), {
+    status: 1,
+    signal: null,
+    stderr: "Error: Timed out waiting for player ready at /private/project/secret.spine",
+  }),
+  log: "Skeleton: /private/project/secret.spine (v4.3.26)\\nCapture with skin (default) failed: Timed out waiting for player ready",
+});
+assert.deepEqual(alphaFailureDetails, {
+  stage: "alpha-preview-render",
+  failureClass: "PLAYER_INITIALIZATION_TIMEOUT",
+  exitCode: 1,
+  signal: null,
+  timedOut: false,
+});
+assert.doesNotMatch(JSON.stringify(alphaFailureDetails), /secret\\.spine|private\\/project|Timed out waiting/);
+
+const unknownFailureDetails = safeRenderFailureDetails({
+  stage: "alpha-media-encode",
+  error: Object.assign(new Error("private path"), { status: 1 }),
+});
+assert.equal(unknownFailureDetails.failureClass, "COMMAND_EXIT_NONZERO");
+assert.equal(unknownFailureDetails.stage, "alpha-media-encode");
+assert.doesNotMatch(JSON.stringify(unknownFailureDetails), /private path/);
+console.log("PASS safe render failure report retains stage and stable error class without source paths");
