@@ -256,9 +256,12 @@ const meta=JSON.parse(fs.readFileSync(base+'.json','utf8'));
 report.status='rendering';
 report.code=null;
 function probe(file){
- const data=JSON.parse(capture('ffprobe',['-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,nb_read_frames,codec_name,pix_fmt:format=duration','-of','json',file]));
- const s=data.streams[0];if(!s?.width||!Number(s.nb_read_frames))throw Error('Empty render: '+file);
- report.formats.push({file:path.basename(file),...s,duration:Number(data.format?.duration)});return s;
+ const data=JSON.parse(capture('ffprobe',['-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,nb_read_frames,avg_frame_rate,codec_name,pix_fmt:format=duration','-of','json',file]));
+ const s=data.streams[0];
+ const [rateNumerator,rateDenominator]=String(s?.avg_frame_rate||'0/1').split('/').map(Number);
+ const fps=rateDenominator>0?rateNumerator/rateDenominator:0;
+ if(!s?.width||!Number(s.nb_read_frames)||fps<59.5)throw Error('Empty render or preview below 60fps ('+fps+'): '+file);
+ report.formats.push({file:path.basename(file),...s,fps,duration:Number(data.format?.duration)});return s;
 }
 const pending=[];
 const add=(src,dst)=>{if(!fs.existsSync(src)||fs.statSync(src).size===0)throw Error('Missing output '+src);pending.push({src,dst});};
@@ -298,13 +301,13 @@ async function publish(update){
  }
 }
 const url=file=>`${origin}/assets/${workPath}/${file}`;
-await publish({webmStatus:'ready',webmError:null,webmPreview:url('preview.webm'),webmPreviewMedium:url('preview-medium.webm'),webmPreviewLow:url('preview-low.webm'),webmPreviewPath:`${workPath}/preview.webm`,webpPoster:url('preview.webp'),webpPosterMedium:url('preview-medium.webp'),webpPosterLow:url('preview-low.webp'),previewWidth:meta.width,previewHeight:meta.height,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount,qualityWidths:meta.qualityWidths,defaultAnimation:meta.animation,previewAnimation:meta.animation,animations:meta.animations,skeleton:meta.skeleton,atlas:meta.atlas,textures:meta.textures,webmGeneratedAt:new Date().toISOString()});
+await publish({webmStatus:'ready',webmError:null,webmPreview:url('preview.webm'),webmPreviewMedium:url('preview-medium.webm'),webmPreviewLow:url('preview-low.webm'),webmPreviewPath:`${workPath}/preview.webm`,webpPoster:url('preview.webp'),webpPosterMedium:url('preview-medium.webp'),webpPosterLow:url('preview-low.webp'),previewWidth:meta.width,previewHeight:meta.height,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount,previewFps:meta.previewFps,qualityWidths:meta.qualityWidths,defaultAnimation:meta.animation,previewAnimation:meta.animation,animations:meta.animations,skeleton:meta.skeleton,atlas:meta.atlas,textures:meta.textures,webmGeneratedAt:new Date().toISOString()});
 // Verify every Download format and size on the requested animation. Remaining
 // animations are handled by the existing full-export workflow after this run.
 run('node',['scripts/spine-export-webm.mjs',...flags.filter(f=>!f.startsWith('--output=')),'--alpha',`--output=${path.join(temp,'alpha.webm')}`]);
 const anim=meta.animation;
 const safe=anim.replace(/[^a-zA-Z0-9_-]/g,'_');
-const downloads={...(found.entry.allAnimationPreviews?.[anim]||{}),qualityWidths:meta.qualityWidths,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount};
+const downloads={...(found.entry.allAnimationPreviews?.[anim]||{}),qualityWidths:meta.qualityWidths,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount,previewFps:meta.previewFps};
 for(const [suffix,cap]of [['',''],['-medium','Medium'],['-low','Low']]){
  const opaque=path.join(temp,`preview${suffix}.webm`),alpha=path.join(temp,`alpha${suffix}.webm`);
  probe(alpha);
