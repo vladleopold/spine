@@ -149,12 +149,16 @@ jobs:
             probe="$RUNNER_TEMP/private-probe${suffix}.json"
             test -s "$video" && test -s "$poster"
             ffprobe -v error -count_frames -select_streams v:0 \
-              -show_entries stream=width,height,nb_read_frames \
+              -show_entries stream=width,height,nb_read_frames,avg_frame_rate \
               -of json "$video" > "$probe"
             node -e '
               const p=require(process.argv[1]);const s=p.streams?.[0]||{};
+              const [n,d]=String(s.avg_frame_rate||"0/1").split("/").map(Number);
+              const fps=d>0?n/d:0;
               if(!(s.width>0&&s.height>0&&Number(s.nb_read_frames)>=8))
                 throw Error("Incomplete actual animation video");
+              if(!(fps>=59.5))
+                throw Error("Actual preview is below 60fps: "+fps);
             ' "$probe"
             node scripts/verify-preview-motion.mjs "$video" > "$RUNNER_TEMP/motion${suffix}.log" 2>&1
             node scripts/verify-poster-first-frame.mjs "$video" "$poster" > "$RUNNER_TEMP/poster${suffix}.log" 2>&1
