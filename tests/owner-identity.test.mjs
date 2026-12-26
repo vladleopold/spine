@@ -44,10 +44,21 @@ test('allows verified email to retain access to legacy entries without a subject
   ), true);
 });
 
-test('does not let email override an existing subject mapping', () => {
-  assert.equal(canEditLegacyEntry(
-    { ownerGoogleSub: 'original-sub', ownerEmail: 'owner@example.com' },
+test('does not let email override an existing private subject mapping', () => {
+  assert.equal(ownerMatchesGoogleSubject(
+    { ownerGoogleSub: 'original-sub' },
     { sub: 'attacker-sub', email: 'owner@example.com', email_verified: true },
+  ), false);
+});
+
+test('legacy public rows do not use ownerGoogleSub as an authorization source', () => {
+  assert.equal(canEditLegacyEntry(
+    { ownerGoogleSub: 'victim-sub', ownerEmail: 'victim@example.com' },
+    { sub: 'attacker-sub', email: 'victim@example.com', email_verified: true },
+  ), true);
+  assert.equal(canEditLegacyEntry(
+    { ownerGoogleSub: 'victim-sub', ownerEmail: 'victim@example.com' },
+    { sub: 'victim-sub', email: 'other@example.com', email_verified: true },
   ), false);
 });
 
@@ -90,4 +101,12 @@ test('update-index checks ownership before replacing an existing library entry',
   assert.ok(start >= 0 && end > start, 'update-index action must exist');
   const action = api.slice(start, end);
   assert.match(action, /if\\s*\\(existingEntry\\s*&&\\s*!canEditEntry\\(existingEntry,\\s*googlePayload\\)\\)/);
+});
+
+test('public API serialization strips Google subject identifiers', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  const start = api.indexOf('function publicLibraryEntry(');
+  const end = api.indexOf('function publicLibraryEntries(', start);
+  assert.ok(start >= 0 && end > start, 'public library serializer must exist');
+  assert.match(api.slice(start, end), /delete\\s+next\\.ownerGoogleSub/);
 });
