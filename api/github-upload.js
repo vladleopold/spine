@@ -1145,6 +1145,9 @@ export default async function handler(request, response) {
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
       const existingEntry = currentEntries.find((c) => c.id === entry.id);
+      if (existingEntry && !canEditEntry(existingEntry, googlePayload)) {
+        throw unauthorized('Only the verified owner can update this library entry', 403);
+      }
       const nextEntry = {
         ...entry,
         ...(googlePayload?.email ? { ownerEmail: googlePayload.email } : {}),
@@ -1172,7 +1175,7 @@ export default async function handler(request, response) {
 
 
     if (action === 'update-note') {
-      if (!googlePayload?.email) throw unauthorized('Sign in with Google before deleting library entries');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before editing library notes');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid note payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
@@ -1192,7 +1195,7 @@ export default async function handler(request, response) {
     }
 
     if (action === 'update-entry-visibility') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before changing entry visibility');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid visibility payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
@@ -1212,7 +1215,7 @@ export default async function handler(request, response) {
     }
 
     if (action === 'update-library-order') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before changing library order');
       const entryId = String(body?.entryId || '').trim();
       const direction = String(body?.direction || '').trim().toLowerCase();
       if (!entryId || !['up', 'down'].includes(direction)) return response.status(400).json({ error: 'Invalid order payload' });
@@ -1344,7 +1347,7 @@ export default async function handler(request, response) {
     }
 
     if (action === 'delete-entry') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before deleting library entries');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid delete payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
