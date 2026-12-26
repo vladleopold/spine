@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ownerMatchesGoogleSubject } from '../lib/owner-identity.mjs';
+import { ownerMatchesGoogleSubject, canEditLegacyEntry } from '../lib/owner-identity.mjs';
 
 test('matches an entry only by a verified Google subject', () => {
   assert.equal(ownerMatchesGoogleSubject(
@@ -34,5 +34,44 @@ test('does not mutate the owner record or verified identity', () => {
   const identity = { sub: 'google-sub-123', email: 'owner@example.com' };
   const before = JSON.stringify({ entry, identity });
   ownerMatchesGoogleSubject(entry, identity);
+  assert.equal(JSON.stringify({ entry, identity }), before);
+});
+
+test('allows verified email to retain access to legacy entries without a subject mapping', () => {
+  assert.equal(canEditLegacyEntry(
+    { ownerEmail: 'Owner@example.com' },
+    { sub: 'google-sub-123', email: 'owner@example.com', email_verified: true },
+  ), true);
+});
+
+test('does not let email override an existing subject mapping', () => {
+  assert.equal(canEditLegacyEntry(
+    { ownerGoogleSub: 'original-sub', ownerEmail: 'owner@example.com' },
+    { sub: 'attacker-sub', email: 'owner@example.com', email_verified: true },
+  ), false);
+});
+
+test('does not allow unverified or missing email to claim a legacy entry', () => {
+  for (const identity of [
+    { sub: 'google-sub-123', email: 'owner@example.com', email_verified: false },
+    { sub: 'google-sub-123', email: 'owner@example.com' },
+    { sub: 'google-sub-123', email_verified: true },
+  ]) {
+    assert.equal(canEditLegacyEntry({ ownerEmail: 'owner@example.com' }, identity), false);
+  }
+});
+
+test('does not allow a matching anonymous ID to claim an anonymous-only entry', () => {
+  assert.equal(canEditLegacyEntry(
+    { ownerAnonId: 'anon-shared' },
+    { sub: 'attacker-sub', email: 'attacker@example.com', email_verified: true, anonymousAccount: { id: 'anon-shared' } },
+  ), false);
+});
+
+test('does not mutate legacy entry or verified identity', () => {
+  const entry = { ownerEmail: 'owner@example.com', ownerAnonId: 'anon-a' };
+  const identity = { sub: 'google-sub-123', email: 'owner@example.com', email_verified: true };
+  const before = JSON.stringify({ entry, identity });
+  canEditLegacyEntry(entry, identity);
   assert.equal(JSON.stringify({ entry, identity }), before);
 });
