@@ -392,6 +392,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
 function publicLibraryEntry(origin, entry) {
   if (!entry || typeof entry !== 'object') return entry;
   const next = { ...entry };
+  delete next.ownerGoogleSub;
   const version = assetVersionForEntry(entry);
   next.thumbnail = appendAssetVersion(safeHttpAsset(next.thumbnail), version);
   next.thumbnailPoster =
