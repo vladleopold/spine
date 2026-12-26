@@ -91,7 +91,7 @@ import { readFileSync } from 'node:fs';
 
 test('API ownership checks never accept a caller-supplied anonymous ID', () => {
   const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(api, /anonymousId\\s*&&\\s*ownerAnonId\\s*===\\s*anonymousId/);
+  assert.doesNotMatch(api, /anonymousId\s*&&\s*ownerAnonId\s*===\s*anonymousId/);
 });
 
 test('update-index checks ownership before replacing an existing library entry', () => {
@@ -100,7 +100,7 @@ test('update-index checks ownership before replacing an existing library entry',
   const end = api.indexOf("if (action === 'update-note')", start);
   assert.ok(start >= 0 && end > start, 'update-index action must exist');
   const action = api.slice(start, end);
-  assert.match(action, /if\\s*\\(existingEntry\\s*&&\\s*!canEditEntry\\(existingEntry,\\s*googlePayload\\)\\)/);
+  assert.match(action, /if\s*\(existingEntry\s*&&\s*!canEditEntry\(existingEntry,\s*googlePayload\)\)/);
 });
 
 test('public API serialization strips Google subject identifiers', () => {
@@ -108,15 +108,15 @@ test('public API serialization strips Google subject identifiers', () => {
   const start = api.indexOf('function publicLibraryEntry(');
   const end = api.indexOf('function publicLibraryEntries(', start);
   assert.ok(start >= 0 && end > start, 'public library serializer must exist');
-  assert.match(api.slice(start, end), /delete\\s+next\\.ownerGoogleSub/);
+  assert.match(api.slice(start, end), /delete\s+next\.ownerGoogleSub/);
 });
 
 test('public owner IDs are never accepted from the request body', () => {
   const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(api, /body\\?\\.publicOwnerId/);
+  assert.doesNotMatch(api, /body\?\.publicOwnerId/);
 });
 
 test('owner subject values are stripped before public index writes', () => {
   const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
-  assert.equal((api.match(/delete nextEntry\\.ownerGoogleSub/g) || []).length, 2);
+  assert.equal((api.match(/delete nextEntry\.ownerGoogleSub/g) || []).length, 2);
 });
