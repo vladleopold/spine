@@ -1,0 +1,33 @@
+name: Owner identity security tests
+
+on:
+  pull_request:
+    paths:
+      - 'lib/owner-identity.mjs'
+      - 'api/github-upload.js'
+      - 'tests/owner-identity.test.mjs'
+      - '.github/workflows/owner-identity-tests.yml'
+  push:
+    branches:
+      - main
+      - 'security/google-subject-owner-identity-*'
+    paths:
+      - 'lib/owner-identity.mjs'
+      - 'api/github-upload.js'
+      - 'tests/owner-identity.test.mjs'
+      - '.github/workflows/owner-identity-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  owner-identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run owner identity security tests
+        run: node --test tests/owner-identity.test.mjs
