@@ -9,6 +9,7 @@ import { appendAssetVersion, assetVersionForEntry, assetVersionForWebm } from '.
 import { hasSpineSourceBundle, normalizeSpineExportEntry, resolveSpineExportDispatch, missingAnimationPreviewMetadata } from '../scripts/lib/spine-export-entry.mjs';
 import { fetchWithGitHubRetry, isGitHubRateLimitResponse, githubRateLimitRetryAfterMs } from '../scripts/github-api-retry.mjs';
 import { canEditLegacyEntry } from '../lib/owner-identity.mjs';
+import { parseLibraryAssetPath } from '../lib/upload-path-security.mjs';
 
 // ═══════════════ SECURITY: Rate Limiter ═══════════════
 const rateLimitMap = new Map();
@@ -72,6 +73,23 @@ function setCookieHeader(token, maxAge = 3600) {
 
 function cleanRepoPath(value = '') {
   return String(value).trim().replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+}
+
+async function authorizeLibraryAssetWrite(settings, rawPath, googlePayload) {
+  const parsed = parseLibraryAssetPath(rawPath);
+  if (!parsed) throw badRequest('Asset writes are restricted to a library entry directory');
+  const indexPath = joinRepoPath(settings.basePath, 'index.json');
+  const currentIndex = await getGitHubContent(settings, indexPath);
+  const entries = currentIndex?.content && currentIndex.encoding === 'base64'
+    ? JSON.parse(base64ToText(currentIndex.content))
+    : [];
+  const existingEntry = (Array.isArray(entries) ? entries : []).find(
+    (candidate) => String(candidate?.id || '') === parsed.entryId,
+  ) || null;
+  if (existingEntry && !canEditEntry(existingEntry, googlePayload)) {
+    throw unauthorized('Only the verified owner can modify this library entry', 403);
+  }
+  return { parsed, existingEntry };
 }
 
 function joinRepoPath(...parts) {
@@ -1042,7 +1060,9 @@ export default async function handler(request, response) {
       const contentBase64 = String(file?.contentBase64 || body?.contentBase64 || '');
       const message = String(body?.message || `${commitPrefix}: ${path.split('/').pop() || 'file'}`);
       if (!path || !contentBase64) return response.status(400).json({ error: 'Invalid file payload' });
+      const { existingEntry } = await authorizeLibraryAssetWrite(settings, path, googlePayload);
       const existingFile = await getGitHubContent(settings, path);
+      if (existingFile && !existingEntry) throw unauthorized('Refusing to overwrite an unclaimed library asset', 403);
       const writeResult = await putGitHubContent(settings, path, contentBase64, message, existingFile?.sha, origin);
       return response.status(200).json({
         ok: true,
@@ -1059,14 +1079,16 @@ export default async function handler(request, response) {
       const chunkIndex = Number(body?.chunkIndex);
       const contentBase64 = String(body?.contentBase64 || '');
       const message = `${commitPrefix}: chunk ${chunkIndex} of ${filePath.split('/').pop() || 'file'}`;
-      if (!filePath || !contentBase64 || !Number.isFinite(chunkIndex)) {
+      if (!filePath || !contentBase64 || !Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex > 99999) {
         return response.status(400).json({ error: 'Invalid chunk payload' });
       }
+      const { existingEntry } = await authorizeLibraryAssetWrite(settings, filePath, googlePayload);
       // Accept either the base file path or an already-suffixed chunk path.
       const chunkPath = /(^|\/)[^/]+\.__chunks\/\d{5}$/.test(filePath)
         ? filePath
         : `${filePath}.__chunks/${String(chunkIndex).padStart(5, '0')}`;
       const existingChunk = await getGitHubContent(settings, chunkPath);
+      if (existingChunk && !existingEntry) throw unauthorized('Refusing to overwrite an unclaimed upload chunk', 403);
       const writeResult = await putGitHubContent(settings, chunkPath, contentBase64, message, existingChunk?.sha, origin);
       return response.status(200).json({
         ok: true,
@@ -1081,9 +1103,10 @@ export default async function handler(request, response) {
       if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
       const filePath = cleanRepoPath(body?.path || '');
       const chunkCount = Number(body?.chunkCount);
-      if (!filePath || !Number.isFinite(chunkCount) || chunkCount < 1) {
+      if (!filePath || !Number.isInteger(chunkCount) || chunkCount < 1 || chunkCount > 1000) {
         return response.status(400).json({ error: 'Invalid reassembly payload' });
       }
+      const { existingEntry } = await authorizeLibraryAssetWrite(settings, filePath, googlePayload);
       let fullBase64 = '';
       const chunkShas = [];
       for (let i = 0; i < chunkCount; i++) {
@@ -1096,6 +1119,7 @@ export default async function handler(request, response) {
         chunkShas.push(chunk.sha);
       }
       const existingFile = await getGitHubContent(settings, filePath);
+      if (existingFile && !existingEntry) throw unauthorized('Refusing to overwrite an unclaimed library asset', 403);
       const writeResult = await putGitHubContent(settings, filePath, fullBase64, `${commitPrefix}: reassembled ${filePath}`, existingFile?.sha, origin);
       for (let i = 0; i < chunkCount; i++) {
         const chunkPath = `${filePath}.__chunks/${String(i).padStart(5, '0')}`;
@@ -1626,9 +1650,32 @@ export default async function handler(request, response) {
     }
     entry = normalizedSpineEntry.entry;
 
+    const uploadFolder = parseLibraryAssetPath(`${uploadPath}/.upload-check`);
+    if (!uploadFolder || uploadFolder.relativePath !== '.upload-check' || uploadFolder.entryId !== String(entry?.id || '')) {
+      throw badRequest('Upload path must match the library entry ID');
+    }
+    const indexPath = joinRepoPath(settings.basePath, 'index.json');
+    const preflightIndex = await getGitHubContent(settings, indexPath);
+    const preflightEntries = preflightIndex?.content && preflightIndex.encoding === 'base64'
+      ? JSON.parse(base64ToText(preflightIndex.content))
+      : [];
+    const preexistingEntry = (Array.isArray(preflightEntries) ? preflightEntries : []).find(
+      (candidate) => String(candidate?.id || '') === uploadFolder.entryId,
+    ) || null;
+    if (preexistingEntry && !canEditEntry(preexistingEntry, googlePayload)) {
+      throw unauthorized('Only the verified owner can modify this library entry', 403);
+    }
+
     for (const file of files) {
       const filePath = joinRepoPath(uploadPath, file.name);
+      const parsedFilePath = parseLibraryAssetPath(filePath);
+      if (!parsedFilePath || parsedFilePath.entryId !== uploadFolder.entryId) {
+        throw badRequest('Uploaded file path escapes the library entry directory');
+      }
       const currentFile = await getGitHubContent(settings, filePath);
+      if (currentFile && !preexistingEntry) {
+        throw unauthorized('Refusing to overwrite an unclaimed library asset', 403);
+      }
       await putGitHubContent(settings, filePath, file.contentBase64, `${commitPrefix}: ${file.name}`, currentFile?.sha, origin);
     }
 
