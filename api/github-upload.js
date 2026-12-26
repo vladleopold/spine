@@ -2,6 +2,7 @@ const defaultOwner = 'vladleopold';
 const defaultRepo = 'spine';
 const defaultBranch = 'main';
 const defaultBasePath = 'library';
+const SAFE_LIBRARY_BASE_PATH = /^library(?:_\\d+)?$/;
 import { createHash } from 'node:crypto';
 import { dataScienceSchema, inferDataScienceMetadata } from '../lib/spine-data-science.js';
 import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricIds } from '../lib/spine-metrics.js';
@@ -894,11 +895,13 @@ export default async function handler(request, response) {
     const googlePayload = await optionalGooglePayload(request, body);
     const anonymousAccount = normalizeAnonymousAccount(body);
 
+    const requestedBasePath = cleanRepoPath(process.env.GITHUB_BASE_PATH || body?.settings?.basePath || defaultBasePath);
+    const basePath = SAFE_LIBRARY_BASE_PATH.test(requestedBasePath) ? requestedBasePath : defaultBasePath;
     const settings = {
-      owner: process.env.GITHUB_OWNER || body?.settings?.owner || defaultOwner,
-      repo: process.env.GITHUB_REPO || body?.settings?.repo || defaultRepo,
-      branch: process.env.GITHUB_BRANCH || body?.settings?.branch || defaultBranch,
-      basePath: cleanRepoPath(process.env.GITHUB_BASE_PATH || body?.settings?.basePath || defaultBasePath),
+      owner: process.env.GITHUB_OWNER || defaultOwner,
+      repo: process.env.GITHUB_REPO || defaultRepo,
+      branch: process.env.GITHUB_BRANCH || defaultBranch,
+      basePath,
       token,
     };
 
