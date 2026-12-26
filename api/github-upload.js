@@ -2,7 +2,7 @@ const defaultOwner = 'vladleopold';
 const defaultRepo = 'spine';
 const defaultBranch = 'main';
 const defaultBasePath = 'library';
-const SAFE_LIBRARY_BASE_PATH = /^library(?:_\\d+)?$/;
+const SAFE_LIBRARY_BASE_PATH = /^library(?:_\d+)?$/;
 import { createHash } from 'node:crypto';
 import { dataScienceSchema, inferDataScienceMetadata } from '../lib/spine-data-science.js';
 import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricIds } from '../lib/spine-metrics.js';
