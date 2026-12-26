@@ -5,7 +5,7 @@ import { ownerMatchesGoogleSubject, canEditLegacyEntry } from '../lib/owner-iden
 test('matches an entry only by a verified Google subject', () => {
   assert.equal(ownerMatchesGoogleSubject(
     { ownerGoogleSub: 'google-sub-123', ownerEmail: 'owner@example.com', ownerAnonId: 'anon-shared' },
-    { sub: 'google-sub-123', email: 'other@example.com' },
+    { sub: 'google-sub-123', email: 'other@example.com', email_verified: true },
   ), true);
 });
 
@@ -31,7 +31,7 @@ test('rejects empty, malformed, or oversized subjects', () => {
 
 test('does not mutate the owner record or verified identity', () => {
   const entry = { ownerGoogleSub: 'google-sub-123', ownerEmail: 'owner@example.com' };
-  const identity = { sub: 'google-sub-123', email: 'owner@example.com' };
+  const identity = { sub: 'google-sub-123', email: 'owner@example.com', email_verified: true };
   const before = JSON.stringify({ entry, identity });
   ownerMatchesGoogleSubject(entry, identity);
   assert.equal(JSON.stringify({ entry, identity }), before);
@@ -119,4 +119,15 @@ test('public owner IDs are never accepted from the request body', () => {
 test('owner subject values are stripped before public index writes', () => {
   const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
   assert.equal((api.match(/delete nextEntry\.ownerGoogleSub/g) || []).length, 2);
+});
+
+test('rejects subject matches from unverified Google identities', () => {
+  assert.equal(ownerMatchesGoogleSubject(
+    { ownerGoogleSub: 'google-sub-123' },
+    { sub: 'google-sub-123', email: 'owner@example.com', email_verified: false },
+  ), false);
+  assert.equal(ownerMatchesGoogleSubject(
+    { ownerGoogleSub: 'google-sub-123' },
+    { sub: 'google-sub-123', email: 'owner@example.com' },
+  ), false);
 });
