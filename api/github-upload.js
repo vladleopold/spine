@@ -1160,6 +1160,7 @@ export default async function handler(request, response) {
         portfolioMode: Boolean(entry?.portfolioMode),
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
       };
+      delete nextEntry.ownerGoogleSub;
        const nextEntries = existingEntry
          ? currentEntries.map((e) => (e.id === entry.id ? nextEntry : e))
          : [...currentEntries, nextEntry];
@@ -1661,6 +1662,7 @@ export default async function handler(request, response) {
       portfolioMode: Boolean(entry?.portfolioMode),
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
     };
+    delete nextEntry.ownerGoogleSub;
     const nextEntries = [...currentEntries, nextEntry];
 
     await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
