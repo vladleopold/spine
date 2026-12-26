@@ -68,18 +68,6 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
                 "cluster_count": len(summarize(merged)),
             })
 
-    closest_cluster = min(cluster_sweep, key=lambda item: abs(item["cluster_count"] - 205))
-    axis = np.arange(-closest_cluster["dilation_radius"], closest_cluster["dilation_radius"] + 1)
-    yy, xx = np.meshgrid(axis, axis, indexing="ij")
-    radius = closest_cluster["dilation_radius"]
-    if closest_cluster["shape"] == "square":
-        best_footprint = np.ones((radius * 2 + 1, radius * 2 + 1), dtype=np.uint8)
-    elif closest_cluster["shape"] == "diamond":
-        best_footprint = (np.abs(xx) + np.abs(yy) <= radius).astype(np.uint8)
-    else:
-        best_footprint = (xx * xx + yy * yy <= radius * radius).astype(np.uint8)
-    best_boxes = summarize(ndimage.binary_dilation(foreground, structure=best_footprint))
-
     regions = []
     for label_id, bounds in enumerate(objects, start=1):
         if bounds is None:
@@ -123,46 +111,6 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         # infer source identity from a size match, even when it is unique.
         region["verified_source_path"] = None
 
-    # Save diagnostic crops for the dilation/shape whose cluster count is
-    # closest to the known 205 source paths. These are candidates only.
-    cluster_dir = output_dir / "best-cluster-candidates"
-    cluster_dir.mkdir(parents=True, exist_ok=True)
-    cluster_regions = []
-    for index, (x0, y0, x1, y1, area) in enumerate(best_boxes, start=1):
-        width, height = x1 - x0, y1 - y0
-        crop_name = f"cluster_{index:04d}.png"
-        rgba.crop((x0, y0, x1, y1)).save(cluster_dir / crop_name)
-        dims = (width, height)
-        rotated = (height, width)
-        exact = sorted(path for path, sizes in references.items() if dims in sizes)
-        rotated_matches = sorted(path for path, sizes in references.items()
-                                 if rotated in sizes and dims not in sizes)
-        cluster_regions.append({
-            "id": index,
-            "file": crop_name,
-            "bbox": [x0, y0, x1, y1],
-            "width": width,
-            "height": height,
-            "dilated_area": area,
-            "exact_size_candidates": exact,
-            "rotated_size_candidates": rotated_matches,
-        })
-
-    columns, cell_w, cell_h = 8, 180, 210
-    cluster_rows = max(1, (len(cluster_regions) + columns - 1) // columns)
-    cluster_sheet = Image.new("RGBA", (columns * cell_w, cluster_rows * cell_h), (36, 36, 36, 255))
-    cluster_draw = ImageDraw.Draw(cluster_sheet)
-    for index, region in enumerate(cluster_regions):
-        crop = Image.open(cluster_dir / region["file"]).convert("RGBA")
-        crop.thumbnail((cell_w - 16, cell_h - 48), Image.Resampling.LANCZOS)
-        col, row = index % columns, index // columns
-        x = col * cell_w + (cell_w - crop.width) // 2
-        y = row * cell_h + 4
-        cluster_sheet.alpha_composite(crop, (x, y))
-        cluster_draw.text((col * cell_w + 6, row * cell_h + cell_h - 38),
-                          f'#{region["id"]} {region["width"]}x{region["height"]}', fill=(255, 255, 255, 255))
-    cluster_sheet.save(output_dir / "best-cluster-contact-sheet.png")
-
     # A labeled contact sheet makes visual review possible without mutating originals.
     columns, cell_w, cell_h = 8, 180, 210
     rows = max(1, (len(regions) + columns - 1) // columns)
@@ -189,9 +137,6 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
         "min_component_area": min_area,
         "region_count_after_filter": len(regions),
         "cluster_sweep": cluster_sweep,
-        "closest_cluster_count_to_expected_205": closest_cluster,
-        "best_cluster_candidate_count": len(cluster_regions),
-        "best_cluster_candidates": cluster_regions,
         "manifest_missing_path_count": manifest.get("missingImagePathCount"),
         "manifest_unique_reference_path_count": len(references),
         "unique_dimension_candidate_count": len(unique_dimension_candidates),
@@ -200,7 +145,14 @@ def inspect_atlas(image_path: Path, manifest_path: Path, output_dir: Path, min_a
             {"width": width, "height": height, "count": count}
             for (width, height), count in exact_counts.most_common()
         ],
-        "safety": "All crops and dimension matches are diagnostic candidates only. Attachment dimensions are not atlas-region dimensions. No source identity or source path is inferred; atlas metadata, coordinates, rotation and image content require independent verification.",
+        "segmentation_method": "8-connected alpha components (threshold > 8)",
+        "segmentation_limitations": [
+            "Disconnected opaque islands belonging to one sprite are emitted as separate components.",
+            "Touching sprites can be merged into one component.",
+            "Transparent holes remain inside a component bounding box.",
+            "Dilation cluster counts are diagnostic statistics only and are never selected or treated as a sprite count.",
+        ],
+        "safety": "Connected alpha components and dimension matches are diagnostic candidates only, not proven atlas regions. Attachment dimensions are not packed atlas-region dimensions. No source identity or source path is inferred; atlas metadata, coordinates, rotation and image content require independent verification.",
     }
     (output_dir / "atlas-region-candidates.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
