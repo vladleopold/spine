@@ -13,6 +13,7 @@ on:
       - 'security/google-subject-owner-identity-*'
     paths:
       - 'lib/owner-identity.mjs'
+      - 'api/github-upload.js'
       - 'tests/owner-identity.test.mjs'
       - '.github/workflows/owner-identity-tests.yml'
 
@@ -21,7 +22,7 @@ permissions:
 
 jobs:
   owner-identity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
