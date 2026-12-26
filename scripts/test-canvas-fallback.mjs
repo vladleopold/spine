@@ -15,12 +15,13 @@ assert.ok(fallbackFrameCount({fps:30,duration:2.2})>2);
 console.log("PASS tiny MediaRecorder 2.7KB clip triggers frame recovery; real video bypasses recovery");
 console.log("PASS fallback duration cap, frame count and safe bounds");
 
-assert.equal(deterministicFallbackFps(30),15);
-assert.equal(deterministicFallbackFps(60),15);
+assert.equal(deterministicFallbackFps(30),30);
+assert.equal(deterministicFallbackFps(60),60);
 assert.equal(deterministicFallbackFps(15),15);
 assert.equal(deterministicFallbackFps(12),12);
-assert.equal(fallbackFrameCount({fps:deterministicFallbackFps(30),duration:30}),450);
-console.log("PASS deterministic canvas recovery is bounded to 15fps and 450 frames for 30s previews");
+assert.equal(fallbackFrameCount({fps:deterministicFallbackFps(30),duration:30}),900);
+assert.equal(fallbackFrameCount({fps:deterministicFallbackFps(60),duration:30}),1800);
+console.log("PASS deterministic canvas recovery preserves requested FPS up to 120 and 1800 frames for 30s previews");
 
 assert.equal(shouldRecoverVisibleCanvas({alpha:false,peak:241,minPeak:40}),true);
 assert.equal(shouldRecoverVisibleCanvas({alpha:false,peak:39,minPeak:40}),false);
