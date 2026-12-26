@@ -25,7 +25,7 @@ test('does not grant ownership from a caller-supplied anonymous identifier', () 
 
 test('rejects empty, malformed, or oversized subjects', () => {
   for (const sub of ['', '  ', 'x'.repeat(257), null, 123]) {
-    assert.equal(ownerMatchesGoogleSubject({ ownerGoogleSub: 'google-sub-123' }, { sub }), false);
+    assert.equal(ownerMatchesGoogleSubject({ ownerGoogleSub: 'google-sub-123' }, { sub, email_verified: true }), false);
   }
 });
 
