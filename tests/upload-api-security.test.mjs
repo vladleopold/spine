@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 test('all direct asset write actions enforce library path confinement', () => {
   const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
-  for (const action of ['put-file', 'multipart-upload-chunk', 'reassemble-file']) {
+  for (const action of ['put-file', 'multipart-upload-chunk', 'reassemble-file', 'anchor-source-proof']) {
     const start = api.indexOf(`if (action === '${action}')`);
     assert.ok(start >= 0, `${action} action must exist`);
     const next = api.indexOf("if (action === '", start + 1);
@@ -42,4 +42,10 @@ test('main upload replaces an existing owned entry instead of appending a duplic
   const actionStart = api.indexOf("if (!settings.owner || !settings.repo || !uploadPath || !entry || !previewHtml || files.length < 3)");
   const action = api.slice(actionStart);
   assert.match(action, /existingEntry\s*\?\s*currentEntries\.map/);
+});
+
+test('data-science catalog writes cannot be redirected by request payloads', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.match(api, /process\.env\.DATA_SCIENCE_BASE_PATH\s*\|\|\s*'data-science'/);
+  assert.doesNotMatch(api, /process\.env\.DATA_SCIENCE_BASE_PATH\s*\|\|\s*body\?\.dataScience\?\.basePath/);
 });
