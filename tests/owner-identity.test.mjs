@@ -75,3 +75,19 @@ test('does not mutate legacy entry or verified identity', () => {
   canEditLegacyEntry(entry, identity);
   assert.equal(JSON.stringify({ entry, identity }), before);
 });
+
+import { readFileSync } from 'node:fs';
+
+test('API ownership checks never accept a caller-supplied anonymous ID', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(api, /anonymousId\\s*&&\\s*ownerAnonId\\s*===\\s*anonymousId/);
+});
+
+test('update-index checks ownership before replacing an existing library entry', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  const start = api.indexOf("if (action === 'update-index')");
+  const end = api.indexOf("if (action === 'update-note')", start);
+  assert.ok(start >= 0 && end > start, 'update-index action must exist');
+  const action = api.slice(start, end);
+  assert.match(action, /if\\s*\\(existingEntry\\s*&&\\s*!canEditEntry\\(existingEntry,\\s*googlePayload\\)\\)/);
+});
