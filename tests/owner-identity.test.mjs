@@ -12,7 +12,7 @@ test('matches an entry only by a verified Google subject', () => {
 test('does not grant ownership from a matching email when subject is absent', () => {
   assert.equal(ownerMatchesGoogleSubject(
     { ownerEmail: 'owner@example.com' },
-    { email: 'owner@example.com' },
+    { email: 'owner@example.com', email_verified: true },
   ), false);
 });
 
