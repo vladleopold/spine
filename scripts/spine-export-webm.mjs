@@ -1940,8 +1940,8 @@ try {
       const framesDir = path.join(tempDir,'deterministic-frames');
       fs.mkdirSync(framesDir,{recursive:true});
       const requestedDuration = Math.max(.25, Math.min(30, captureDuration || effectiveDuration || 1));
-      // CDP screenshot capture is much slower than MediaRecorder; cap only this
-      // recovery path at 15fps so 30-second previews stay within hosted budgets.
+      // Preserve the requested export FPS in the deterministic recovery path.
+      // The frame-count helper bounds temporary PNG capture to 1800 frames.
       const fallbackFps = deterministicFallbackFps(args.fps);
       const frameCount = fallbackFrameCount({fps:fallbackFps,duration:requestedDuration});
       const duration = frameCount / fallbackFps;
