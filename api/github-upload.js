@@ -1295,9 +1295,7 @@ export default async function handler(request, response) {
       const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = true;
         const nextEntry = { ...currentEntry, publicOwnerId, showOwnerLibrary };
@@ -1310,9 +1308,7 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public profile setting`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
@@ -1329,9 +1325,7 @@ export default async function handler(request, response) {
       const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = changed || Boolean(currentEntry?.portfolioMode) !== portfolioMode;
         const nextEntry = { ...currentEntry, publicOwnerId, portfolioMode };
@@ -1344,9 +1338,7 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public page mode`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
