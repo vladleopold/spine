@@ -128,8 +128,21 @@ try{
   records[5].allAnimationPreviews={Idle:{webmPreview:'https://example.test/preview.webm'}};
   records[5].webmPreview='https://example.test/preview.webm';
   records[5].webpPoster='https://example.test/preview.webp';
-  records[5].previewFrameCount=60;
+  records[5].previewFrameCount=120;
   records[5].previewDuration=2;
+  records[5].previewFps=60;
+  // A ready-looking legacy preview at 15fps must be regenerated after the
+  // renderer contract changes to 60fps, even if it has enough frames/motion.
+  records[8].webmStatus='ready';
+  records[8].previewStatus='ready';
+  records[8].previewAnimation='Idle';
+  records[8].allAnimationPreviews={Idle:{webmPreview:'https://example.test/preview.webm',
+    webpPoster:'https://example.test/preview.webp'}};
+  records[8].webmPreview='https://example.test/preview.webm';
+  records[8].webpPoster='https://example.test/preview.webp';
+  records[8].previewFrameCount=30;
+  records[8].previewDuration=2;
+  records[8].previewFps=15;
   // A failed frame-zero poster refresh must force a fresh render even when
   // the previous WebM/metadata set still passes the lightweight reuse check.
   records[6].webmStatus='failed';
@@ -196,9 +209,9 @@ try{
   const matrix=JSON.parse(output.matrix);
   assert.equal(all.length,20);
   if(matrix.length!==17)console.log('FIXTURE_MATRIX_DIAGNOSTICS='+JSON.stringify(all.map(x=>({id:x.id,ready:x.ready,needsRender:x.needsRender,posterRefreshFailed:x.posterRefreshFailed,blockedReason:x.blockedReason,animation:x.animation}))));
-  assert.equal(matrix.length,17,
+  assert.equal(matrix.length,18,
     'the supported Spine 3.7 binary fixture must join the render matrix through the 3.8 runtime');
-  assert.equal(Number(output.renderCount),17);
+  assert.equal(Number(output.renderCount),18);
   assert.ok(all.every(x=>x.id!=='synthetic-hidden'));
   assert.equal(all[0].id,'Spine-animation-2026-11-17T18-44-12-762Z');
   assert.equal(all[1].id,'Spine-animation-2026-11-17T18-45-14-132Z');
@@ -238,6 +251,11 @@ try{
   assert.equal(reusable.ready,true);
   assert.equal(reusable.needsRender,false,'previously accepted exact preview media should be restored after live verification rather than rerendered');
   assert.ok(!matrix.some(x=>x.id==='fixture-05'));
+  const lowFps=all.find(x=>x.id==='fixture-08');
+  assert.equal(lowFps.ready,true);
+  assert.equal(lowFps.needsRender,true,
+    'an otherwise reusable 15fps preview must be rerendered to meet the 60fps contract');
+  assert.ok(matrix.some(x=>x.id==='fixture-08'));
   const formerlyBlocked=all.find(x=>x.id==='fixture-19');
   assert.equal(formerlyBlocked.ready,true,'new renderer revision must retry previously blocked default skin');
   assert.equal(formerlyBlocked.needsRender,true);
