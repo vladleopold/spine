@@ -1155,7 +1155,7 @@ export default async function handler(request, response) {
         ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
         ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
         ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
-        publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
+        publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, existingEntry?.publicOwnerId),
         showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
         portfolioMode: Boolean(entry?.portfolioMode),
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
@@ -1259,14 +1259,13 @@ export default async function handler(request, response) {
       const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '', 80);
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       if (!ownerName) return response.status(400).json({ error: 'Account name is required' });
 
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
         const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
-        const nextEntry = { ...currentEntry, ownerName, publicOwnerId };
+        const nextEntry = { ...currentEntry, ownerName, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId) };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         changed =
@@ -1297,13 +1296,12 @@ export default async function handler(request, response) {
       const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '');
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
         const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = true;
-        const nextEntry = { ...currentEntry, publicOwnerId, showOwnerLibrary };
+        const nextEntry = { ...currentEntry, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId), showOwnerLibrary };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
@@ -1327,13 +1325,12 @@ export default async function handler(request, response) {
       const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '');
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
         const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = changed || Boolean(currentEntry?.portfolioMode) !== portfolioMode;
-        const nextEntry = { ...currentEntry, publicOwnerId, portfolioMode };
+        const nextEntry = { ...currentEntry, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId), portfolioMode };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
@@ -1657,7 +1654,7 @@ export default async function handler(request, response) {
       ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
       ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
       ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
-      publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
+      publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, existingEntry?.publicOwnerId),
       showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
       portfolioMode: Boolean(entry?.portfolioMode),
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
