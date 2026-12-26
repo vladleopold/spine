@@ -8,6 +8,7 @@ import { metricCountsForIds, parseMetricsJson, sanitizeMetricId, sanitizeMetricI
 import { appendAssetVersion, assetVersionForEntry, assetVersionForWebm } from '../lib/asset-version.js';
 import { hasSpineSourceBundle, normalizeSpineExportEntry, resolveSpineExportDispatch, missingAnimationPreviewMetadata } from '../scripts/lib/spine-export-entry.mjs';
 import { fetchWithGitHubRetry, isGitHubRateLimitResponse, githubRateLimitRetryAfterMs } from '../scripts/github-api-retry.mjs';
+import { canEditLegacyEntry } from '../lib/owner-identity.mjs';
 
 // ═══════════════ SECURITY: Rate Limiter ═══════════════
 const rateLimitMap = new Map();
@@ -391,6 +392,7 @@ async function dispatchSpineProjectExport(settings, entry, origin) {
 function publicLibraryEntry(origin, entry) {
   if (!entry || typeof entry !== 'object') return entry;
   const next = { ...entry };
+  delete next.ownerGoogleSub;
   const version = assetVersionForEntry(entry);
   next.thumbnail = appendAssetVersion(safeHttpAsset(next.thumbnail), version);
   next.thumbnailPoster =
@@ -584,12 +586,8 @@ function publicOwnerIdFor(googlePayload, anonymousAccount, fallback = '') {
   return source ? `u_${hashString(source)}` : '';
 }
 
-function canEditEntry(entry, googlePayload, anonymousAccount) {
-  const userEmail = String(googlePayload?.email || '').toLowerCase();
-  const ownerEmail = String(entry?.ownerEmail || '').toLowerCase();
-  const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
-  const ownerAnonId = String(entry?.ownerAnonId || '').toLowerCase();
-  return Boolean((userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId));
+function canEditEntry(entry, googlePayload) {
+  return canEditLegacyEntry(entry, googlePayload);
 }
 
 const archiveAdminEmails = new Set([
@@ -703,13 +701,9 @@ function compareLibraryEntries(a, b) {
 }
 
 function isSameLibraryOwner(entry, targetEntry) {
-  const publicOwnerId = String(targetEntry?.publicOwnerId || '');
-  const ownerEmail = String(targetEntry?.ownerEmail || '').toLowerCase();
-  const ownerAnonId = String(targetEntry?.ownerAnonId || '').toLowerCase();
-  const samePublicOwner = publicOwnerId && String(entry?.publicOwnerId || '') === publicOwnerId;
-  const sameEmail = ownerEmail && String(entry?.ownerEmail || '').toLowerCase() === ownerEmail;
-  const sameAnon = ownerAnonId && String(entry?.ownerAnonId || '').toLowerCase() === ownerAnonId;
-  return Boolean(samePublicOwner || sameEmail || sameAnon);
+  const ownerEmail = String(targetEntry?.ownerEmail || '').trim().toLowerCase();
+  const entryEmail = String(entry?.ownerEmail || '').trim().toLowerCase();
+  return Boolean(ownerEmail && entryEmail && entryEmail === ownerEmail);
 }
 
 function dataScienceBasePathFor(body) {
@@ -1148,17 +1142,21 @@ export default async function handler(request, response) {
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
       const existingEntry = currentEntries.find((c) => c.id === entry.id);
+      if (existingEntry && !canEditEntry(existingEntry, googlePayload)) {
+        throw unauthorized('Only the verified owner can update this library entry', 403);
+      }
       const nextEntry = {
         ...entry,
         ...(googlePayload?.email ? { ownerEmail: googlePayload.email } : {}),
         ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
         ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
         ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
-        publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
+        publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, existingEntry?.publicOwnerId),
         showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
         portfolioMode: Boolean(entry?.portfolioMode),
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
       };
+      delete nextEntry.ownerGoogleSub;
        const nextEntries = existingEntry
          ? currentEntries.map((e) => (e.id === entry.id ? nextEntry : e))
          : [...currentEntries, nextEntry];
@@ -1175,7 +1173,7 @@ export default async function handler(request, response) {
 
 
     if (action === 'update-note') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before editing library notes');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid note payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
@@ -1195,7 +1193,7 @@ export default async function handler(request, response) {
     }
 
     if (action === 'update-entry-visibility') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before changing entry visibility');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid visibility payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
@@ -1215,7 +1213,7 @@ export default async function handler(request, response) {
     }
 
     if (action === 'update-library-order') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before changing library order');
       const entryId = String(body?.entryId || '').trim();
       const direction = String(body?.direction || '').trim().toLowerCase();
       if (!entryId || !['up', 'down'].includes(direction)) return response.status(400).json({ error: 'Invalid order payload' });
@@ -1250,24 +1248,20 @@ export default async function handler(request, response) {
     }
 
     if (action === 'update-profile-name') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before editing your profile');
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
-      const userEmail = String(googlePayload?.email || '').toLowerCase();
-      const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
+      const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '', 80);
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       if (!ownerName) return response.status(400).json({ error: 'Account name is required' });
 
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
-        const nextEntry = { ...currentEntry, ownerName, publicOwnerId };
+        const nextEntry = { ...currentEntry, ownerName, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId) };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
         changed =
@@ -1284,32 +1278,26 @@ export default async function handler(request, response) {
       }
 
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
 
     if (action === 'update-profile-visibility') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before editing profile visibility');
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
       const showOwnerLibrary = Boolean(body?.showOwnerLibrary);
-      const userEmail = String(googlePayload?.email || '').toLowerCase();
-      const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
+      const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '');
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = true;
-        const nextEntry = { ...currentEntry, publicOwnerId, showOwnerLibrary };
+        const nextEntry = { ...currentEntry, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId), showOwnerLibrary };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
@@ -1319,32 +1307,26 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public profile setting`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
 
     if (action === 'update-owner-portfolio-mode') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before editing portfolio mode');
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
       const portfolioMode = Boolean(body?.portfolioMode);
-      const userEmail = String(googlePayload?.email || '').toLowerCase();
-      const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
+      const userEmail = String(googlePayload.email || '').toLowerCase();
       const ownerName = cleanPublicProfileText(body?.ownerName || googlePayload?.name || '');
       const ownerPicture = cleanPublicProfileImage(body?.ownerPicture || googlePayload?.picture || '');
-      const publicOwnerId = publicOwnerIdFor(googlePayload, anonymousAccount, body?.publicOwnerId);
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        const isOwner = (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        const isOwner = canEditEntry(currentEntry, googlePayload);
         if (!isOwner) return currentEntry;
         changed = changed || Boolean(currentEntry?.portfolioMode) !== portfolioMode;
-        const nextEntry = { ...currentEntry, publicOwnerId, portfolioMode };
+        const nextEntry = { ...currentEntry, publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, currentEntry?.publicOwnerId), portfolioMode };
         if (googlePayload?.email) nextEntry.ownerEmail = googlePayload.email;
         if (ownerName) nextEntry.ownerName = ownerName;
         if (ownerPicture) nextEntry.ownerPicture = ownerPicture;
@@ -1354,15 +1336,13 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update public page mode`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), changed });
     }
 
     if (action === 'delete-entry') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google before deleting library entries');
       const entryId = String(body?.entryId || '').trim();
       if (!entryId) return response.status(400).json({ error: 'Invalid delete payload' });
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
@@ -1379,17 +1359,11 @@ export default async function handler(request, response) {
     }
 
     if (action === 'get-index') {
-      if (!googlePayload && !anonymousAccount) throw unauthorized('Anonymous account is required');
+      if (!googlePayload?.email) throw unauthorized('Sign in with Google to view your private library');
       const indexPath = joinRepoPath(settings.basePath, 'index.json');
       const currentIndex = await getGitHubContent(settings, indexPath);
       const currentEntries = currentIndex?.content && currentIndex.encoding === 'base64' ? JSON.parse(base64ToText(currentIndex.content)) : [];
-      const userEmail = String(googlePayload?.email || '').toLowerCase();
-      const anonymousId = String(anonymousAccount?.id || '').toLowerCase();
-      const entries = currentEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return (userEmail && ownerEmail === userEmail) || (anonymousId && ownerAnonId === anonymousId);
-      }).sort(compareLibraryEntries);
+      const entries = currentEntries.filter((currentEntry) => canEditEntry(currentEntry, googlePayload)).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries) });
     }
 
@@ -1416,7 +1390,7 @@ export default async function handler(request, response) {
       let changed = false;
       const nextEntries = currentEntries.map((currentEntry) => {
         const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        if (ownerAnonId !== anonymousId) return currentEntry;
+        if (ownerAnonId !== anonymousId || !canEditEntry(currentEntry, googlePayload)) return currentEntry;
         changed = changed || String(currentEntry?.ownerEmail || '').toLowerCase() !== userEmail;
         return {
           ...currentEntry,
@@ -1434,9 +1408,7 @@ export default async function handler(request, response) {
         await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: merge library account`, currentIndex?.sha, origin);
       }
       const entries = nextEntries.filter((currentEntry) => {
-        const ownerEmail = String(currentEntry?.ownerEmail || '').toLowerCase();
-        const ownerAnonId = String(currentEntry?.ownerAnonId || '').toLowerCase();
-        return ownerEmail === userEmail || ownerAnonId === anonymousId;
+        return canEditEntry(currentEntry, googlePayload);
       }).sort(compareLibraryEntries);
       return response.status(200).json({ ok: true, entries: publicLibraryEntries(origin, entries), merged: changed });
     }
@@ -1678,11 +1650,12 @@ export default async function handler(request, response) {
       ...(entry?.ownerName || googlePayload?.name ? { ownerName: cleanPublicProfileText(entry?.ownerName || googlePayload?.name) } : {}),
       ...(entry?.ownerPicture || googlePayload?.picture ? { ownerPicture: cleanPublicProfileImage(entry?.ownerPicture || googlePayload?.picture) } : {}),
       ...(anonymousAccount?.id ? { ownerAnonId: anonymousAccount.id, ownerAnonFingerprint: anonymousAccount.fingerprint } : {}),
-      publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, entry?.publicOwnerId),
+      publicOwnerId: publicOwnerIdFor(googlePayload, anonymousAccount, existingEntry?.publicOwnerId),
       showOwnerLibrary: Boolean(entry?.showOwnerLibrary),
       portfolioMode: Boolean(entry?.portfolioMode),
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
     };
+    delete nextEntry.ownerGoogleSub;
     const nextEntries = [...currentEntries, nextEntry];
 
     await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
