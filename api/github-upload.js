@@ -1656,8 +1656,8 @@ export default async function handler(request, response) {
     if (!uploadFolder || uploadFolder.library !== settings.basePath || uploadFolder.relativePath !== '.upload-check' || uploadFolder.entryId !== String(entry?.id || '')) {
       throw badRequest('Upload path must match the library entry ID');
     }
-    const indexPath = joinRepoPath(settings.basePath, 'index.json');
-    const preflightIndex = await getGitHubContent(settings, indexPath);
+    const preflightIndexPath = joinRepoPath(settings.basePath, 'index.json');
+    const preflightIndex = await getGitHubContent(settings, preflightIndexPath);
     const preflightEntries = preflightIndex?.content && preflightIndex.encoding === 'base64'
       ? JSON.parse(base64ToText(preflightIndex.content))
       : [];
