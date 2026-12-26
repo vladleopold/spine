@@ -362,6 +362,48 @@ export function summarizeRendererLog(text) {
     peaks:peaks.slice(-8),canvasSizes,skinSelectionMode,capturedVp9Bytes,sourceSignal};
 }
 
+
+const SAFE_RENDER_STAGES = new Set([
+  "startup",
+  "opaque-preview-render",
+  "opaque-media-publish",
+  "alpha-preview-render",
+  "alpha-media-encode",
+  "alpha-media-publish",
+  "index-publish",
+  "full-export-dispatch",
+]);
+
+/**
+ * Return only bounded, allow-listed failure metadata. Never copy error messages,
+ * commands, stderr, source paths, upload IDs, animation names or asset names.
+ */
+export function safeRenderFailureDetails({stage, error={}, log=""}={}) {
+  const safeStage = SAFE_RENDER_STAGES.has(stage) ? stage : "startup";
+  const summary = String(log || "").trim() ? summarizeRendererLog(log) : null;
+  let failureClass = "RENDER_FAILED";
+  if (summary && summary.distinctError && summary.distinctError !== "UNCLASSIFIED") {
+    failureClass = summary.distinctError;
+  } else if (summary && summary.startupErrorClass && summary.startupErrorClass !== "NONE") {
+    failureClass = summary.startupErrorClass;
+  } else if (error?.timedOut === true || error?.code === "COMMAND_TIMEOUT") {
+    failureClass = "COMMAND_TIMEOUT";
+  } else if (typeof error?.code === "string" && /^[A-Z][A-Z0-9_]{1,63}$/.test(error.code)) {
+    failureClass = error.code;
+  } else if (Number.isInteger(error?.status) && error.status !== 0) {
+    failureClass = "COMMAND_EXIT_NONZERO";
+  }
+  const signal = typeof error?.signal === "string" && /^SIG[A-Z0-9]{1,16}$/.test(error.signal)
+    ? error.signal : null;
+  return {
+    stage: safeStage,
+    failureClass,
+    exitCode: Number.isInteger(error?.status) ? error.status : null,
+    signal,
+    timedOut: error?.timedOut === true || error?.code === "COMMAND_TIMEOUT",
+  };
+}
+
 if(process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()) && process.argv.length>2){
   const log=readRendererLogExcerpt(process.argv[2]);
   console.log("SANITIZED_RENDER_RESULT="+JSON.stringify(summarizeRendererLog(log)));

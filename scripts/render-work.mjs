@@ -69,6 +69,7 @@ const report={
  code:selection.code||null,
  formats:[],
 };
+let currentStage='startup';
 const writeReport=()=>writeRenderVerification('render-verification.json',report);
 const commandTimeoutMs=cmd=>({
  git:120_000,
@@ -97,6 +98,7 @@ function executeCommand(cmd,args,stdio,forwardOutput=true,options={}){
   error.elapsedMs=result.elapsedMs;
   error.renderOutput=stdout+'\n'+stderr;
   error.status=result.status;
+  error.code='COMMAND_EXIT_NONZERO';
   throw error;
  }
  return stdout;
@@ -184,7 +186,13 @@ async function markBlockedSelection(){
   }
 }
 process.on('uncaughtException',error=>{
- const safeCode=typeof error?.code==='string'&&/^[A-Z0-9_]{2,64}$/.test(error.code)?error.code:'RENDER_FAILED';
+ const details=safeRenderFailureDetails({stage:currentStage,error,log:error?.renderOutput||error?.stderr||''});
+ report.failureStage=details.stage;
+ report.failureClass=details.failureClass;
+ report.exitCode=details.exitCode;
+ report.signal=details.signal;
+ report.timedOut=details.timedOut;
+ const safeCode=typeof error?.code==='string'&&/^[A-Z0-9_]{2,64}$/.test(error.code)?error.code:details.failureClass;
  if(safeCode==='STALE_RENDER_SUPERSEDED'){
   report.status='superseded';report.code=safeCode;writeReport();
   console.log('SPINE_RENDER_SUPERSEDED=SOURCE_CHANGED_DURING_RENDER');
@@ -219,6 +227,7 @@ const gameCamera=parseGameCamera(config.gameCamera);
 if(gameCamera)flags.push(`--game-camera=${gameCamera.width}x${gameCamera.height}`);
 if(selection.animation==='__SPINE_AUTO__')flags.push('--allow-visible-track-fallback');
 try{
+ currentStage='opaque-preview-render';
  runCaptured('node',['scripts/spine-export-webm.mjs',...flags]);
 }catch(error){
  const logPath=path.join(temp,'renderer.log');
@@ -298,14 +307,17 @@ async function publish(update){
  }
 }
 const url=file=>`${origin}/assets/${workPath}/${file}`;
+currentStage='opaque-media-publish';
 await publish({webmStatus:'ready',webmError:null,webmPreview:url('preview.webm'),webmPreviewMedium:url('preview-medium.webm'),webmPreviewLow:url('preview-low.webm'),webmPreviewPath:`${workPath}/preview.webm`,webpPoster:url('preview.webp'),webpPosterMedium:url('preview-medium.webp'),webpPosterLow:url('preview-low.webp'),previewWidth:meta.width,previewHeight:meta.height,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount,qualityWidths:meta.qualityWidths,defaultAnimation:meta.animation,previewAnimation:meta.animation,animations:meta.animations,skeleton:meta.skeleton,atlas:meta.atlas,textures:meta.textures,webmGeneratedAt:new Date().toISOString()});
 // Verify every Download format and size on the requested animation. Remaining
 // animations are handled by the existing full-export workflow after this run.
-run('node',['scripts/spine-export-webm.mjs',...flags.filter(f=>!f.startsWith('--output=')),'--alpha',`--output=${path.join(temp,'alpha.webm')}`]);
+currentStage='alpha-preview-render';
+runCaptured('node',['scripts/spine-export-webm.mjs',...flags.filter(f=>!f.startsWith('--output=')),'--alpha',`--output=${path.join(temp,'alpha.webm')}`]);
 const anim=meta.animation;
 const safe=anim.replace(/[^a-zA-Z0-9_-]/g,'_');
 const downloads={...(found.entry.allAnimationPreviews?.[anim]||{}),qualityWidths:meta.qualityWidths,previewDuration:meta.animationDuration,previewFrameCount:meta.previewFrameCount};
 for(const [suffix,cap]of [['',''],['-medium','Medium'],['-low','Low']]){
+ currentStage='alpha-media-encode';
  const opaque=path.join(temp,`preview${suffix}.webm`),alpha=path.join(temp,`alpha${suffix}.webm`);
  probe(alpha);
  const mp4=path.join(temp,`preview${suffix}.mp4`),mov=path.join(temp,`alpha${suffix}.mov`),gif=path.join(temp,`alpha${suffix}.gif`),zip=path.join(temp,`alpha${suffix}.png.zip`);
@@ -323,11 +335,17 @@ for(const [suffix,cap]of [['',''],['-medium','Medium'],['-low','Low']]){
   }else{add(file,dst);downloads[key+cap]=`${origin}/assets/${dst}`;}
  }
 }
+currentStage='alpha-media-publish';
 const existingPreviews={...(entryForUpload(process.cwd(),id).entry.allAnimationPreviews||{})};
 delete existingPreviews.__SPINE_AUTO__;
 await publish({allAnimationPreviews:{...existingPreviews,[anim]:downloads},fullExportStatus:(meta.animations.length===1?'ready':'partial'),fullExportGeneratedAt:new Date().toISOString()});
 report.status='ready';
 report.code=null;
+report.failureStage=null;
+report.failureClass=null;
+report.exitCode=null;
+report.signal=null;
+report.timedOut=false;
 writeReport();
 for (const targetId of new Set([id, ...(process.env.GITHUB_EVENT_NAME === 'push' ? (config.verifyUploadIds || []) : [])])) {
  await dispatchFullExport({uploadId:targetId,origin,owner:'vladleopold',repo:'spine',branch:'main'});
