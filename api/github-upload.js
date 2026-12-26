@@ -77,7 +77,9 @@ function cleanRepoPath(value = '') {
 
 async function authorizeLibraryAssetWrite(settings, rawPath, googlePayload) {
   const parsed = parseLibraryAssetPath(rawPath);
-  if (!parsed) throw badRequest('Asset writes are restricted to a library entry directory');
+  if (!parsed || parsed.library !== settings.basePath) {
+    throw badRequest('Asset writes must stay inside the configured library namespace');
+  }
   const indexPath = joinRepoPath(settings.basePath, 'index.json');
   const currentIndex = await getGitHubContent(settings, indexPath);
   const entries = currentIndex?.content && currentIndex.encoding === 'base64'
@@ -1651,7 +1653,7 @@ export default async function handler(request, response) {
     entry = normalizedSpineEntry.entry;
 
     const uploadFolder = parseLibraryAssetPath(`${uploadPath}/.upload-check`);
-    if (!uploadFolder || uploadFolder.relativePath !== '.upload-check' || uploadFolder.entryId !== String(entry?.id || '')) {
+    if (!uploadFolder || uploadFolder.library !== settings.basePath || uploadFolder.relativePath !== '.upload-check' || uploadFolder.entryId !== String(entry?.id || '')) {
       throw badRequest('Upload path must match the library entry ID');
     }
     const indexPath = joinRepoPath(settings.basePath, 'index.json');
