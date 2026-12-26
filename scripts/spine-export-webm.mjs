@@ -2170,11 +2170,19 @@ try {
   }
 
   let previewFrameCount = 0;
+  let previewFps = 0;
   for (const output of [outPaths.webmHigh, outPaths.webmMedium, outPaths.webmLow]) {
-    const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_read_frames', '-of', 'json', output], { encoding: 'utf8' }));
-    const frameCount = Number(probe.streams?.[0]?.nb_read_frames);
-    if (!(probe.streams?.[0]?.width > 0) || !Number.isSafeInteger(frameCount) || frameCount <= 0) throw new Error(`Invalid rendered video: ${output}`);
-    if (output === outPaths.webmHigh) previewFrameCount = frameCount;
+    const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_read_frames,avg_frame_rate', '-of', 'json', output], { encoding: 'utf8' }));
+    const stream=probe.streams?.[0]||{};
+    const frameCount = Number(stream.nb_read_frames);
+    const [rateNumerator,rateDenominator]=String(stream.avg_frame_rate||'0/1').split('/').map(Number);
+    const fps=rateDenominator>0?rateNumerator/rateDenominator:0;
+    if (!(stream.width > 0) || !Number.isSafeInteger(frameCount) || frameCount <= 0 || fps<59.5)
+      throw new Error(`Invalid rendered video or frame rate (${fps}fps): ${output}`);
+    if (output === outPaths.webmHigh) {
+      previewFrameCount = frameCount;
+      previewFps = fps;
+    }
   }
   const finalWebmBuffer = fs.existsSync(outPaths.webmHigh) ? fs.readFileSync(outPaths.webmHigh) : Buffer.from([]);
   
@@ -2185,6 +2193,7 @@ try {
     skin: chosenSkin === null ? 'default' : chosenSkin,
     animationDuration: captureDuration,
     previewFrameCount,
+    previewFps,
     sourceAnimationDuration: effectiveDuration || null,
     previewDurationInferred: !(effectiveDuration >= 0.5),
     // Real pixel width of each tier. The download picker labels its buttons
