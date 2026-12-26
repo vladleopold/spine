@@ -110,3 +110,13 @@ test('public API serialization strips Google subject identifiers', () => {
   assert.ok(start >= 0 && end > start, 'public library serializer must exist');
   assert.match(api.slice(start, end), /delete\\s+next\\.ownerGoogleSub/);
 });
+
+test('public owner IDs are never accepted from the request body', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(api, /body\\?\\.publicOwnerId/);
+});
+
+test('owner subject values are stripped before public index writes', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.equal((api.match(/delete nextEntry\\.ownerGoogleSub/g) || []).length, 2);
+});
