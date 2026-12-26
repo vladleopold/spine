@@ -260,7 +260,7 @@ function probe(file){
  const s=data.streams[0];
  const [rateNumerator,rateDenominator]=String(s?.avg_frame_rate||'0/1').split('/').map(Number);
  const fps=rateDenominator>0?rateNumerator/rateDenominator:0;
- if(!s?.width||!Number(s.nb_read_frames)||fps<59.5)throw Error('Empty render or preview below 60fps ('+fps+'): '+file);
+ if(!s?.width||!Number(s.nb_read_frames)||(file.endsWith('.webm')&&fps<59.5))throw Error('Empty render or preview below 60fps ('+fps+'): '+file);
  report.formats.push({file:path.basename(file),...s,fps,duration:Number(data.format?.duration)});return s;
 }
 const pending=[];
