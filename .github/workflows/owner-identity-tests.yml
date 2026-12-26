@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'lib/owner-identity.mjs'
+      - 'api/github-upload.js'
       - 'tests/owner-identity.test.mjs'
       - '.github/workflows/owner-identity-tests.yml'
   push:
