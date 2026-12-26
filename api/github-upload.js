@@ -1183,6 +1183,7 @@ export default async function handler(request, response) {
         ...(existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: isSpineExportEntry(entry) ? 'pending' : 'skipped' }),
       };
       delete nextEntry.ownerGoogleSub;
+      if (!googlePayload?.email) delete nextEntry.ownerEmail;
        const nextEntries = existingEntry
          ? currentEntries.map((e) => (e.id === entry.id ? nextEntry : e))
          : [...currentEntries, nextEntry];
@@ -1685,6 +1686,8 @@ export default async function handler(request, response) {
     const manifestPath = joinRepoPath(uploadPath, 'manifest.json');
     const currentPreview = await getGitHubContent(settings, previewPath);
     const currentManifest = await getGitHubContent(settings, manifestPath);
+    if (currentPreview && !preexistingEntry) throw unauthorized('Refusing to overwrite an unclaimed preview', 403);
+    if (currentManifest && !preexistingEntry) throw unauthorized('Refusing to overwrite an unclaimed manifest', 403);
     await putGitHubContent(settings, previewPath, textToBase64(previewHtml), `${commitPrefix}: preview.html`, currentPreview?.sha, origin);
     await putGitHubContent(settings, manifestPath, textToBase64(JSON.stringify(entry, null, 2)), `${commitPrefix}: manifest.json`, currentManifest?.sha, origin);
 
@@ -1705,7 +1708,10 @@ export default async function handler(request, response) {
       ...(blockedAnimationMetadata || (existingEntry?.webmStatus === 'ready' ? { webmStatus: 'ready' } : { webmStatus: 'pending' })),
     };
     delete nextEntry.ownerGoogleSub;
-    const nextEntries = [...currentEntries, nextEntry];
+      if (!googlePayload?.email) delete nextEntry.ownerEmail;
+    const nextEntries = existingEntry
+      ? currentEntries.map((currentEntry) => currentEntry.id === entry.id ? nextEntry : currentEntry)
+      : [...currentEntries, nextEntry];
 
     await putGitHubContent(settings, indexPath, textToBase64(JSON.stringify(nextEntries, null, 2)), `${commitPrefix}: update library index`, currentIndex?.sha, origin);
     const dataScience = await updateDataScienceCatalog(settings, body, nextEntry, commitPrefix, origin);
