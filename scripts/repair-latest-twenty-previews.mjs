@@ -225,12 +225,11 @@ function existingMediaOk(entry){
   if(!selectedSet||!selectedName)return false;
   const frames=Number(record?.previewFrameCount||0);
   const duration=Number(record?.previewDuration||0);
-  // A genuinely moving 8+ frame clip is still a usable low-quality preview.
-  // Do not reject an already-installed original merely because its FPS is low.
+  const indexedFps=Number(record?.previewFps||0);
   if(frames>0&&frames<8)return false;
   if(duration>0&&duration<0.5)return false;
   if(process.env.SPINE_REPAIR_INDEX_ONLY==="1")
-    return Boolean(record?.webmPreview&&record?.webpPoster&&frames>=8&&duration>=0.5);
+    return Boolean(record?.webmPreview&&record?.webpPoster&&frames>=8&&duration>=0.5&&indexedFps>=59.5);
   const filesReady=mediaNames.every(name=>{
     try{return fs.statSync(path.join(root,entry.previewPath,name)).size>128;}
     catch{return false;}
@@ -242,13 +241,15 @@ function existingMediaOk(entry){
       const file=path.join(root,entry.previewPath,name);
       const data=JSON.parse(execFileSync("ffprobe",[
         "-v","error","-count_frames","-select_streams","v:0",
-        "-show_entries","stream=width,height,nb_read_frames:format=duration",
+        "-show_entries","stream=width,height,nb_read_frames,avg_frame_rate:format=duration",
         "-of","json",file,
       ],{encoding:"utf8",timeout:30000}));
       const stream=data.streams?.[0]||{};
+      const [rateNumerator,rateDenominator]=String(stream.avg_frame_rate||"0/1").split("/").map(Number);
       const item={width:Number(stream.width),height:Number(stream.height),
-        frames:Number(stream.nb_read_frames),duration:Number(data.format?.duration)};
-      if(!(item.width>0&&item.height>0&&item.frames>=8&&item.duration>=0.5))return false;
+        frames:Number(stream.nb_read_frames),duration:Number(data.format?.duration),
+        fps:rateDenominator>0?rateNumerator/rateDenominator:0};
+      if(!(item.width>0&&item.height>0&&item.frames>=8&&item.duration>=0.5&&item.fps>=59.5))return false;
       probes[name]=item;
     }
     if(!(probes["preview-medium.webm"].width<probes["preview.webm"].width&&
@@ -519,14 +520,16 @@ if(action==="matrix"){
         for(const name of ["preview.webm","preview-medium.webm","preview-low.webm"]) {
           const data=JSON.parse(execFileSync("ffprobe", [
             "-v","error","-count_frames","-select_streams","v:0",
-            "-show_entries","stream=nb_read_frames,width,height:format=duration",
+            "-show_entries","stream=nb_read_frames,width,height,avg_frame_rate:format=duration",
             "-of","json",path.join(artifact,name),
           ],{encoding:"utf8",timeout:30000}));
           const stream=data.streams?.[0],frames=Number(stream?.nb_read_frames),
             seconds=Number(data.format?.duration);
-          if(!(seconds>=0.5&&frames>=8&&stream?.width>0&&stream?.height>0))
-            throw new Error("Video has too few real frames");
-          if(name==="preview.webm")mainVideo={frames,seconds};
+          const [rateNumerator,rateDenominator]=String(stream?.avg_frame_rate||"0/1").split("/").map(Number);
+          const fps=rateDenominator>0?rateNumerator/rateDenominator:0;
+          if(!(seconds>=0.5&&frames>=8&&stream?.width>0&&stream?.height>0&&fps>=59.5))
+            throw new Error("Video has too few frames or is below 60fps");
+          if(name==="preview.webm")mainVideo={frames,seconds,fps};
         }
       }catch{complete=false;}
     }
@@ -623,6 +626,7 @@ if(action==="matrix"){
     if(mainVideo) {
       record.previewFrameCount=mainVideo.frames;
       record.previewDuration=mainVideo.seconds;
+      record.previewFps=mainVideo.fps;
     } else if(Number(meta.animationDuration)>0)record.previewDuration=meta.animationDuration;
     record.lastPreviewRetryError="";
     const previous=record.allAnimationPreviews && typeof record.allAnimationPreviews==="object"
@@ -632,6 +636,7 @@ if(action==="matrix"){
       [animation]:{
         ...(previous[animation]||{}),
         webmPreview:webm,webmPreviewMedium:record.webmPreviewMedium,
+        previewFps:mainVideo?.fps||Number(meta.previewFps)||0,
         webmPreviewLow:record.webmPreviewLow,
         webpPoster:poster,webpPosterMedium:record.webpPosterMedium,
         webpPosterLow:record.webpPosterLow,
