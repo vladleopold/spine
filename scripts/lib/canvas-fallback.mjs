@@ -7,24 +7,23 @@
 export function shouldUseCanvasFallback({bytes=0,frames=0,fps=30,duration=0}){
   const size=Number(bytes)||0,count=Number(frames)||0;
   const rate=Math.min(120,Math.max(1,Number(fps)||30));
-  const expected=Math.min(900,Math.max(1,Math.ceil(Math.min(30,Math.max(.25,Number(duration)||.25))*rate)));
+  const expected=Math.min(1800,Math.max(1,Math.ceil(Math.min(30,Math.max(.25,Number(duration)||.25))*rate)));
   // A 2s recording with only 12 encoded frames is too jerky to publish.
   const minimum=Math.max(8,Math.ceil(expected*.60));
   return size<10000 || count<minimum;
 }
 export function fallbackFrameCount({fps=30,duration=0}){
   const rate=Math.min(120,Math.max(1,Number(fps)||30));
-  return Math.max(8,Math.min(900,Math.ceil(Math.min(30,Math.max(.25,Number(duration)||.25))*rate)));
+  return Math.max(8,Math.min(1800,Math.ceil(Math.min(30,Math.max(.25,Number(duration)||.25))*rate)));
 }
 
 /**
- * Deterministic PNG capture calls the browser compositor once per frame.
- * Cap that slower recovery path at 15fps; the regular MediaRecorder path
- * continues to use the requested export FPS.
+ * Deterministic PNG capture must preserve the requested export frame rate.
+ * Keep the frame-count ceiling at 1800 so a 30-second clip can be captured
+ * at 60fps without allowing unbounded temporary PNG generation.
  */
 export function deterministicFallbackFps(fps=30){
-  const rate=Math.min(120,Math.max(1,Number(fps)||30));
-  return Math.min(rate,15);
+  return Math.min(120,Math.max(1,Number(fps)||30));
 }
 
 /**
