@@ -726,13 +726,13 @@ function isSameLibraryOwner(entry, targetEntry) {
   return Boolean(ownerEmail && entryEmail && entryEmail === ownerEmail);
 }
 
-function dataScienceBasePathFor(body) {
-  return cleanRepoPath(process.env.DATA_SCIENCE_BASE_PATH || body?.dataScience?.basePath || 'data-science');
+function dataScienceBasePathFor() {
+  return cleanRepoPath(process.env.DATA_SCIENCE_BASE_PATH || 'data-science');
 }
 
 async function updateDataScienceCatalog(settings, body, entry, commitPrefix, origin) {
   if (body?.dataScience?.enabled === false) return null;
-  const basePath = dataScienceBasePathFor(body);
+  const basePath = dataScienceBasePathFor();
   if (!basePath) return null;
 
   const metadata = inferDataScienceMetadata(entry, settings);
@@ -1022,6 +1022,7 @@ export default async function handler(request, response) {
       if (!sourceProof) return response.status(400).json({ error: 'Invalid source proof payload' });
       const anchorPath = cleanRepoPath(body?.anchorPath || joinRepoPath(body?.uploadPath || sourceProof?.github?.previewPath || '', 'blockchain-anchor.json'));
       if (!anchorPath) return response.status(400).json({ error: 'Invalid blockchain anchor path' });
+      const { existingEntry } = await authorizeLibraryAssetWrite(settings, anchorPath, googlePayload);
 
       const anchor = await createBlockchainAnchor({
         sourceProof,
@@ -1031,6 +1032,7 @@ export default async function handler(request, response) {
         origin,
       });
       const currentAnchor = await getGitHubContent(settings, anchorPath);
+      if (currentAnchor && !existingEntry) throw unauthorized('Refusing to overwrite an unclaimed proof anchor', 403);
       const writeResult = await putGitHubContent(
         settings,
         anchorPath,
