@@ -49,3 +49,20 @@ test('data-science catalog writes cannot be redirected by request payloads', () 
   assert.match(api, /process\.env\.DATA_SCIENCE_BASE_PATH\s*\|\|\s*'data-science'/);
   assert.doesNotMatch(api, /process\.env\.DATA_SCIENCE_BASE_PATH\s*\|\|\s*body\?\.dataScience\?\.basePath/);
 });
+
+test('GitHub repository and branch are never selected from an unauthenticated request body', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  const start = api.indexOf('    const settings = {');
+  const end = api.indexOf('    };', start);
+  assert.ok(start >= 0 && end > start, 'server settings block must exist');
+  const settings = api.slice(start, end);
+  assert.doesNotMatch(settings, /body\?\.settings\?\.(owner|repo|branch)/);
+  assert.match(settings, /process\.env\.GITHUB_OWNER\s*\|\|\s*defaultOwner/);
+  assert.match(settings, /process\.env\.GITHUB_REPO\s*\|\|\s*defaultRepo/);
+  assert.match(settings, /process\.env\.GITHUB_BRANCH\s*\|\|\s*defaultBranch/);
+});
+
+test('request-supplied library base paths are constrained to library namespaces', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.match(api, /SAFE_LIBRARY_BASE_PATH|\^library\(\?:_\\d\+\)\?\$/);
+});
