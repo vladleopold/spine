@@ -23,3 +23,23 @@ test('main upload validates entry ownership before writing any uploaded files', 
   assert.ok(ownershipCheck > actionStart && ownershipCheck < writeStart,
     'existing entry ownership must be checked before asset writes');
 });
+
+test('anonymous uploads cannot assign a victim email as the public owner', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  assert.equal((api.match(/if\s*\(!googlePayload\?\.email\)\s*delete\s+nextEntry\.ownerEmail/g) || []).length, 2);
+});
+
+test('main upload protects preview and manifest from unclaimed overwrites', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  const actionStart = api.indexOf("if (!settings.owner || !settings.repo || !uploadPath || !entry || !previewHtml || files.length < 3)");
+  const action = api.slice(actionStart);
+  assert.match(action, /if\s*\(currentPreview\s*&&\s*!preexistingEntry\)/);
+  assert.match(action, /if\s*\(currentManifest\s*&&\s*!preexistingEntry\)/);
+});
+
+test('main upload replaces an existing owned entry instead of appending a duplicate', () => {
+  const api = readFileSync(new URL('../api/github-upload.js', import.meta.url), 'utf8');
+  const actionStart = api.indexOf("if (!settings.owner || !settings.repo || !uploadPath || !entry || !previewHtml || files.length < 3)");
+  const action = api.slice(actionStart);
+  assert.match(action, /existingEntry\s*\?\s*currentEntries\.map/);
+});
