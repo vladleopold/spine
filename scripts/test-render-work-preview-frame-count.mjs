@@ -10,7 +10,12 @@ assert.match(
 );
 assert.match(
   source,
-  /qualityWidths:\s*meta\.qualityWidths,\s*previewDuration:\s*meta\.animationDuration,\s*previewFrameCount:\s*meta\.previewFrameCount/,
+  /previewFps:\s*meta\.previewFps/,
+  'the root preview index update must publish the ffprobe-verified frame rate',
+);
+assert.match(
+  source,
+  /qualityWidths:\s*meta\.qualityWidths,\s*previewDuration:\s*meta\.animationDuration,\s*previewFrameCount:\s*meta\.previewFrameCount,\s*previewFps:\s*meta\.previewFps/,
   'each allAnimationPreviews entry must publish its own verified frame count',
 );
 
