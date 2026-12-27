@@ -176380,7 +176380,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T22-37-22-575Z/preview.webp",
     "thumbnailPosterPath": "char_blue-2026-05-24T22-37-22-575Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -176714,8 +176714,8 @@
         "webpPoster": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T22-37-22-575Z/preview.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "failed",
+    "previewError": "Native preview render did not pass media acceptance",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
     "posterGeneratedAt": "2026-12-26T13:02:53.666Z",
     "previewAnimation": "blowing_bubbles",
@@ -176723,7 +176723,7 @@
     "dispatchStatus": "rendered",
     "previewUpdatedAt": "2026-12-26T13:02:53.666Z",
     "previewFrameCount": 217,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance"
   },
   {
     "id": "ch_malik_dd_esoteric-2026-05-24T22-24-35-769Z",
@@ -177262,7 +177262,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview.webm",
     "webmPreviewPath": "library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:02:55.206Z",
+    "webmGeneratedAt": "2026-12-27T14:55:41.100Z",
     "previewWidth": 612,
     "previewHeight": 796,
     "skeletonWidth": 479.25,
@@ -177272,7 +177272,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:02:55.206Z",
+    "posterGeneratedAt": "2026-12-27T14:55:41.100Z",
     "allAnimationPreviews": {
       "blink": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-medium.webm",
@@ -177286,7 +177286,8 @@
         "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-low.webm",
         "webpPoster": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview.webp",
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-medium.webp",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-low.webp"
+        "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/ch_ellie_dd-2026-05-24T22-22-05-772Z/preview-low.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -177295,10 +177296,11 @@
     "previewAnimation": "idle",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:02:55.206Z",
-    "previewFrameCount": 80,
+    "previewUpdatedAt": "2026-12-27T14:55:41.100Z",
+    "previewFrameCount": 320,
     "previewDuration": 5.334,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "ch_zeke_dd-2026-05-24T22-19-02-857Z",
@@ -177335,7 +177337,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/ch_zeke_dd-2026-05-24T22-19-02-857Z/preview.webp",
     "thumbnailPosterPath": "ch_zeke_dd-2026-05-24T22-19-02-857Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -177573,8 +177575,8 @@
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/ch_zeke_dd-2026-05-24T22-19-02-857Z/preview-low.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "failed",
+    "previewError": "Native preview render did not pass media acceptance",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
     "previewAnimation": "idle",
     "webmError": null,
@@ -177582,7 +177584,7 @@
     "previewUpdatedAt": "2026-12-26T13:02:55.490Z",
     "previewFrameCount": 30,
     "previewDuration": 2,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance"
   },
   {
     "id": "ch_zadie_dd-2026-05-24T22-09-56-166Z",
@@ -177619,7 +177621,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/ch_zadie_dd-2026-05-24T22-09-56-166Z/preview.webp",
     "thumbnailPosterPath": "ch_zadie_dd-2026-05-24T22-09-56-166Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -177857,8 +177859,8 @@
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/ch_zadie_dd-2026-05-24T22-09-56-166Z/preview-low.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "failed",
+    "previewError": "Native preview render did not pass media acceptance",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
     "previewAnimation": "idle",
     "webmError": null,
@@ -177866,7 +177868,7 @@
     "previewUpdatedAt": "2026-12-26T13:02:55.945Z",
     "previewFrameCount": 155,
     "previewDuration": 2.646504,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance"
   },
   {
     "id": "ch_malik_dd_esoteric-2026-05-24T22-01-11-044Z",
@@ -177908,7 +177910,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/ch_malik_dd_esoteric-2026-05-24T22-01-11-044Z/preview.webp",
     "thumbnailPosterPath": "ch_malik_dd_esoteric-2026-05-24T22-01-11-044Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -178148,8 +178150,8 @@
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/ch_malik_dd_esoteric-2026-05-24T22-01-11-044Z/preview-low.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "failed",
+    "previewError": "Native preview render did not pass media acceptance",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
     "previewAnimation": "idle",
     "webmError": null,
@@ -178157,7 +178159,7 @@
     "previewUpdatedAt": "2026-12-26T13:02:56.423Z",
     "previewFrameCount": 233,
     "previewDuration": 3.994928,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance"
   },
   {
     "id": "mr_e-2026-05-24T21-47-52-993Z",
@@ -179576,7 +179578,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webm",
     "webmPreviewPath": "library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:02:58.148Z",
+    "webmGeneratedAt": "2026-12-27T14:55:42.959Z",
     "previewWidth": 1232,
     "previewHeight": 1920,
     "skeletonWidth": 963.04,
@@ -179586,7 +179588,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:02:58.148Z",
+    "posterGeneratedAt": "2026-12-27T14:55:42.959Z",
     "allAnimationPreviews": {
       "climb_belayon_nina": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview-medium.webm",
@@ -179594,7 +179596,8 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T21-01-03-719Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -179603,10 +179606,11 @@
     "previewAnimation": "climb_belayon_nina",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:02:58.148Z",
-    "previewFrameCount": 23,
-    "previewDuration": 1.534,
-    "lastPreviewRetryError": ""
+    "previewUpdatedAt": "2026-12-27T14:55:42.959Z",
+    "previewFrameCount": 90,
+    "previewDuration": 1.5,
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "nina_rig_3q-2026-05-24T20-58-45-874Z",
@@ -179859,7 +179863,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webm",
     "webmPreviewPath": "library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:02:59.472Z",
+    "webmGeneratedAt": "2026-12-27T14:55:44.168Z",
     "previewWidth": 1232,
     "previewHeight": 1920,
     "skeletonWidth": 963.04,
@@ -179869,7 +179873,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:02:59.472Z",
+    "posterGeneratedAt": "2026-12-27T14:55:44.168Z",
     "allAnimationPreviews": {
       "climb_belayon_nina": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview-medium.webm",
@@ -179877,19 +179881,21 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/nina_rig_3q-2026-05-24T20-58-45-874Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "previewDuration": 1.534,
+    "previewDuration": 1.5,
     "previewAnimation": "climb_belayon_nina",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:02:59.472Z",
-    "previewFrameCount": 23,
-    "lastPreviewRetryError": ""
+    "previewUpdatedAt": "2026-12-27T14:55:44.168Z",
+    "previewFrameCount": 90,
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "molly_for_spine-2026-05-24T20-56-40-789Z",
@@ -180147,7 +180153,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview.webm",
     "webmPreviewPath": "library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview.webm",
     "webmAnimDuration": 3,
-    "webmGeneratedAt": "2026-12-26T13:03:01.453Z",
+    "webmGeneratedAt": "2026-12-27T14:55:46.171Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-medium.webm",
@@ -180157,7 +180163,7 @@
     "previewHeight": 1920,
     "skeletonWidth": 1643,
     "skeletonHeight": 3192,
-    "posterGeneratedAt": "2026-12-26T13:03:01.453Z",
+    "posterGeneratedAt": "2026-12-27T14:55:46.171Z",
     "allAnimationPreviews": {
       "blink": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-medium.webm",
@@ -180173,7 +180179,8 @@
         "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-low.webm",
         "webpPoster": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview.webp",
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-medium.webp",
-        "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-low.webp"
+        "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/molly_for_spine-2026-05-24T20-56-40-789Z/preview-low.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -180182,10 +180189,11 @@
     "previewAnimation": "idle",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:01.453Z",
-    "previewFrameCount": 60,
+    "previewUpdatedAt": "2026-12-27T14:55:46.171Z",
+    "previewFrameCount": 240,
     "previewDuration": 4,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "char_blue-2026-05-24T20-54-17-339Z",
@@ -180558,7 +180566,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webm",
     "webmPreviewPath": "library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webm",
     "webmAnimDuration": 3.6667,
-    "webmGeneratedAt": "2026-12-26T13:03:01.777Z",
+    "webmGeneratedAt": "2026-12-27T14:55:46.433Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview-medium.webm",
@@ -180566,7 +180574,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webp",
     "previewWidth": 200,
     "previewHeight": 200,
-    "previewDuration": 3.667063,
+    "previewDuration": 3.650459,
     "skeletonWidth": 139.8,
     "skeletonHeight": 146.85,
     "allAnimationPreviews": {
@@ -180576,19 +180584,21 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/char_blue-2026-05-24T20-54-17-339Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:01.777Z",
+    "posterGeneratedAt": "2026-12-27T14:55:46.433Z",
     "previewAnimation": "blowing_bubbles",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:01.777Z",
-    "previewFrameCount": 217,
-    "lastPreviewRetryError": ""
+    "previewUpdatedAt": "2026-12-27T14:55:46.433Z",
+    "previewFrameCount": 218,
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "json-miranda-2026-05-21T10-46-26-524Z",
@@ -180866,7 +180876,7 @@
     },
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webm",
     "webmPreviewPath": "library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webm",
-    "webmGeneratedAt": "2026-12-26T13:03:02.137Z",
+    "webmGeneratedAt": "2026-12-27T14:55:46.679Z",
     "previewWidth": 402,
     "previewHeight": 424,
     "skeletonWidth": 313.88,
@@ -180876,7 +180886,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:03:02.137Z",
+    "posterGeneratedAt": "2026-12-27T14:55:46.679Z",
     "allAnimationPreviews": {
       "Cheering_Happy _Victory": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview-medium.webm",
@@ -180884,7 +180894,8 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/json-miranda-2026-05-21T10-46-26-524Z/preview.webp",
+        "previewFps": 59.94005994005994
       }
     },
     "previewStatus": "ready",
@@ -180893,10 +180904,11 @@
     "previewAnimation": "Cheering_Happy _Victory",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:02.137Z",
+    "previewUpdatedAt": "2026-12-27T14:55:46.679Z",
     "previewFrameCount": 107,
-    "previewDuration": 1.783498,
-    "lastPreviewRetryError": ""
+    "previewDuration": 1.789647,
+    "lastPreviewRetryError": "",
+    "previewFps": 59.94005994005994
   },
   {
     "id": "white_cat_minify-2026-05-21T10-45-21-500Z",
@@ -184500,10 +184512,10 @@
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview-medium.webp",
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview.webm",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview.webp",
-    "webmGeneratedAt": "2026-12-26T13:03:07.110Z",
+    "webmGeneratedAt": "2026-12-27T14:55:48.688Z",
     "previewWidth": 420,
     "previewHeight": 1920,
-    "previewDuration": 1.534,
+    "previewDuration": 1.5,
     "skeletonWidth": 329,
     "skeletonHeight": 1997.6,
     "allAnimationPreviews": {
@@ -184513,13 +184525,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/speedline_effect-2026-05-14T08-27-10-956Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:07.110Z",
+    "posterGeneratedAt": "2026-12-27T14:55:48.688Z",
     "previewBlockedAnimation": "speedline_effect",
     "previewBlockedSourceFingerprint": "5fb719ef8570748c2f8d46ca74dc5e664e3a4d77f99a1e5b4d07b1b4fa6fedaa",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -184529,8 +184542,9 @@
     "previewAnimation": "speedline_effect",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:07.110Z",
-    "previewFrameCount": 23
+    "previewUpdatedAt": "2026-12-27T14:55:48.688Z",
+    "previewFrameCount": 90,
+    "previewFps": 60
   },
   {
     "id": "fool_demo_fx-2026-05-14T08-20-31-261Z",
@@ -184786,7 +184800,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webm",
     "webmPreviewPath": "library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webm",
     "webmAnimDuration": 0.4333,
-    "webmGeneratedAt": "2026-12-26T13:03:07.924Z",
+    "webmGeneratedAt": "2026-12-27T14:55:49.285Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-medium.webm",
@@ -184794,7 +184808,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webp",
     "previewWidth": 960,
     "previewHeight": 720,
-    "previewDuration": 1.976014,
+    "previewDuration": 2,
     "allAnimationPreviews": {
       "summon_fx": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-medium.webm",
@@ -184802,13 +184816,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_demo_fx-2026-05-14T08-20-31-261Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:07.924Z",
+    "posterGeneratedAt": "2026-12-27T14:55:49.285Z",
     "previewBlockedAnimation": "summon_fx",
     "previewBlockedSourceFingerprint": "8c6048522241c089567fe790207c786a2d4f9695decb3eb537f34b80e9d5b071",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -184818,8 +184833,9 @@
     "previewAnimation": "summon_fx",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:07.924Z",
-    "previewFrameCount": 114
+    "previewUpdatedAt": "2026-12-27T14:55:49.285Z",
+    "previewFrameCount": 120,
+    "previewFps": 60
   },
   {
     "id": "fool_hv_1-2026-05-14T08-18-15-650Z",
@@ -184854,7 +184870,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T08-18-15-650Z/preview.webp",
     "thumbnailPosterPath": "fool_hv_1-2026-05-14T08-18-15-650Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -185113,8 +185129,8 @@
         "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T08-18-15-650Z/preview.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "failed",
+    "previewError": "Native preview render did not pass media acceptance",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
     "posterGeneratedAt": "2026-12-26T13:03:08.359Z",
     "previewAnimation": "fool_hv_1",
@@ -185122,7 +185138,7 @@
     "dispatchStatus": "rendered",
     "previewUpdatedAt": "2026-12-26T13:03:08.359Z",
     "previewFrameCount": 80,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance"
   },
   {
     "id": "fool_hv_1-2026-05-14T07-53-51-169Z",
@@ -185399,10 +185415,10 @@
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview-medium.webp",
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview.webm",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview.webp",
-    "webmGeneratedAt": "2026-12-26T13:03:08.800Z",
+    "webmGeneratedAt": "2026-12-27T14:55:49.796Z",
     "previewWidth": 400,
     "previewHeight": 336,
-    "previewDuration": 1.484322,
+    "previewDuration": 1.5,
     "skeletonWidth": 313,
     "skeletonHeight": 263.59,
     "allAnimationPreviews": {
@@ -185412,13 +185428,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T07-53-51-169Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:08.800Z",
+    "posterGeneratedAt": "2026-12-27T14:55:49.796Z",
     "previewBlockedAnimation": "fool_hv_1",
     "previewBlockedSourceFingerprint": "761c8b3dcb246df474540e4d2c1fe87c2c9960455ed1ef117f3fc20769eada29",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -185428,8 +185445,9 @@
     "previewAnimation": "fool_hv_1",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:08.800Z",
-    "previewFrameCount": 85
+    "previewUpdatedAt": "2026-12-27T14:55:49.796Z",
+    "previewFrameCount": 90,
+    "previewFps": 60
   },
   {
     "id": "instruction-2026-05-14T07-09-57-306Z",
@@ -185789,7 +185807,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview.webm",
     "webmPreviewPath": "library_01/instruction-2026-05-14T07-09-57-306Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:03:10.033Z",
+    "webmGeneratedAt": "2026-12-27T14:55:50.889Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview-medium.webm",
@@ -185807,13 +185825,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/instruction-2026-05-14T07-09-57-306Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:10.033Z",
+    "posterGeneratedAt": "2026-12-27T14:55:50.889Z",
     "previewBlockedAnimation": "idle_landscape",
     "previewBlockedSourceFingerprint": "7fcea8c3c9b37befaa09be5aab8a286aa13b757d21fcd432d0afe973e6021a80",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -185823,8 +185842,9 @@
     "previewAnimation": "idle_landscape",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:10.033Z",
-    "previewFrameCount": 30
+    "previewUpdatedAt": "2026-12-27T14:55:50.889Z",
+    "previewFrameCount": 120,
+    "previewFps": 60
   },
   {
     "id": "placeholder_3-2026-05-14T07-08-11-324Z",
@@ -186079,7 +186099,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webm",
     "webmPreviewPath": "library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webm",
     "webmAnimDuration": 1.5,
-    "webmGeneratedAt": "2026-12-26T13:03:10.746Z",
+    "webmGeneratedAt": "2026-12-27T14:55:51.513Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-medium.webm",
@@ -186087,7 +186107,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webp",
     "previewWidth": 960,
     "previewHeight": 720,
-    "previewDuration": 1.534,
+    "previewDuration": 1.5,
     "allAnimationPreviews": {
       "loop": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-medium.webm",
@@ -186095,13 +186115,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/placeholder_3-2026-05-14T07-08-11-324Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:10.746Z",
+    "posterGeneratedAt": "2026-12-27T14:55:51.513Z",
     "previewBlockedAnimation": "loop",
     "previewBlockedSourceFingerprint": "e944ae354966d9e30b41b77d6a1ebb73d3d665cbfb4c29d3ea58ab8f87bb0d03",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -186111,8 +186132,9 @@
     "previewAnimation": "loop",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:10.746Z",
-    "previewFrameCount": 23
+    "previewUpdatedAt": "2026-12-27T14:55:51.513Z",
+    "previewFrameCount": 90,
+    "previewFps": 60
   },
   {
     "id": "fool_hv_1-2026-05-14T06-47-54-433Z",
@@ -186147,7 +186169,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T06-47-54-433Z/preview.webp",
     "thumbnailPosterPath": "fool_hv_1-2026-05-14T06-47-54-433Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "failed",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -186393,9 +186415,9 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T06-47-54-433Z/preview.webp",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T06-47-54-433Z/preview-medium.webp",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T06-47-54-433Z/preview-low.webp",
-    "previewStatus": "ready",
+    "previewStatus": "failed",
     "webmError": null,
-    "previewError": "",
+    "previewError": "Native preview render did not pass media acceptance",
     "dispatchStatus": "rendered",
     "previewUpdatedAt": "2026-12-26T13:03:11.187Z",
     "posterGeneratedAt": "2026-12-26T13:03:11.187Z",
@@ -186403,7 +186425,7 @@
     "previewHeight": 336,
     "previewFrameCount": 86,
     "previewDuration": 1.486947,
-    "lastPreviewRetryError": "",
+    "lastPreviewRetryError": "Live media missing or replacement failed real motion acceptance",
     "allAnimationPreviews": {
       "fool_hv_1": {
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T06-47-54-433Z/preview.webm",
@@ -186713,7 +186735,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webm",
     "webmPreviewPath": "library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webm",
     "webmAnimDuration": 2.4,
-    "webmGeneratedAt": "2026-12-26T13:03:12.788Z",
+    "webmGeneratedAt": "2026-12-27T14:55:53.322Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview-medium.webm",
@@ -186721,7 +186743,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webp",
     "previewWidth": 1808,
     "previewHeight": 1818,
-    "previewDuration": 2.467,
+    "previewDuration": 2.417,
     "skeletonWidth": 1412.24,
     "skeletonHeight": 1420.82,
     "allAnimationPreviews": {
@@ -186731,13 +186753,14 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/wheel_drops-2026-05-14T06-46-33-428Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:12.788Z",
+    "posterGeneratedAt": "2026-12-27T14:55:53.322Z",
     "previewBlockedAnimation": "2_1_in",
     "previewBlockedSourceFingerprint": "9b1b7d0ef7deb77fe4ef9df7d368b95de52622af3be5d65ce3213eec0ef5abeb",
     "previewBlockedRendererRevision": "auto-track-recovery-v20-dom-canvas-capture",
@@ -186747,8 +186770,9 @@
     "previewAnimation": "2_1_in",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:12.788Z",
-    "previewFrameCount": 37
+    "previewUpdatedAt": "2026-12-27T14:55:53.322Z",
+    "previewFrameCount": 145,
+    "previewFps": 60
   },
   {
     "id": "fool_hv_1-2026-05-14T03-23-38-897Z",
@@ -186985,7 +187009,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webm",
     "webmPreviewPath": "library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webm",
     "webmAnimDuration": 1.5,
-    "webmGeneratedAt": "2026-12-26T13:03:13.226Z",
+    "webmGeneratedAt": "2026-12-27T14:55:53.652Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview-medium.webm",
@@ -186993,7 +187017,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webp",
     "previewWidth": 400,
     "previewHeight": 336,
-    "previewDuration": 1.492161,
+    "previewDuration": 1.490145,
     "skeletonWidth": 313,
     "skeletonHeight": 263.59,
     "allAnimationPreviews": {
@@ -187003,19 +187027,21 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/fool_hv_1-2026-05-14T03-23-38-897Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
     "previewError": "",
     "previewStatusGeneratedAt": "2026-11-19T21:39:54.681Z",
-    "posterGeneratedAt": "2026-12-26T13:03:13.226Z",
+    "posterGeneratedAt": "2026-12-27T14:55:53.652Z",
     "previewAnimation": "fool_hv_1",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:13.226Z",
-    "previewFrameCount": 88,
-    "lastPreviewRetryError": ""
+    "previewUpdatedAt": "2026-12-27T14:55:53.652Z",
+    "previewFrameCount": 87,
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "summary-2x-2026-05-14T01-49-04-403Z",
@@ -187272,7 +187298,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webm",
     "webmPreviewPath": "library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:03:13.842Z",
+    "webmGeneratedAt": "2026-12-27T14:55:54.181Z",
     "previewWidth": 960,
     "previewHeight": 720,
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-low.webm",
@@ -187280,7 +187306,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:03:13.842Z",
+    "posterGeneratedAt": "2026-12-27T14:55:54.181Z",
     "allAnimationPreviews": {
       "summary_end": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-medium.webm",
@@ -187288,7 +187314,8 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/summary-2x-2026-05-14T01-49-04-403Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -187297,10 +187324,11 @@
     "previewAnimation": "summary_end",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:13.842Z",
-    "previewFrameCount": 11,
-    "previewDuration": 0.734,
-    "lastPreviewRetryError": ""
+    "previewUpdatedAt": "2026-12-27T14:55:54.181Z",
+    "previewFrameCount": 41,
+    "previewDuration": 0.684,
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "reelframe-2x-2026-05-14T01-48-10-226Z",
@@ -187336,7 +187364,7 @@
     "thumbnailPoster": "https://spine-link.vercel.app/assets/library_01/reelframe-2x-2026-05-14T01-48-10-226Z/preview.webp",
     "thumbnailPosterPath": "reelframe-2x-2026-05-14T01-48-10-226Z/preview.webp",
     "thumbnailType": "image",
-    "webmStatus": "ready",
+    "webmStatus": "blocked-incomplete-source",
     "sourceProof": {
       "type": "SpineLinkSourceProof",
       "version": 1,
@@ -187576,8 +187604,8 @@
         "webpPoster": "https://spine-link.vercel.app/assets/library_01/reelframe-2x-2026-05-14T01-48-10-226Z/preview.webp"
       }
     },
-    "previewStatus": "ready",
-    "previewError": "",
+    "previewStatus": "blocked",
+    "previewError": "The indexed skeleton, atlas or texture source graph cannot be loaded completely",
     "previewStatusGeneratedAt": "2026-11-19T21:51:07.513Z",
     "previewAnimation": "box_upgrade",
     "webmError": null,
@@ -187585,7 +187613,12 @@
     "previewUpdatedAt": "2026-12-26T13:03:14.409Z",
     "previewFrameCount": 11,
     "previewDuration": 0.734,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "",
+    "previewBlockedAnimation": "box_upgrade",
+    "previewBlockedSourceFingerprint": "a19fce3d460876605ec48a7167925c0217f5ff0ac2bba38f943a3dcb122f8f0d",
+    "previewBlockedRendererRevision": "auto-track-recovery-v22-webgl-canvas-capture",
+    "previewBlockedSkin": "",
+    "previewBlockedAt": "2026-12-27T14:55:54.381Z"
   },
   {
     "id": "pickmode-2x-2026-05-14T01-46-14-205Z",
@@ -187897,7 +187930,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webm",
     "webmPreviewPath": "library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webm",
     "webmAnimDuration": 2,
-    "webmGeneratedAt": "2026-12-26T13:03:15.058Z",
+    "webmGeneratedAt": "2026-12-27T14:55:54.966Z",
     "previewWidth": 960,
     "previewHeight": 720,
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-low.webm",
@@ -187905,7 +187938,7 @@
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-medium.webm",
     "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-medium.webp",
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webp",
-    "posterGeneratedAt": "2026-12-26T13:03:15.058Z",
+    "posterGeneratedAt": "2026-12-27T14:55:54.966Z",
     "allAnimationPreviews": {
       "SUP_expanding_idle": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-medium.webm",
@@ -187913,7 +187946,8 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/pickmode-2x-2026-05-14T01-46-14-205Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -187922,10 +187956,11 @@
     "previewAnimation": "SUP_expanding_idle",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:15.058Z",
-    "previewFrameCount": 30,
+    "previewUpdatedAt": "2026-12-27T14:55:54.966Z",
+    "previewFrameCount": 120,
     "previewDuration": 2,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "luckyboost-2x-2026-05-14T01-44-27-907Z",
@@ -189463,7 +189498,7 @@
     "webmPreview": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webm",
     "webmPreviewPath": "library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webm",
     "webmAnimDuration": 0,
-    "webmGeneratedAt": "2026-12-26T13:03:17.851Z",
+    "webmGeneratedAt": "2026-12-27T14:55:56.080Z",
     "webmPreviewLow": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-low.webm",
     "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-low.webp",
     "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-medium.webm",
@@ -189471,7 +189506,7 @@
     "webpPoster": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webp",
     "previewWidth": 960,
     "previewHeight": 720,
-    "posterGeneratedAt": "2026-12-26T13:03:17.851Z",
+    "posterGeneratedAt": "2026-12-27T14:55:56.080Z",
     "allAnimationPreviews": {
       "level-1-loop": {
         "webmPreviewMedium": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-medium.webm",
@@ -189479,7 +189514,8 @@
         "webpPosterMedium": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-medium.webp",
         "webpPosterLow": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview-low.webp",
         "webmPreview": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webm",
-        "webpPoster": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webp"
+        "webpPoster": "https://spine-link.vercel.app/assets/library_01/rainbow-feature-2026-05-12T15-19-07-391Z/preview.webp",
+        "previewFps": 60
       }
     },
     "previewStatus": "ready",
@@ -189488,10 +189524,11 @@
     "previewAnimation": "level-1-loop",
     "webmError": null,
     "dispatchStatus": "rendered",
-    "previewUpdatedAt": "2026-12-26T13:03:17.851Z",
-    "previewFrameCount": 30,
+    "previewUpdatedAt": "2026-12-27T14:55:56.080Z",
+    "previewFrameCount": 120,
     "previewDuration": 2,
-    "lastPreviewRetryError": ""
+    "lastPreviewRetryError": "",
+    "previewFps": 60
   },
   {
     "id": "143301s-2026-07-27T09-55-32-856Z",
