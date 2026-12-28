@@ -99,7 +99,8 @@ jobs:
         with:
           name: preview-${{ strategy.job-index }}
           path: |
-            library_*/
+            ${{ matrix.entry.collection }}/
+            ${{ matrix.entry.previewPath }}/
           retention-days: 1
   commit:
     needs: render
@@ -116,8 +117,8 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          cp -a incoming/library_*/ . 2>/dev/null || true
-          git add library_*/
+          cp -a incoming/. .
+          git add library library_01 library_02 library_03
           if git diff --cached --quiet; then echo "No preview artifacts"; exit 1; fi
           git commit -m "Rebuild Spine preview videos at constant 60 FPS"
           git push
