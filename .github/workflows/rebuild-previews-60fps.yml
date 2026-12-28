@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
-      entries: ${{ steps.ids.outputs.entries }}
+      entries_a: ${{ steps.ids.outputs.entries_a }}
+      entries_b: ${{ steps.ids.outputs.entries_b }}
+      entries_c: ${{ steps.ids.outputs.entries_c }}
     steps:
       - id: ids
         env:
@@ -24,19 +26,16 @@ jobs:
           (async () => {
             const all = [];
             const seen = new Set();
-            console.log('[1/5] Starting progressive collection scan: ' + collections.join(', '));
+            console.log('[1/5] Scanning all library indexes');
             for (let n = 0; n < collections.length; n++) {
               const collection = collections[n];
-              console.log('[2/5] (' + (n + 1) + '/' + collections.length + ') Fetching ' + collection + '/index.json');
+              console.log('[2/5] (' + (n + 1) + '/' + collections.length + ') ' + collection);
               const response = await fetch('https://api.github.com/repos/vladleopold/spine/contents/' + collection + '/index.json?ref=main', { headers });
-              if (response.status === 404) {
-                console.log('[2/5] ' + collection + ': index absent, skipping');
-                continue;
-              }
-              if (!response.ok) throw new Error(collection + ' index request failed: HTTP ' + response.status);
+              if (response.status === 404) { console.log(collection + ': absent'); continue; }
+              if (!response.ok) throw new Error(collection + ' index HTTP ' + response.status);
               const meta = await response.json();
               const raw = await fetch(meta.download_url);
-              if (!raw.ok) throw new Error(collection + ' index download failed: HTTP ' + raw.status);
+              if (!raw.ok) throw new Error(collection + ' download HTTP ' + raw.status);
               const data = await raw.json();
               const entries = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
               let added = 0;
@@ -46,24 +45,28 @@ jobs:
                 all.push({ id: entry.id, collection, previewPath: entry.previewPath || collection + '/' + entry.id });
                 added++;
               }
-              console.log('[3/5] ' + collection + ': ' + entries.length + ' entries; +' + added + ' unique IDs; total=' + all.length);
+              console.log('[3/5] ' + collection + ': ' + entries.length + ' entries, +' + added + ', total=' + all.length);
             }
-            if (!all.length) throw new Error('No IDs found in any library index');
-            const output = JSON.stringify(all);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'entries=' + output + '\n');
-            console.log('[4/5] Completed scan: ' + all.length + ' unique upload IDs');
-            console.log('[5/5] MATRIX_ENTRIES=' + output);
-          })().catch(error => { console.error('[MATRIX ERROR]', error); process.exit(1); });
+            if (!all.length) throw new Error('No library entries found');
+            const shards = [all.slice(0, 225), all.slice(225, 450), all.slice(450, 675)];
+            for (let i = 0; i < shards.length; i++) {
+              const key = ['entries_a', 'entries_b', 'entries_c'][i];
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + JSON.stringify(shards[i]) + '\n');
+              console.log('[4/5] shard ' + key + ': ' + shards[i].length + ' entries');
+            }
+            console.log('[5/5] Complete: ' + all.length + ' unique entries; each matrix shard is below 256 jobs');
+          })().catch(e => { console.error('[MATRIX ERROR]', e); process.exit(1); });
           NODE
-  render:
+  render_a:
     needs: matrix
+    if: ${{ needs.matrix.outputs.entries_a != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        entry: ${{ fromJson(needs.matrix.outputs.entries) }}
+        entry: ${{ fromJson(needs.matrix.outputs.entries_a) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,7 +91,7 @@ jobs:
         run: |
           node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
           mkdir -p result
-          node -e "const fs=require('fs');const id=process.env.ID;let base='';for(const d of [process.env.COLLECTION]){const f=d+'/index.json';if(!fs.existsSync(f))continue;const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found for '+id);fs.writeFileSync('result/path.txt',base)"
+          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
           base="$(cat result/path.txt)"
           mkdir -p "$base"
           cp "$RUNNER_TEMP"/preview* "$base"/
@@ -97,21 +100,111 @@ jobs:
           COLLECTION: ${{ matrix.entry.collection }}
       - uses: actions/upload-artifact@v4
         with:
-          name: preview-${{ strategy.job-index }}
-          path: |
-            ${{ matrix.entry.collection }}/
-            ${{ matrix.entry.previewPath }}/
+          name: render_a-${{ strategy.job-index }}
+          path: ${{ matrix.entry.previewPath }}/
+          retention-days: 1
+  render_b:
+    needs: matrix
+    if: ${{ needs.matrix.outputs.entries_b != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        entry: ${{ fromJson(needs.matrix.outputs.entries_b) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ${{ matrix.entry.collection }}/index.json
+            ${{ matrix.entry.previewPath }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine-link
+          ref: main
+          path: exporter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.59.1
+        working-directory: exporter
+      - run: npx playwright install chromium
+        working-directory: exporter
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
+      - name: Render
+        run: |
+          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
+          mkdir -p result
+          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
+          base="$(cat result/path.txt)"
+          mkdir -p "$base"
+          cp "$RUNNER_TEMP"/preview* "$base"/
+        env:
+          ID: ${{ matrix.entry.id }}
+          COLLECTION: ${{ matrix.entry.collection }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render_b-${{ strategy.job-index }}
+          path: ${{ matrix.entry.previewPath }}/
+          retention-days: 1
+  render_c:
+    needs: matrix
+    if: ${{ needs.matrix.outputs.entries_c != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        entry: ${{ fromJson(needs.matrix.outputs.entries_c) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ${{ matrix.entry.collection }}/index.json
+            ${{ matrix.entry.previewPath }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine-link
+          ref: main
+          path: exporter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.59.1
+        working-directory: exporter
+      - run: npx playwright install chromium
+        working-directory: exporter
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
+      - name: Render
+        run: |
+          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
+          mkdir -p result
+          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
+          base="$(cat result/path.txt)"
+          mkdir -p "$base"
+          cp "$RUNNER_TEMP"/preview* "$base"/
+        env:
+          ID: ${{ matrix.entry.id }}
+          COLLECTION: ${{ matrix.entry.collection }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render_c-${{ strategy.job-index }}
+          path: ${{ matrix.entry.previewPath }}/
           retention-days: 1
   commit:
-    needs: render
-    if: ${{ needs.render.result == 'success' }}
+    needs: [render_a, render_b, render_c]
+    if: ${{ always() && (needs.render_a.result == 'success' || needs.render_b.result == 'success' || needs.render_c.result == 'success') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: incoming
-          pattern: preview-*
+          pattern: render_*
           merge-multiple: true
       - name: Commit rendered previews
         run: |
