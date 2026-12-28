@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rebuild-previews-60fps
+  group: rebuild-previews-60fps-v2
   cancel-in-progress: true
 
 jobs:
