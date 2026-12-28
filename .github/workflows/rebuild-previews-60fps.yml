@@ -19,28 +19,37 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
+          const api = 'https://api.github.com/repos/vladleopold/spine/contents/index.json';
           const headers = { Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json' };
           (async () => {
-            const root = await fetch('https://api.github.com/repos/vladleopold/spine/contents', {headers});
-            if (!root.ok) throw new Error('Root listing failed: ' + root.status);
-            const dirs = (await root.json()).filter(x => x.type === 'dir' && /^library_\\d+$/.test(x.name));
-            const ids = new Set();
-            for (const dir of dirs) {
-              const r = await fetch('https://api.github.com/repos/vladleopold/spine/contents/' + dir.name + '/index.json', {headers});
-              if (r.status === 404) continue;
-              if (!r.ok) throw new Error(dir.name + '/index.json: ' + r.status);
-              const item = await r.json();
-              const raw = await fetch(item.download_url);
-              if (!raw.ok) throw new Error('Cannot read ' + dir.name + '/index.json');
-              const parsed = await raw.json();
-              const entries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-              for (const e of entries) if (e && e.id) ids.add(e.id);
+            console.log('[1/5] Requesting root index.json from GitHub API');
+            const response = await fetch(api, { headers });
+            if (!response.ok) throw new Error('index.json request failed: HTTP ' + response.status);
+            const meta = await response.json();
+            console.log('[2/5] Index metadata received; downloading JSON');
+            const raw = await fetch(meta.download_url);
+            if (!raw.ok) throw new Error('Index download failed: HTTP ' + raw.status);
+            const data = await raw.json();
+            const entries = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+            console.log('[3/5] Parsed ' + entries.length + ' index entries');
+            const ids = [];
+            const seen = new Set();
+            for (let i = 0; i < entries.length; i++) {
+              const entry = entries[i];
+              if (entry && typeof entry.id === 'string' && !seen.has(entry.id)) {
+                seen.add(entry.id);
+                ids.push(entry.id);
+              }
+              if ((i + 1) % 10 === 0 || i + 1 === entries.length) {
+                console.log('[4/5] Matrix discovery: inspected ' + (i + 1) + '/' + entries.length + '; unique IDs=' + ids.length);
+              }
             }
-            const out = [...ids];
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ids=' + JSON.stringify(out) + '\\n');
-            console.log('Found ' + out.length + ' unique entries in ' + dirs.length + ' library folders');
-            if (!out.length) throw new Error('No export IDs discovered; refusing to launch empty matrix');
-          })().catch(e => { console.error(e); process.exit(1); });
+            if (!ids.length) throw new Error('Root index.json contains no usable IDs');
+            const output = JSON.stringify(ids);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ids=' + output + '\n');
+            console.log('[5/5] Matrix ready: ' + ids.length + ' render jobs queued');
+            console.log('MATRIX_IDS=' + output);
+          })().catch(error => { console.error('[MATRIX ERROR]', error); process.exit(1); });
           NODE
   render:
     needs: matrix
