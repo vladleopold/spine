@@ -117,8 +117,6 @@ jobs:
       - name: Render batch
         env:
           BATCH_JSON: ${{ toJson(matrix.batch) }}
-          SHARD: c-${{ strategy.job-index }}
-          SHARD: b-${{ strategy.job-index }}
           SHARD: a-${{ strategy.job-index }}
         run: |
           node <<'NODE'
@@ -213,6 +211,7 @@ jobs:
       - name: Render batch
         env:
           BATCH_JSON: ${{ toJson(matrix.batch) }}
+          SHARD: b-${{ strategy.job-index }}
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -306,6 +305,7 @@ jobs:
       - name: Render batch
         env:
           BATCH_JSON: ${{ toJson(matrix.batch) }}
+          SHARD: c-${{ strategy.job-index }}
         run: |
           node <<'NODE'
           const fs = require('fs');
