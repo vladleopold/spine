@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
-      ids: ${{ steps.ids.outputs.ids }}
+      entries: ${{ steps.ids.outputs.entries }}
     steps:
       - id: ids
         env:
@@ -19,36 +19,40 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const api = 'https://api.github.com/repos/vladleopold/spine/contents/index.json';
+          const collections = ['library', 'library_01', 'library_02', 'library_03'];
           const headers = { Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json' };
           (async () => {
-            console.log('[1/5] Requesting root index.json from GitHub API');
-            const response = await fetch(api, { headers });
-            if (!response.ok) throw new Error('index.json request failed: HTTP ' + response.status);
-            const meta = await response.json();
-            console.log('[2/5] Index metadata received; downloading JSON');
-            const raw = await fetch(meta.download_url);
-            if (!raw.ok) throw new Error('Index download failed: HTTP ' + raw.status);
-            const data = await raw.json();
-            const entries = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
-            console.log('[3/5] Parsed ' + entries.length + ' index entries');
-            const ids = [];
+            const all = [];
             const seen = new Set();
-            for (let i = 0; i < entries.length; i++) {
-              const entry = entries[i];
-              if (entry && typeof entry.id === 'string' && !seen.has(entry.id)) {
+            console.log('[1/5] Starting progressive collection scan: ' + collections.join(', '));
+            for (let n = 0; n < collections.length; n++) {
+              const collection = collections[n];
+              console.log('[2/5] (' + (n + 1) + '/' + collections.length + ') Fetching ' + collection + '/index.json');
+              const response = await fetch('https://api.github.com/repos/vladleopold/spine/contents/' + collection + '/index.json?ref=main', { headers });
+              if (response.status === 404) {
+                console.log('[2/5] ' + collection + ': index absent, skipping');
+                continue;
+              }
+              if (!response.ok) throw new Error(collection + ' index request failed: HTTP ' + response.status);
+              const meta = await response.json();
+              const raw = await fetch(meta.download_url);
+              if (!raw.ok) throw new Error(collection + ' index download failed: HTTP ' + raw.status);
+              const data = await raw.json();
+              const entries = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+              let added = 0;
+              for (const entry of entries) {
+                if (!entry || typeof entry.id !== 'string' || seen.has(entry.id)) continue;
                 seen.add(entry.id);
-                ids.push(entry.id);
+                all.push({ id: entry.id, collection, previewPath: entry.previewPath || collection + '/' + entry.id });
+                added++;
               }
-              if ((i + 1) % 10 === 0 || i + 1 === entries.length) {
-                console.log('[4/5] Matrix discovery: inspected ' + (i + 1) + '/' + entries.length + '; unique IDs=' + ids.length);
-              }
+              console.log('[3/5] ' + collection + ': ' + entries.length + ' entries; +' + added + ' unique IDs; total=' + all.length);
             }
-            if (!ids.length) throw new Error('Root index.json contains no usable IDs');
-            const output = JSON.stringify(ids);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ids=' + output + '\n');
-            console.log('[5/5] Matrix ready: ' + ids.length + ' render jobs queued');
-            console.log('MATRIX_IDS=' + output);
+            if (!all.length) throw new Error('No IDs found in any library index');
+            const output = JSON.stringify(all);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'entries=' + output + '\n');
+            console.log('[4/5] Completed scan: ' + all.length + ' unique upload IDs');
+            console.log('[5/5] MATRIX_ENTRIES=' + output);
           })().catch(error => { console.error('[MATRIX ERROR]', error); process.exit(1); });
           NODE
   render:
@@ -59,12 +63,13 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        id: ${{ fromJson(needs.matrix.outputs.ids) }}
+        entry: ${{ fromJson(needs.matrix.outputs.entries) }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            ${{ matrix.id }}
+            ${{ matrix.entry.collection }}/index.json
+            ${{ matrix.entry.previewPath }}
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
@@ -81,14 +86,15 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
       - name: Render
         run: |
-          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
+          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
           mkdir -p result
-          node -e "const fs=require('fs');const id=process.env.ID;let base='';for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const f=d+'/index.json';if(!fs.existsSync(f))continue;const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found for '+id);fs.writeFileSync('result/path.txt',base)"
+          node -e "const fs=require('fs');const id=process.env.ID;let base='';for(const d of [process.env.COLLECTION]){const f=d+'/index.json';if(!fs.existsSync(f))continue;const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found for '+id);fs.writeFileSync('result/path.txt',base)"
           base="$(cat result/path.txt)"
           mkdir -p "$base"
           cp "$RUNNER_TEMP"/preview* "$base"/
         env:
-          ID: ${{ matrix.id }}
+          ID: ${{ matrix.entry.id }}
+          COLLECTION: ${{ matrix.entry.collection }}
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ strategy.job-index }}
