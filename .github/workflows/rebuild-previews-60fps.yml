@@ -9,16 +9,41 @@ permissions:
 jobs:
   matrix:
     runs-on: ubuntu-24.04
+    timeout-minutes: 2
     outputs:
       ids: ${{ steps.ids.outputs.ids }}
     steps:
-      - uses: actions/checkout@v4
       - id: ids
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node -e "const fs=require('fs');let a=[];for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const p=d+'/index.json';if(fs.existsSync(p)){for(const e of JSON.parse(fs.readFileSync(p)))if(e?.id)a.push(e.id)}}fs.appendFileSync(process.env.GITHUB_OUTPUT,'ids='+JSON.stringify(a)+'\\n');console.log('Found '+a.length+' entries')"
+          node <<'NODE'
+          const fs = require('fs');
+          const headers = { Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json' };
+          (async () => {
+            const root = await fetch('https://api.github.com/repos/vladleopold/spine/contents', {headers});
+            if (!root.ok) throw new Error('Root listing failed: ' + root.status);
+            const dirs = (await root.json()).filter(x => x.type === 'dir' && /^library_\\d+$/.test(x.name));
+            const ids = new Set();
+            for (const dir of dirs) {
+              const r = await fetch('https://api.github.com/repos/vladleopold/spine/contents/' + dir.name + '/index.json', {headers});
+              if (r.status === 404) continue;
+              if (!r.ok) throw new Error(dir.name + '/index.json: ' + r.status);
+              const item = await r.json();
+              const raw = await fetch(item.download_url);
+              if (!raw.ok) throw new Error('Cannot read ' + dir.name + '/index.json');
+              const parsed = await raw.json();
+              const entries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+              for (const e of entries) if (e && e.id) ids.add(e.id);
+            }
+            const out = [...ids];
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ids=' + JSON.stringify(out) + '\\n');
+            console.log('Found ' + out.length + ' unique entries in ' + dirs.length + ' library folders');
+            if (!out.length) throw new Error('No export IDs discovered; refusing to launch empty matrix');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
   render:
     needs: matrix
-    if: ${{ needs.matrix.outputs.ids != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
@@ -28,6 +53,10 @@ jobs:
         id: ${{ fromJson(needs.matrix.outputs.ids) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ${{ matrix.id }}
+          sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
           repository: vladleopold/spine-link
@@ -38,15 +67,17 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.59.1
         working-directory: exporter
-      - run: npx playwright install chromium --with-deps
+      - run: npx playwright install chromium
         working-directory: exporter
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
       - name: Render
         run: |
           node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
-          mkdir -p "result"
-          node -e "const fs=require('fs'),p=require('path');const id=process.env.ID;let base='';for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const f=d+'/index.json';if(!fs.existsSync(f))continue;const e=JSON.parse(fs.readFileSync(f)).find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found');fs.writeFileSync('result/path.txt',base)"
-          while IFS= read -r base; do cp "$RUNNER_TEMP"/preview* "$base"/; done < result/path.txt
+          mkdir -p result
+          node -e "const fs=require('fs');const id=process.env.ID;let base='';for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const f=d+'/index.json';if(!fs.existsSync(f))continue;const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found for '+id);fs.writeFileSync('result/path.txt',base)"
+          base="$(cat result/path.txt)"
+          mkdir -p "$base"
+          cp "$RUNNER_TEMP"/preview* "$base"/
         env:
           ID: ${{ matrix.id }}
       - uses: actions/upload-artifact@v4
@@ -54,11 +85,10 @@ jobs:
           name: preview-${{ strategy.job-index }}
           path: |
             library_*/
-            result/path.txt
           retention-days: 1
   commit:
     needs: render
-    if: always() && needs.render.result != 'skipped'
+    if: ${{ needs.render.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
