@@ -6,8 +6,30 @@ on:
       - '.github/workflows/rebuild-previews-60fps.yml'
 permissions:
   contents: write
+
+concurrency:
+  group: rebuild-previews-60fps
+  cancel-in-progress: true
 jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine-link
+          ref: main
+          path: exporter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate exporter imports before fan-out
+        working-directory: exporter
+        run: |
+          node --check scripts/spine-export-webm.mjs
+          node --input-type=module -e "import('./scripts/lib/black-lead.mjs').then(m => { if (typeof m.trimBlackLead !== 'function') process.exit(1); console.log('black-lead helper import OK'); })"
   matrix:
+    needs: preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
