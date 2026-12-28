@@ -117,6 +117,9 @@ jobs:
       - name: Render batch
         env:
           BATCH_JSON: ${{ toJson(matrix.batch) }}
+          SHARD: c-${{ strategy.job-index }}
+          SHARD: b-${{ strategy.job-index }}
+          SHARD: a-${{ strategy.job-index }}
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -126,23 +129,48 @@ jobs:
           const batch = JSON.parse(process.env.BATCH_JSON);
           const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
           if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          const failures = [];
+          const outputs = ['preview.webm', 'preview-medium.webm', 'preview-low.webm', 'preview.webp', 'preview-medium.webp', 'preview-low.webp'];
           for (let i = 0; i < batch.length; i++) {
             const entry = batch[i];
             console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
-            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
-            const run = spawnSync(process.execPath, [
-              'exporter/scripts/spine-export-webm.mjs',
-              '--upload-id=' + entry.id,
-              '--repo-path=' + process.env.GITHUB_WORKSPACE,
-              '--output=' + output,
-            ], { stdio: 'inherit', timeout: 240000 });
-            if (run.error) throw run.error;
-            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
-            const destination = path.join('result', entry.previewPath);
-            fs.mkdirSync(destination, { recursive: true });
-            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
-            fs.rmSync(output, { force: true });
+            const output = path.join(os.tmpdir(), 'preview.webm');
+            try {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+              const run = spawnSync(process.execPath, [
+                'exporter/scripts/spine-export-webm.mjs',
+                '--upload-id=' + entry.id,
+                '--repo-path=' + process.env.GITHUB_WORKSPACE,
+                '--output=' + output,
+              ], { stdio: 'inherit', timeout: 240000 });
+              if (run.error) throw run.error;
+              if (run.status !== 0) throw new Error('Exporter exited ' + run.status);
+              const destination = path.join('result', entry.previewPath);
+              fs.mkdirSync(destination, { recursive: true });
+              for (const name of outputs) {
+                const source = path.join(os.tmpdir(), name);
+                if (!fs.existsSync(source) || fs.statSync(source).size < 100) throw new Error('Missing or empty output: ' + name);
+                if (name.endsWith('.webm')) {
+                  const probe = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate,avg_frame_rate', '-of', 'json', source], { encoding: 'utf8' });
+                  if (probe.status !== 0) throw new Error('ffprobe failed for ' + name);
+                  const stream = JSON.parse(probe.stdout).streams?.[0];
+                  if (stream?.r_frame_rate !== '60/1' || stream?.avg_frame_rate !== '60/1') throw new Error('Non-60-FPS output ' + name + ': ' + JSON.stringify(stream));
+                }
+                fs.copyFileSync(source, path.join(destination, name));
+              }
+            } catch (error) {
+              failures.push({ id: entry.id, collection: entry.collection, error: String(error.message || error) });
+              console.error('[RENDER FAILED] ' + entry.id + ': ' + (error.message || error));
+            } finally {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+            }
           }
+          if (failures.length) {
+            const report = path.join('result', '_render_failures_' + process.env.SHARD + '.json');
+            fs.mkdirSync('result', { recursive: true });
+            fs.writeFileSync(report, JSON.stringify(failures, null, 2));
+          }
+          console.log('Batch complete: ' + (batch.length - failures.length) + ' succeeded, ' + failures.length + ' failed');
           NODE
       - uses: actions/upload-artifact@v4
         with:
@@ -194,23 +222,48 @@ jobs:
           const batch = JSON.parse(process.env.BATCH_JSON);
           const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
           if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          const failures = [];
+          const outputs = ['preview.webm', 'preview-medium.webm', 'preview-low.webm', 'preview.webp', 'preview-medium.webp', 'preview-low.webp'];
           for (let i = 0; i < batch.length; i++) {
             const entry = batch[i];
             console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
-            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
-            const run = spawnSync(process.execPath, [
-              'exporter/scripts/spine-export-webm.mjs',
-              '--upload-id=' + entry.id,
-              '--repo-path=' + process.env.GITHUB_WORKSPACE,
-              '--output=' + output,
-            ], { stdio: 'inherit', timeout: 240000 });
-            if (run.error) throw run.error;
-            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
-            const destination = path.join('result', entry.previewPath);
-            fs.mkdirSync(destination, { recursive: true });
-            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
-            fs.rmSync(output, { force: true });
+            const output = path.join(os.tmpdir(), 'preview.webm');
+            try {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+              const run = spawnSync(process.execPath, [
+                'exporter/scripts/spine-export-webm.mjs',
+                '--upload-id=' + entry.id,
+                '--repo-path=' + process.env.GITHUB_WORKSPACE,
+                '--output=' + output,
+              ], { stdio: 'inherit', timeout: 240000 });
+              if (run.error) throw run.error;
+              if (run.status !== 0) throw new Error('Exporter exited ' + run.status);
+              const destination = path.join('result', entry.previewPath);
+              fs.mkdirSync(destination, { recursive: true });
+              for (const name of outputs) {
+                const source = path.join(os.tmpdir(), name);
+                if (!fs.existsSync(source) || fs.statSync(source).size < 100) throw new Error('Missing or empty output: ' + name);
+                if (name.endsWith('.webm')) {
+                  const probe = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate,avg_frame_rate', '-of', 'json', source], { encoding: 'utf8' });
+                  if (probe.status !== 0) throw new Error('ffprobe failed for ' + name);
+                  const stream = JSON.parse(probe.stdout).streams?.[0];
+                  if (stream?.r_frame_rate !== '60/1' || stream?.avg_frame_rate !== '60/1') throw new Error('Non-60-FPS output ' + name + ': ' + JSON.stringify(stream));
+                }
+                fs.copyFileSync(source, path.join(destination, name));
+              }
+            } catch (error) {
+              failures.push({ id: entry.id, collection: entry.collection, error: String(error.message || error) });
+              console.error('[RENDER FAILED] ' + entry.id + ': ' + (error.message || error));
+            } finally {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+            }
           }
+          if (failures.length) {
+            const report = path.join('result', '_render_failures_' + process.env.SHARD + '.json');
+            fs.mkdirSync('result', { recursive: true });
+            fs.writeFileSync(report, JSON.stringify(failures, null, 2));
+          }
+          console.log('Batch complete: ' + (batch.length - failures.length) + ' succeeded, ' + failures.length + ' failed');
           NODE
       - uses: actions/upload-artifact@v4
         with:
@@ -262,23 +315,48 @@ jobs:
           const batch = JSON.parse(process.env.BATCH_JSON);
           const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
           if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          const failures = [];
+          const outputs = ['preview.webm', 'preview-medium.webm', 'preview-low.webm', 'preview.webp', 'preview-medium.webp', 'preview-low.webp'];
           for (let i = 0; i < batch.length; i++) {
             const entry = batch[i];
             console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
-            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
-            const run = spawnSync(process.execPath, [
-              'exporter/scripts/spine-export-webm.mjs',
-              '--upload-id=' + entry.id,
-              '--repo-path=' + process.env.GITHUB_WORKSPACE,
-              '--output=' + output,
-            ], { stdio: 'inherit', timeout: 240000 });
-            if (run.error) throw run.error;
-            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
-            const destination = path.join('result', entry.previewPath);
-            fs.mkdirSync(destination, { recursive: true });
-            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
-            fs.rmSync(output, { force: true });
+            const output = path.join(os.tmpdir(), 'preview.webm');
+            try {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+              const run = spawnSync(process.execPath, [
+                'exporter/scripts/spine-export-webm.mjs',
+                '--upload-id=' + entry.id,
+                '--repo-path=' + process.env.GITHUB_WORKSPACE,
+                '--output=' + output,
+              ], { stdio: 'inherit', timeout: 240000 });
+              if (run.error) throw run.error;
+              if (run.status !== 0) throw new Error('Exporter exited ' + run.status);
+              const destination = path.join('result', entry.previewPath);
+              fs.mkdirSync(destination, { recursive: true });
+              for (const name of outputs) {
+                const source = path.join(os.tmpdir(), name);
+                if (!fs.existsSync(source) || fs.statSync(source).size < 100) throw new Error('Missing or empty output: ' + name);
+                if (name.endsWith('.webm')) {
+                  const probe = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate,avg_frame_rate', '-of', 'json', source], { encoding: 'utf8' });
+                  if (probe.status !== 0) throw new Error('ffprobe failed for ' + name);
+                  const stream = JSON.parse(probe.stdout).streams?.[0];
+                  if (stream?.r_frame_rate !== '60/1' || stream?.avg_frame_rate !== '60/1') throw new Error('Non-60-FPS output ' + name + ': ' + JSON.stringify(stream));
+                }
+                fs.copyFileSync(source, path.join(destination, name));
+              }
+            } catch (error) {
+              failures.push({ id: entry.id, collection: entry.collection, error: String(error.message || error) });
+              console.error('[RENDER FAILED] ' + entry.id + ': ' + (error.message || error));
+            } finally {
+              for (const name of fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('preview'))) fs.rmSync(path.join(os.tmpdir(), name), { force: true });
+            }
           }
+          if (failures.length) {
+            const report = path.join('result', '_render_failures_' + process.env.SHARD + '.json');
+            fs.mkdirSync('result', { recursive: true });
+            fs.writeFileSync(report, JSON.stringify(failures, null, 2));
+          }
+          console.log('Batch complete: ' + (batch.length - failures.length) + ' succeeded, ' + failures.length + ' failed');
           NODE
       - uses: actions/upload-artifact@v4
         with:
