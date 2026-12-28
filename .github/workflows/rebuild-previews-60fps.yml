@@ -1,0 +1,77 @@
+name: Rebuild all Spine previews at 60 FPS
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rebuild-previews-60fps.yml'
+permissions:
+  contents: write
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ids
+        run: |
+          node -e "const fs=require('fs');let a=[];for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const p=d+'/index.json';if(fs.existsSync(p)){for(const e of JSON.parse(fs.readFileSync(p)))if(e?.id)a.push(e.id)}}fs.appendFileSync(process.env.GITHUB_OUTPUT,'ids='+JSON.stringify(a)+'\\n');console.log('Found '+a.length+' entries')"
+  render:
+    needs: matrix
+    if: ${{ needs.matrix.outputs.ids != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        id: ${{ fromJson(needs.matrix.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine-link
+          ref: main
+          path: exporter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.59.1
+        working-directory: exporter
+      - run: npx playwright install chromium --with-deps
+        working-directory: exporter
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
+      - name: Render
+        run: |
+          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
+          mkdir -p "result"
+          node -e "const fs=require('fs'),p=require('path');const id=process.env.ID;let base='';for(const d of fs.readdirSync('.').filter(x=>/^library_\\d+$/.test(x))){const f=d+'/index.json';if(!fs.existsSync(f))continue;const e=JSON.parse(fs.readFileSync(f)).find(x=>x?.id===id);if(e){base=e.previewPath||d+'/'+id;break}}if(!base)throw Error('previewPath not found');fs.writeFileSync('result/path.txt',base)"
+          while IFS= read -r base; do cp "$RUNNER_TEMP"/preview* "$base"/; done < result/path.txt
+        env:
+          ID: ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ strategy.job-index }}
+          path: |
+            library_*/
+            result/path.txt
+          retention-days: 1
+  commit:
+    needs: render
+    if: always() && needs.render.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: incoming
+          pattern: preview-*
+          merge-multiple: true
+      - name: Commit rendered previews
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add library_*/
+          if git diff --cached --quiet; then echo "No preview artifacts"; exit 1; fi
+          git commit -m "Rebuild Spine preview videos at constant 60 FPS"
+          git push
