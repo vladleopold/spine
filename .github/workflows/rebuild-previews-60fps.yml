@@ -29,6 +29,7 @@ jobs:
         working-directory: exporter
         run: |
           node --check scripts/spine-export-webm.mjs
+          node --test tests/spine-export-source-discovery.test.mjs tests/black-lead.test.mjs
           node --input-type=module -e "import('./scripts/lib/black-lead.mjs').then(m => { if (typeof m.trimBlackLead !== 'function') process.exit(1); console.log('black-lead helper import OK'); })"
 
   matrix:
@@ -70,14 +71,14 @@ jobs:
             }
             if (!all.length) throw new Error('No library entries found');
             const batches = [];
-            for (let i = 0; i < all.length; i += 5) batches.push(all.slice(i, i + 5));
-            const shards = [batches.slice(0, 45), batches.slice(45, 90), batches.slice(90, 135)];
+            for (let i = 0; i < all.length; i += 3) batches.push(all.slice(i, i + 3));
+            const shards = [batches.slice(0, 75), batches.slice(75, 150), batches.slice(150, 225)];
             for (let i = 0; i < 3; i++) {
               const key = ['batches_a', 'batches_b', 'batches_c'][i];
               fs.appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + JSON.stringify(shards[i]) + '\n');
               console.log(key + ': ' + shards[i].length + ' batch jobs');
             }
-            console.log('[4/4] ' + all.length + ' previews grouped into ' + batches.length + ' jobs of at most 5 renders');
+            console.log('[4/4] ' + all.length + ' previews grouped into ' + batches.length + ' jobs of at most 3 renders');
           })().catch(e => { console.error('[MATRIX ERROR]', e); process.exit(1); });
           NODE
 
@@ -88,7 +89,7 @@ jobs:
     timeout-minutes: 5
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 4
       matrix:
         batch: ${{ fromJson(needs.matrix.outputs.batches_a) }}
     steps:
