@@ -966,8 +966,8 @@ function createHtml(config) {
       *::-webkit-scrollbar-thumb:hover { background: rgba(100,106,115,.78); background-clip: content-box; }
       html, body, #app { width: 100%; min-height: 100%; margin: 0; }
       body { overflow: auto; background: #000; color: #e7edf4; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-      #app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; max-height: 100vh; overflow: hidden; padding: 14px 18px 10px; background: rgba(0,0,0,.78); }
-      html, body { height: 100%; overflow: hidden; }
+      #app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; max-height: none; overflow: visible; padding: 14px 18px 10px; background: rgba(0,0,0,.78); }
+      html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
       .topbar { display: flex; justify-content: space-between; gap: 18px; align-items: center; flex: 0 0 auto; }
       .brand-link { display: inline-block; color: inherit; text-decoration: none; }
       .brand-logo { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-family: "Trebuchet MS", Inter, ui-sans-serif, system-ui, sans-serif; font-size: clamp(34px, 4.4vw, 58px); font-weight: 500; line-height: .78; letter-spacing: .1em; text-shadow: 0 0 1px rgba(255,255,255,.86), 0 6px 18px rgba(0,0,0,.42); }
@@ -1218,7 +1218,7 @@ function createHtml(config) {
         #animation-menu button { min-height: 40px; }
         .animation-menu button { min-height: 40px; border-color: rgba(140,199,255,.78); border-radius: 8px; color: #f1f7ff; background: rgba(31,58,91,.72); font-size: 14px; font-weight: 850; }
         #set-card, .note-card, .proof-card, .owner-library { order: 4; margin-inline: 32px; }
-        .video-watch-panel { display: none; }
+        .video-watch-panel { display: grid; order: 5; }
         .seo-video-frame { max-height: min(62vh, 520px); }
       }
       @media (max-width: 560px) {
