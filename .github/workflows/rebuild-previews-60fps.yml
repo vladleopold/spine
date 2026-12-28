@@ -4,12 +4,14 @@ on:
   push:
     paths:
       - '.github/workflows/rebuild-previews-60fps.yml'
+
 permissions:
   contents: write
 
 concurrency:
   group: rebuild-previews-60fps
   cancel-in-progress: true
+
 jobs:
   preflight:
     runs-on: ubuntu-24.04
@@ -28,14 +30,15 @@ jobs:
         run: |
           node --check scripts/spine-export-webm.mjs
           node --input-type=module -e "import('./scripts/lib/black-lead.mjs').then(m => { if (typeof m.trimBlackLead !== 'function') process.exit(1); console.log('black-lead helper import OK'); })"
+
   matrix:
     needs: preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
-      entries_a: ${{ steps.ids.outputs.entries_a }}
-      entries_b: ${{ steps.ids.outputs.entries_b }}
-      entries_c: ${{ steps.ids.outputs.entries_c }}
+      batches_a: ${{ steps.ids.outputs.batches_a }}
+      batches_b: ${{ steps.ids.outputs.batches_b }}
+      batches_c: ${{ steps.ids.outputs.batches_c }}
     steps:
       - id: ids
         env:
@@ -48,10 +51,8 @@ jobs:
           (async () => {
             const all = [];
             const seen = new Set();
-            console.log('[1/5] Scanning all library indexes');
-            for (let n = 0; n < collections.length; n++) {
-              const collection = collections[n];
-              console.log('[2/5] (' + (n + 1) + '/' + collections.length + ') ' + collection);
+            console.log('[1/4] Scanning library indexes');
+            for (const collection of collections) {
               const response = await fetch('https://api.github.com/repos/vladleopold/spine/contents/' + collection + '/index.json?ref=main', { headers });
               if (response.status === 404) { console.log(collection + ': absent'); continue; }
               if (!response.ok) throw new Error(collection + ' index HTTP ' + response.status);
@@ -60,41 +61,44 @@ jobs:
               if (!raw.ok) throw new Error(collection + ' download HTTP ' + raw.status);
               const data = await raw.json();
               const entries = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
-              let added = 0;
               for (const entry of entries) {
                 if (!entry || typeof entry.id !== 'string' || seen.has(entry.id)) continue;
                 seen.add(entry.id);
                 all.push({ id: entry.id, collection, previewPath: entry.previewPath || collection + '/' + entry.id });
-                added++;
               }
-              console.log('[3/5] ' + collection + ': ' + entries.length + ' entries, +' + added + ', total=' + all.length);
+              console.log(collection + ': ' + entries.length + ' entries; unique total=' + all.length);
             }
             if (!all.length) throw new Error('No library entries found');
-            const shards = [all.slice(0, 225), all.slice(225, 450), all.slice(450, 675)];
-            for (let i = 0; i < shards.length; i++) {
-              const key = ['entries_a', 'entries_b', 'entries_c'][i];
+            const batches = [];
+            for (let i = 0; i < all.length; i += 5) batches.push(all.slice(i, i + 5));
+            const shards = [batches.slice(0, 45), batches.slice(45, 90), batches.slice(90, 135)];
+            for (let i = 0; i < 3; i++) {
+              const key = ['batches_a', 'batches_b', 'batches_c'][i];
               fs.appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + JSON.stringify(shards[i]) + '\n');
-              console.log('[4/5] shard ' + key + ': ' + shards[i].length + ' entries');
+              console.log(key + ': ' + shards[i].length + ' batch jobs');
             }
-            console.log('[5/5] Complete: ' + all.length + ' unique entries; each matrix shard is below 256 jobs');
+            console.log('[4/4] ' + all.length + ' previews grouped into ' + batches.length + ' jobs of at most 5 renders');
           })().catch(e => { console.error('[MATRIX ERROR]', e); process.exit(1); });
           NODE
+
   render_a:
     needs: matrix
-    if: ${{ needs.matrix.outputs.entries_a != '[]' }}
+    if: ${{ needs.matrix.outputs.batches_a != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        entry: ${{ fromJson(needs.matrix.outputs.entries_a) }}
+        batch: ${{ fromJson(needs.matrix.outputs.batches_a) }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            ${{ matrix.entry.collection }}/index.json
-            ${{ matrix.entry.previewPath }}
+            library/index.json
+            library_01/index.json
+            library_02/index.json
+            library_03/index.json
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
@@ -109,38 +113,60 @@ jobs:
       - run: npx playwright install chromium
         working-directory: exporter
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
-      - name: Render
-        run: |
-          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
-          mkdir -p result
-          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
-          base="$(cat result/path.txt)"
-          mkdir -p "$base"
-          cp "$RUNNER_TEMP"/preview* "$base"/
+      - name: Render batch
         env:
-          ID: ${{ matrix.entry.id }}
-          COLLECTION: ${{ matrix.entry.collection }}
+          BATCH_JSON: ${{ toJson(matrix.batch) }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const os = require('os');
+          const { spawnSync } = require('child_process');
+          const batch = JSON.parse(process.env.BATCH_JSON);
+          const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
+          if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          for (let i = 0; i < batch.length; i++) {
+            const entry = batch[i];
+            console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
+            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
+            const run = spawnSync(process.execPath, [
+              'exporter/scripts/spine-export-webm.mjs',
+              '--upload-id=' + entry.id,
+              '--repo-path=' + process.env.GITHUB_WORKSPACE,
+              '--output=' + output,
+            ], { stdio: 'inherit', timeout: 240000 });
+            if (run.error) throw run.error;
+            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
+            const destination = path.join('result', entry.previewPath);
+            fs.mkdirSync(destination, { recursive: true });
+            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
+            fs.rmSync(output, { force: true });
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: render_a-${{ strategy.job-index }}
-          path: ${{ matrix.entry.previewPath }}/
+          name: preview-a-${{ strategy.job-index }}
+          path: result/
           retention-days: 1
+
   render_b:
     needs: matrix
-    if: ${{ needs.matrix.outputs.entries_b != '[]' }}
+    if: ${{ needs.matrix.outputs.batches_b != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        entry: ${{ fromJson(needs.matrix.outputs.entries_b) }}
+        batch: ${{ fromJson(needs.matrix.outputs.batches_b) }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            ${{ matrix.entry.collection }}/index.json
-            ${{ matrix.entry.previewPath }}
+            library/index.json
+            library_01/index.json
+            library_02/index.json
+            library_03/index.json
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
@@ -155,38 +181,60 @@ jobs:
       - run: npx playwright install chromium
         working-directory: exporter
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
-      - name: Render
-        run: |
-          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
-          mkdir -p result
-          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
-          base="$(cat result/path.txt)"
-          mkdir -p "$base"
-          cp "$RUNNER_TEMP"/preview* "$base"/
+      - name: Render batch
         env:
-          ID: ${{ matrix.entry.id }}
-          COLLECTION: ${{ matrix.entry.collection }}
+          BATCH_JSON: ${{ toJson(matrix.batch) }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const os = require('os');
+          const { spawnSync } = require('child_process');
+          const batch = JSON.parse(process.env.BATCH_JSON);
+          const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
+          if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          for (let i = 0; i < batch.length; i++) {
+            const entry = batch[i];
+            console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
+            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
+            const run = spawnSync(process.execPath, [
+              'exporter/scripts/spine-export-webm.mjs',
+              '--upload-id=' + entry.id,
+              '--repo-path=' + process.env.GITHUB_WORKSPACE,
+              '--output=' + output,
+            ], { stdio: 'inherit', timeout: 240000 });
+            if (run.error) throw run.error;
+            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
+            const destination = path.join('result', entry.previewPath);
+            fs.mkdirSync(destination, { recursive: true });
+            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
+            fs.rmSync(output, { force: true });
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: render_b-${{ strategy.job-index }}
-          path: ${{ matrix.entry.previewPath }}/
+          name: preview-b-${{ strategy.job-index }}
+          path: result/
           retention-days: 1
+
   render_c:
     needs: matrix
-    if: ${{ needs.matrix.outputs.entries_c != '[]' }}
+    if: ${{ needs.matrix.outputs.batches_c != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix:
-        entry: ${{ fromJson(needs.matrix.outputs.entries_c) }}
+        batch: ${{ fromJson(needs.matrix.outputs.batches_c) }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            ${{ matrix.entry.collection }}/index.json
-            ${{ matrix.entry.previewPath }}
+            library/index.json
+            library_01/index.json
+            library_02/index.json
+            library_03/index.json
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@v4
         with:
@@ -201,32 +249,51 @@ jobs:
       - run: npx playwright install chromium
         working-directory: exporter
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
-      - name: Render
-        run: |
-          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.entry.id }}" --repo-path="$GITHUB_WORKSPACE" --output="$RUNNER_TEMP/preview.webm"
-          mkdir -p result
-          node -e "const fs=require('fs');const id=process.env.ID;const d=process.env.COLLECTION;const f=d+'/index.json';const v=JSON.parse(fs.readFileSync(f));const entries=Array.isArray(v)?v:v.items||[];const e=entries.find(x=>x?.id===id);if(!e)throw Error('Entry not found: '+id);fs.writeFileSync('result/path.txt',e.previewPath||d+'/'+id)"
-          base="$(cat result/path.txt)"
-          mkdir -p "$base"
-          cp "$RUNNER_TEMP"/preview* "$base"/
+      - name: Render batch
         env:
-          ID: ${{ matrix.entry.id }}
-          COLLECTION: ${{ matrix.entry.collection }}
+          BATCH_JSON: ${{ toJson(matrix.batch) }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const os = require('os');
+          const { spawnSync } = require('child_process');
+          const batch = JSON.parse(process.env.BATCH_JSON);
+          const sparse = spawnSync('git', ['sparse-checkout', 'add', ...batch.flatMap(e => [e.collection + '/index.json', e.previewPath])], { stdio: 'inherit' });
+          if (sparse.status !== 0) throw new Error('Unable to expand sparse checkout for batch');
+          for (let i = 0; i < batch.length; i++) {
+            const entry = batch[i];
+            console.log('[render ' + (i + 1) + '/' + batch.length + '] ' + entry.id);
+            const output = path.join(os.tmpdir(), 'spine-preview-' + i + '.webm');
+            const run = spawnSync(process.execPath, [
+              'exporter/scripts/spine-export-webm.mjs',
+              '--upload-id=' + entry.id,
+              '--repo-path=' + process.env.GITHUB_WORKSPACE,
+              '--output=' + output,
+            ], { stdio: 'inherit', timeout: 240000 });
+            if (run.error) throw run.error;
+            if (run.status !== 0 || !fs.existsSync(output) || fs.statSync(output).size < 100) throw new Error('Render failed: ' + entry.id);
+            const destination = path.join('result', entry.previewPath);
+            fs.mkdirSync(destination, { recursive: true });
+            fs.copyFileSync(output, path.join(destination, 'preview.webm'));
+            fs.rmSync(output, { force: true });
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: render_c-${{ strategy.job-index }}
-          path: ${{ matrix.entry.previewPath }}/
+          name: preview-c-${{ strategy.job-index }}
+          path: result/
           retention-days: 1
+
   commit:
     needs: [render_a, render_b, render_c]
-    if: ${{ always() && (needs.render_a.result == 'success' || needs.render_b.result == 'success' || needs.render_c.result == 'success') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: incoming
-          pattern: render_*
+          pattern: preview-*
           merge-multiple: true
       - name: Commit rendered previews
         run: |
