@@ -39,12 +39,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.59.1
+      - run: npm install --no-save playwright@1.59.1 ffmpeg-static ffprobe-static
         working-directory: exporter
       - run: npx playwright install chromium
         working-directory: exporter
-      - name: Install FFmpeg tools
-        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Configure FFmpeg tools
+        run: |
+          FFMPEG_PATH="$(node -p 'require("ffmpeg-static")')"
+          FFPROBE_PATH="$(node -p 'require("ffprobe-static").path')"
+          test -x "$FFMPEG_PATH"
+          test -x "$FFPROBE_PATH"
+          echo "$(dirname "$FFMPEG_PATH")" >> "$GITHUB_PATH"
+          echo "$(dirname "$FFPROBE_PATH")" >> "$GITHUB_PATH"
       - name: Verify media tools
         run: ffmpeg -version && ffprobe -version
       - name: Render and verify CFR 60
