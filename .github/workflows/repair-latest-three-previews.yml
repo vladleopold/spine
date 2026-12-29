@@ -132,7 +132,7 @@ jobs:
             entry.previewFrameCount = main.frames;
             entry.previewDuration = main.duration;
           }
-          fs.writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\\n');
+          fs.writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
           console.log('CACHE_BUSTED_INDEX_ENTRIES=' + ids.join(','));
           NODE
           git config user.name "github-actions[bot]"
