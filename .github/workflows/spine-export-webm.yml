@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Test constant-frame-rate preview encoding
+        run: node scripts/test-preview-cfr-output.mjs
       - name: Test renderer failure classification
         run: node scripts/test-renderer-failure-class.mjs
       - name: Test successful preview publication clears stale blocked state
