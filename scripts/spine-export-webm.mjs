@@ -2118,8 +2118,8 @@ try {
     // deadline=good он часть просто отбрасывает, и анимация идёт рывками.
     // lag-in-frames 0 убирает задержку между кадрами на выходе.
     const vp9 = (dim, bitrate, out) =>
-      `ffmpeg -y -v error ${args.alpha ? "-c:v libvpx-vp9" : ""} -i "${qualitySource}" -s ${dim} -c:v libvpx-vp9 -b:v ${bitrate} ` +
-      `-pix_fmt ${args.alpha ? "yuva420p" : "yuv420p"} -deadline realtime -cpu-used 8 -lag-in-frames 0 ` +
+      `ffmpeg -y -v error -i "${qualitySource}" -vf "fps=${args.fps},scale=${dim}:flags=lanczos" -c:v libvpx-vp9 -b:v ${bitrate} ` +
+      `-pix_fmt ${args.alpha ? "yuva420p" : "yuv420p"} -fps_mode cfr -r ${args.fps} -deadline realtime -cpu-used 8 -lag-in-frames 0 ` +
       `-auto-alt-ref 0 -row-mt 1 -g ${args.fps} -threads 4 "${out}"`;
 
     // MediaRecorder already produces a VP9 full-resolution source. It was
@@ -2127,12 +2127,11 @@ try {
     // that exhausted ffmpeg resources for the four large legacy projects.
     // Preserve the original validated high-quality VP9 bytes, and encode only
     // genuinely smaller medium/low variants with bounded thread counts.
-    if (args.alpha) {
-      execSync(vp9(dimHigh, bitrates.high, outPaths.webmHigh), { stdio: 'inherit' });
-    } else {
-      fs.copyFileSync(qualitySource, outPaths.webmHigh);
-      console.error('High quality uses original VP9 recording; no redundant encoding');
-    }
+    // Re-encode every tier to constant-frame-rate output. MediaRecorder's
+    // captureStream(fps) is only a requested maximum and its WebM timestamps
+    // can be variable (15/120fps or 0/0 avg rate). Never publish the raw
+    // MediaRecorder file as the high tier.
+    execSync(vp9(dimHigh, bitrates.high, outPaths.webmHigh), { stdio: 'inherit' });
     // Never label a copied high-quality source as medium/low. A tier that
     // cannot be encoded is a failed render, not permission to substitute quality.
     execSync(vp9(dimMedium, bitrates.medium, outPaths.webmMedium), { stdio: 'inherit' });
