@@ -66,9 +66,16 @@ jobs:
   publish:
     needs: render
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            library_03/symbols_feature-2026-12-22T19-57-14-934Z
+            library_03/skeleton-2026-12-18T12-39-22-026Z
+            library_03/skeleton-2026-12-18T10-21-56-734Z
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           pattern: repaired-*
@@ -79,6 +86,9 @@ jobs:
           cp -a merged/library_03/. library_03/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add library_03/*/preview*.webm
+          git add \
+            library_03/symbols_feature-2026-12-22T19-57-14-934Z/preview*.webm \
+            library_03/skeleton-2026-12-18T12-39-22-026Z/preview*.webm \
+            library_03/skeleton-2026-12-18T10-21-56-734Z/preview*.webm
           git commit -m "Repair latest three preview videos to constant 60 FPS"
           git push
