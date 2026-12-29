@@ -43,7 +43,9 @@ jobs:
         working-directory: exporter
       - run: npx playwright install chromium
         working-directory: exporter
-      - name: Verify preinstalled media tools
+      - name: Install FFmpeg tools
+        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Verify media tools
         run: ffmpeg -version && ffprobe -version
       - name: Render and verify CFR 60
         run: |
