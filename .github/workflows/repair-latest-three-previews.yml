@@ -1,0 +1,80 @@
+name: Repair latest three preview frame rates
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/repair-latest-three-previews.yml'
+permissions:
+  contents: write
+concurrency:
+  group: repair-latest-three-previews
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: symbols_feature-2026-12-22T19-57-14-934Z
+            collection: library_03
+          - id: skeleton-2026-12-18T12-39-22-026Z
+            collection: library_03
+          - id: skeleton-2026-12-18T10-21-56-734Z
+            collection: library_03
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            library_03/index.json
+            library_03/${{ matrix.id }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: vladleopold/spine-link
+          ref: main
+          path: exporter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.59.1
+        working-directory: exporter
+      - run: npx playwright install chromium
+        working-directory: exporter
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
+      - name: Render and verify CFR 60
+        run: |
+          node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.id }}" --repo-path="$GITHUB_WORKSPACE" --output="/tmp/preview.webm"
+          mkdir -p "result/library_03/${{ matrix.id }}"
+          for name in preview.webm preview-medium.webm preview-low.webm; do
+            file="/tmp/$name"
+            test -s "$file"
+            ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,avg_frame_rate -of json "$file" > "/tmp/$name.json"
+            node -e 'const s=require(process.argv[1]).streams[0];if(s.r_frame_rate!=="60/1"||s.avg_frame_rate!=="60/1")process.exit(1)' "/tmp/$name.json"
+            cp "$file" "result/library_03/${{ matrix.id }}/$name"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repaired-${{ matrix.id }}
+          path: result/
+          retention-days: 1
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: repaired-*
+          path: merged
+          merge-multiple: true
+      - name: Publish verified previews
+        run: |
+          cp -a merged/library_03/. library_03/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library_03/*/preview*.webm
+          git commit -m "Repair latest three preview videos to constant 60 FPS"
+          git push
