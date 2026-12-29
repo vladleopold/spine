@@ -88,14 +88,58 @@ jobs:
           pattern: repaired-*
           path: merged
           merge-multiple: true
-      - name: Publish verified previews
+      - name: Publish verified previews and invalidate cached URLs
         run: |
           cp -a merged/library_03/. library_03/
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { spawnSync } = require('node:child_process');
+          const ids = [
+            'symbols_feature-2026-12-22T19-57-14-934Z',
+            'skeleton-2026-12-18T12-39-22-026Z',
+            'skeleton-2026-12-18T10-21-56-734Z',
+          ];
+          const indexPath = 'library_03/index.json';
+          const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+          if (!Array.isArray(index)) throw new Error('Unexpected library_03 index format');
+          const generatedAt = new Date().toISOString();
+          for (const id of ids) {
+            const entry = index.find(item => item && item.id === id);
+            if (!entry) throw new Error('Missing index entry: ' + id);
+            let main = null;
+            for (const name of ['preview.webm', 'preview-medium.webm', 'preview-low.webm']) {
+              const file = path.join('library_03', id, name);
+              if (!fs.existsSync(file) || fs.statSync(file).size < 100) throw new Error('Missing published asset: ' + file);
+              const probe = spawnSync('ffprobe', ['-v','error','-count_frames','-select_streams','v:0',
+                '-show_entries','stream=r_frame_rate,avg_frame_rate,nb_read_frames:format=duration','-of','json',file], { encoding: 'utf8' });
+              if (probe.status !== 0) throw new Error('ffprobe failed: ' + file);
+              const data = JSON.parse(probe.stdout);
+              const stream = data.streams?.[0] || {};
+              if (stream.r_frame_rate !== '60/1' || stream.avg_frame_rate !== '60/1') {
+                throw new Error('Published asset is not constant 60 FPS: ' + file + ' ' + JSON.stringify(stream));
+              }
+              const frames = Number(stream.nb_read_frames);
+              const duration = Number(data.format?.duration);
+              if (!Number.isSafeInteger(frames) || frames < 1 || !(duration > 0)) throw new Error('Invalid frame count/duration: ' + file);
+              if (name === 'preview.webm') main = { frames, duration };
+              console.log('VERIFIED_CFR60 ' + file + ' frames=' + frames + ' duration=' + duration);
+            }
+            entry.webmGeneratedAt = generatedAt;
+            entry.previewFps = 60;
+            entry.previewFrameCount = main.frames;
+            entry.previewDuration = main.duration;
+          }
+          fs.writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\\n');
+          console.log('CACHE_BUSTED_INDEX_ENTRIES=' + ids.join(','));
+          NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
+          git add library_03/index.json \
             library_03/symbols_feature-2026-12-22T19-57-14-934Z/preview*.webm \
             library_03/skeleton-2026-12-18T12-39-22-026Z/preview*.webm \
             library_03/skeleton-2026-12-18T10-21-56-734Z/preview*.webm
-          git commit -m "Repair latest three preview videos to constant 60 FPS"
+          git commit -m "Publish CFR 60 FPS previews and invalidate CDN URLs"
           git push
