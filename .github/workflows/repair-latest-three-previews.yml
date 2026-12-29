@@ -79,6 +79,7 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
+            library_03/index.json
             library_03/symbols_feature-2026-12-22T19-57-14-934Z
             library_03/skeleton-2026-12-18T12-39-22-026Z
             library_03/skeleton-2026-12-18T10-21-56-734Z
