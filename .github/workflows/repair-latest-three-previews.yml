@@ -1,4 +1,5 @@
 name: Repair latest three preview frame rates
+# Uses the corrected Spine 4.1 jsonUrl/atlasUrl detection from spine-link main.
 on:
   workflow_dispatch:
   push:
