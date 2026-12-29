@@ -43,7 +43,8 @@ jobs:
         working-directory: exporter
       - run: npx playwright install chromium
         working-directory: exporter
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg webp
+      - name: Verify preinstalled media tools
+        run: ffmpeg -version && ffprobe -version
       - name: Render and verify CFR 60
         run: |
           node exporter/scripts/spine-export-webm.mjs --upload-id="${{ matrix.id }}" --repo-path="$GITHUB_WORKSPACE" --output="/tmp/preview.webm"
