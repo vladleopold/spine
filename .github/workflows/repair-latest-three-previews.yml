@@ -44,6 +44,7 @@ jobs:
       - run: npx playwright install chromium
         working-directory: exporter
       - name: Configure FFmpeg tools
+        working-directory: exporter
         run: |
           FFMPEG_PATH="$(node -p 'require("ffmpeg-static")')"
           FFPROBE_PATH="$(node -p 'require("ffprobe-static").path')"
