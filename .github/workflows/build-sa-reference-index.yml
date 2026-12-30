@@ -11,6 +11,7 @@ on:
       - 'library/index.json'
       - 'library_*/index.json'
       - 'scripts/build-sa-reference-index.mjs'
+      - 'tests/build-sa-reference-index.test.mjs'
       - '.github/workflows/build-sa-reference-index.yml'
 permissions:
   contents: write
