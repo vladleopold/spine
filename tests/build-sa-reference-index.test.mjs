@@ -39,3 +39,39 @@ test('reference index publisher commits only the generated index from a clean sp
  assert.match(workflow,/git -c http\.version=HTTP\/1\.1 push --force/);
  assert.doesNotMatch(workflow,/git rm -rf \\./);
 });
+
+
+test('compact search index preserves animation lookup fields without exporting artwork paths or heavy preview metadata',async()=>{
+ const {buildSearchIndex}=await import('../scripts/build-sa-reference-index.mjs');
+ const source=buildProjectEntry({
+  collection:'library_01',id:'demo-2026-01-01T00-00-00-000Z',
+  files:['library_01/demo-2026-01-01T00-00-00-000Z/skeleton.json',
+   'library_01/demo-2026-01-01T00-00-00-000Z/skeleton.atlas',
+   'library_01/demo-2026-01-01T00-00-00-000Z/images/body.png'],
+  commit:'a'.repeat(40),
+  readFile:file=>file.endsWith('.json')?JSON.stringify(skeleton):'images/body.png\\nsize: 64, 64\\nformat: RGBA8888'
+ });
+ const full={
+  schema:'sa.reference-library-index',version:1,generatedAt:'2026-12-30T00:00:00Z',
+  sourceRepository:'vladleopold/spine',sourceCommit:'a'.repeat(40),
+  summary:{projectCount:1,skeletonProjectCount:1,completeProjectCount:1,previewProjectCount:0,animationClipCount:1},
+  projects:[source]
+ };
+ const compact=buildSearchIndex(full);
+ assert.equal(compact.schema,'sa.reference-library-search-index');
+ assert.equal(compact.version,1);
+ assert.equal(compact.projects[0].id,source.id);
+ assert.deepEqual(compact.projects[0].summary.animations,['idle']);
+ assert.equal(compact.projects[0].summary.boneCount,1);
+ assert.equal(compact.projects[0].projectCompleteness,'complete');
+ assert.equal('texturePaths' in compact.projects[0],false);
+ assert.equal('skeletonPath' in compact.projects[0],false);
+ assert.equal('atlasPath' in compact.projects[0],false);
+ assert.equal(JSON.stringify(compact).length<2500,true);
+});
+
+test('reference index publisher commits both the full and compact generated indexes',()=>{
+ const workflow=fs.readFileSync(new URL('../.github/workflows/build-sa-reference-index.yml',import.meta.url),'utf8');
+ assert.match(workflow,/sa-reference-search-index\.json/);
+ assert.match(workflow,/git add --sparse -f sa-reference-index\.json sa-reference-search-index\.json/);
+});
