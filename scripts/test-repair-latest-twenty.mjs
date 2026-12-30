@@ -15,6 +15,19 @@ assert.ok(liveVerifySource.includes('UNSUPPORTED_SPINE_3_7_BINARY_SKELETON'),
 assert.ok(liveVerifySource.includes("'blocked-deterministic-capture'"),
   'blank deterministic WebM captures must remain a verified blocker, not a production audit failure');
 const workflowSource=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../.github/workflows/repair-latest-twenty-previews.yml'),'utf8');
+const referenceIndexWorkflowSource=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../.github/workflows/build-sa-reference-index.yml'),'utf8');
+assert.match(referenceIndexWorkflowSource,/\.github\/workflows\/repair-latest-twenty-previews\.yml/,
+  'the index builder must bootstrap on changes to the publishing workflow');
+assert.match(workflowSource,/actions:\s*write/,
+  'the publisher needs Actions write permission to dispatch the index builder');
+assert.match(workflowSource,/if: steps\.publish\.outputs\.changed == 'true'/,
+  'the index builder runs only when a library shard was actually published');
+assert.match(workflowSource,/actions\/workflows\/build-sa-reference-index\.yml\/dispatches/,
+  'a GITHUB_TOKEN push must explicitly dispatch the Reference Library rebuild');
+assert.match(workflowSource,/echo "changed=false" >> "\$GITHUB_OUTPUT"/,
+  'no-op batches must not trigger an unnecessary index rebuild');
+assert.match(workflowSource,/echo "changed=true" >> "\$GITHUB_OUTPUT"/,
+  'successful shard publication must signal the rebuild step');
 const singleWorkflowSource=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../.github/workflows/spine-export-webm.yml'),'utf8');
 const exportAllWorkflowSource=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../.github/workflows/spine-export-all.yml'),'utf8');
 const exportFullWorkflowSource=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../.github/workflows/spine-export-full.yml'),'utf8');
