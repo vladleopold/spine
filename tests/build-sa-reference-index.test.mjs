@@ -51,6 +51,7 @@ test('compact search index preserves animation lookup fields without exporting a
   commit:'a'.repeat(40),
   readFile:file=>file.endsWith('.json')?JSON.stringify(skeleton):'images/body.png\\nsize: 64, 64\\nformat: RGBA8888'
  });
+ source.projectCompleteness='complete';
  const full={
   schema:'sa.reference-library-index',version:1,generatedAt:'2026-12-30T00:00:00Z',
   sourceRepository:'vladleopold/spine',sourceCommit:'a'.repeat(40),
