@@ -199,11 +199,56 @@ export async function buildIndex({commit=gitText(['rev-parse','HEAD']),readFile=
     projects
   };
 }
+export function buildSearchIndex(index) {
+  if (!index || index.schema !== 'sa.reference-library-index' || index.version !== 1 ||
+      !Array.isArray(index.projects)) throw new TypeError('A valid full SA reference index is required');
+  const projects = index.projects.map(entry => {
+    const s = entry.summary || {};
+    return {
+      id:String(entry.id || '').slice(0,180),
+      title:String(entry.title || '').slice(0,180),
+      collection:String(entry.collection || '').slice(0,40),
+      uploadedAt:typeof entry.uploadedAt === 'string' ? entry.uploadedAt.slice(0,40) : '',
+      sourceRepository:'vladleopold/spine',
+      sourceCommit:String(index.sourceCommit || entry.sourceCommit || '').slice(0,64),
+      projectCompleteness:entry.projectCompleteness === 'complete' ? 'complete' : 'incomplete',
+      summary:{
+        spineVersion:String(s.spineVersion || '').slice(0,32),
+        boneCount:Number(s.boneCount) || 0, slotCount:Number(s.slotCount) || 0,
+        skinCount:Number(s.skinCount) || 0, ikConstraintCount:Number(s.ikConstraintCount) || 0,
+        transformConstraintCount:Number(s.transformConstraintCount) || 0,
+        pathConstraintCount:Number(s.pathConstraintCount) || 0,
+        physicsConstraintCount:Number(s.physicsConstraintCount) || 0,
+        attachmentCount:Number(s.attachmentCount) || 0, meshCount:Number(s.meshCount) || 0,
+        weightedMeshCount:Number(s.weightedMeshCount) || 0,
+        clippingAttachmentCount:Number(s.clippingAttachmentCount) || 0,
+        animations:Array.isArray(s.animations) ? s.animations.slice(0,100).map(x=>String(x).slice(0,180)) : [],
+        animationCount:Number(s.animationCount) || 0, keyframeCount:Number(s.keyframeCount) || 0
+      }
+    };
+  });
+  return {
+    schema:'sa.reference-library-search-index',version:1,
+    generatedAt:String(index.generatedAt || ''),
+    sourceRepository:'vladleopold/spine',
+    sourceCommit:String(index.sourceCommit || '').slice(0,64),
+    summary:index.summary || {},projects
+  };
+}
+
 async function main(){
   const index=await buildIndex();
-  const output=path.join(ROOT,'public','sa-reference-index.json');
-  fs.mkdirSync(path.dirname(output),{recursive:true});
-  fs.writeFileSync(output,JSON.stringify(index)+'\n');
-  process.stdout.write(JSON.stringify({output,summary:index.summary,collections:index.collections})+'\n');
+  const fullOutput=path.join(ROOT,'public','sa-reference-index.json');
+  const searchOutput=path.join(ROOT,'public','sa-reference-search-index.json');
+  fs.mkdirSync(path.dirname(fullOutput),{recursive:true});
+  fs.writeFileSync(fullOutput,JSON.stringify(index)+'\n');
+  const searchIndex=buildSearchIndex(index);
+  fs.writeFileSync(searchOutput,JSON.stringify(searchIndex)+'\n');
+  process.stdout.write(JSON.stringify({
+    fullOutput,searchOutput,
+    fullBytes:fs.statSync(fullOutput).size,
+    searchBytes:fs.statSync(searchOutput).size,
+    summary:index.summary,collections:index.collections
+  })+'\n');
 }
 if (process.argv[1] && path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)) await main();
