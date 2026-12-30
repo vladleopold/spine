@@ -47,6 +47,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/sa-reference
           cp public/sa-reference-index.json /tmp/sa-reference/sa-reference-index.json
+          cp public/sa-reference-search-index.json /tmp/sa-reference/sa-reference-search-index.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan sa-reference-index
@@ -54,7 +55,8 @@ jobs:
           # index explicitly so the generated branch contains only this file.
           git read-tree --empty
           cp /tmp/sa-reference/sa-reference-index.json ./sa-reference-index.json
-          git add --sparse -f sa-reference-index.json
+          cp /tmp/sa-reference/sa-reference-search-index.json ./sa-reference-search-index.json
+          git add --sparse -f sa-reference-index.json sa-reference-search-index.json
           git commit -m "chore(library): publish sanitized SA reference index"
           for attempt in 1 2 3; do
             if git -c http.version=HTTP/1.1 push --force origin HEAD:refs/heads/sa-reference-index; then
