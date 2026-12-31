@@ -20,8 +20,16 @@
     ],
     "publicOwnerId": "u_c6eda33e31361e309e5f",
     "ownerAnonId": "anon_h4pqgw_1yxjnha",
-    "webmStatus": "pending",
-    "dispatchStatus": "pending"
+    "webmStatus": "blocked-unsupported-runtime",
+    "dispatchStatus": "pending",
+    "previewStatus": "blocked",
+    "previewBlockedAnimation": "normal",
+    "previewBlockedSourceFingerprint": "a42dee5890c95ebda50ecb7160c6d5bcd436c835f24ea5ea100af8817d9aea85",
+    "previewBlockedSkin": "",
+    "previewBlockedDistinctError": "SKELETON_RUNTIME_VERSION",
+    "previewBlockedAt": "2026-12-31T04:13:52.396Z",
+    "previewError": "The source Spine version is not supported by the pinned renderer",
+    "lastPreviewRetryError": ""
   },
   {
     "id": "1213-jiraiman-3-2026-12-25T12-12-34-079Z",
