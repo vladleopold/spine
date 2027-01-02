@@ -24,6 +24,9 @@ on:
       - 'lib/owner-index-audit.mjs'
       - 'scripts/owner-index-audit.mjs'
       - 'tests/owner-index-audit.test.mjs'
+      - 'supabase/migrations/**'
+      - 'tests/owner-registry-schema-contract.test.mjs'
+      - 'docs/owner-registry-migration.md'
       - 'library_01/index.json'
       - 'library_02/index.json'
       - 'library_03/index.json'
@@ -63,6 +66,9 @@ on:
       - 'lib/owner-index-audit.mjs'
       - 'scripts/owner-index-audit.mjs'
       - 'tests/owner-index-audit.test.mjs'
+      - 'supabase/migrations/**'
+      - 'tests/owner-registry-schema-contract.test.mjs'
+      - 'docs/owner-registry-migration.md'
       - 'library_01/index.json'
       - 'library_02/index.json'
       - 'library_03/index.json'
@@ -106,6 +112,7 @@ jobs:
             /src/SpineApp.tsx
             /lib/github-actions-oidc.js
             /lib/owner-index-audit.mjs
+            /supabase/migrations/
             /library_01/index.json
             /library_02/index.json
             /library_03/index.json
@@ -132,7 +139,7 @@ jobs:
           node --check lib/github-actions-oidc.js
           node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test tests/owner-index-audit.test.mjs tests/source-proof-privacy.test.mjs tests/source-proof-compatibility.test.mjs scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
+          node --test tests/owner-registry-schema-contract.test.mjs tests/owner-index-audit.test.mjs tests/source-proof-privacy.test.mjs tests/source-proof-compatibility.test.mjs scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
       - name: Audit current public owner-index shards (aggregate-only)
         run: node scripts/owner-index-audit.mjs library_01/index.json library_02/index.json library_03/index.json
 
