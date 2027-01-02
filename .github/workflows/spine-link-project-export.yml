@@ -41,6 +41,8 @@ on:
       - 'scripts/test-spine-link-public-export-workflow.mjs'
       - 'tests/spine-link-project-queue.test.mjs'
       - 'tests/spine-editor-export.test.mjs'
+      - 'scripts/spine-license-fixture-acceptance.mjs'
+      - 'tests/spine-license-fixture-acceptance.test.mjs'
       - 'scripts/spine-source-image-preflight.mjs'
       - 'tests/spine-source-image-preflight.test.mjs'
   push:
@@ -81,6 +83,7 @@ on:
   repository_dispatch:
     types:
       - spine-project-export
+      - spine-license-fixture-acceptance
 
 permissions:
   contents: read
@@ -132,7 +135,7 @@ jobs:
           node --check lib/github-actions-oidc.js
           node --check workers/spine-license-relay/worker.js
           node --check api/github-upload.js
-          node --test tests/owner-index-audit.test.mjs tests/source-proof-privacy.test.mjs tests/source-proof-compatibility.test.mjs scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
+          node --test tests/spine-license-fixture-acceptance.test.mjs tests/owner-index-audit.test.mjs tests/source-proof-privacy.test.mjs tests/source-proof-compatibility.test.mjs scripts/test-spine-link-public-export-workflow.mjs tests/spine-link-project-queue.test.mjs tests/spine-editor-export.test.mjs tests/spine-source-image-preflight.test.mjs tests/github-api-retry.test.mjs tests/github-public-storage-read.test.mjs tests/spine-link-project-cloud-export.test.mjs tests/spine-link-upload-contract.test.mjs tests/github-actions-oidc.test.mjs tests/spine-license-relay.test.mjs
       - name: Audit current public owner-index shards (aggregate-only)
         run: node scripts/owner-index-audit.mjs library_01/index.json library_02/index.json library_03/index.json
 
@@ -232,3 +235,119 @@ jobs:
           if [[ -x "${SPINE_CLI:-}" ]]; then
             timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
           fi
+
+  licensed_fixture_acceptance:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'spine-license-fixture-acceptance'
+    name: Licensed Spine Editor local fixture acceptance • no production writes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: spine-link-licensed-editor-single-seat
+      cancel-in-progress: false
+    steps:
+      - name: Checkout exporter and validation code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install isolated Linux graphics dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-xserver-utils libxrandr2 libgl1-mesa-dri libgl1 libxrender1 libxi6 libxext6 libxfixes3 libxcursor1
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/tmp/spine-xvfb.log 2>&1 &
+          for _ in {1..30}; do
+            if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          xdpyinfo -display :99 >/dev/null
+          echo 'DISPLAY=:99' >> "$GITHUB_ENV"
+
+      - name: Fetch official Spine 4.3 Spineboy fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE="$RUNNER_TEMP/spine-runtimes"
+          mkdir -p "$SOURCE"
+          git -C "$SOURCE" init -q
+          git -C "$SOURCE" remote add origin https://github.com/EsotericSoftware/spine-runtimes.git
+          git -C "$SOURCE" fetch --quiet --depth 1 --filter=blob:none origin 25f3ffa397a126df957a0b50b5648f6f50831a41
+          git -C "$SOURCE" sparse-checkout init --no-cone
+          printf '/examples/spineboy/spineboy-ess.spine\n' > "$SOURCE/.git/info/sparse-checkout"
+          git -C "$SOURCE" checkout --quiet FETCH_HEAD
+          FIXTURE="$SOURCE/examples/spineboy"
+          test -s "$FIXTURE/spineboy-ess.spine"
+          mkdir -p "$FIXTURE/images"
+          # The upstream Spineboy project file is public domain, but its artwork
+          # is explicitly non-commercial. Generate local placeholder pixels
+          # instead of downloading or using those restricted image assets.
+          PNG_BASE64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='
+          image_count=0
+          while IFS= read -r image_path; do
+            filename="${image_path##*/}"
+            case "$filename" in
+              *.png) printf '%s' "$PNG_BASE64" | base64 --decode > "$FIXTURE/images/$filename" ;;
+              *) echo "Unsupported Spineboy fixture image extension: $filename" >&2; exit 1 ;;
+            esac
+            image_count=$((image_count + 1))
+          done < <(git -C "$SOURCE" ls-tree -r --name-only FETCH_HEAD -- examples/spineboy/images)
+          test "$image_count" -ge 30
+          echo "SPINE_FIXTURE_DIR=$FIXTURE" >> "$GITHUB_ENV"
+          echo "Public-domain Spineboy project with $image_count locally generated placeholder textures ready."
+
+      - name: Obtain license through exact-workflow OIDC relay
+        id: credentials
+        run: node scripts/spine-link-project-credentials.mjs
+
+      - name: Download official licensed Spine Linux Editor
+        id: editor_install
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --max-time 600 --retry 2 -A 'Mozilla/5.0 (X11; Linux x86_64)' "$SPINE_LINUX_URL" -o "$RUNNER_TEMP/spine-linux.gz"
+          gzip -t "$RUNNER_TEMP/spine-linux.gz"
+          mkdir -p "$RUNNER_TEMP/installed"
+          gzip -dc "$RUNNER_TEMP/spine-linux.gz" | tar -xf - -C "$RUNNER_TEMP/installed"
+          CLI="$RUNNER_TEMP/installed/Spine/Spine.sh"
+          test -x "$CLI"
+          echo "SPINE_CLI=$CLI" >> "$GITHUB_ENV"
+          echo 'LICENSED_SPINE_EDITOR_READY'
+
+      - name: Activate Editor, export local fixture and validate JSON atlas textures
+        id: fixture_export
+        if: steps.editor_install.outcome == 'success'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: node scripts/spine-license-fixture-acceptance.mjs
+
+      - name: Deactivate licensed Spine Editor
+        if: always()
+        shell: bash
+        run: |
+          if [[ -x "${SPINE_CLI:-}" ]]; then
+            timeout 180 xvfb-run -a "$SPINE_CLI" -l >/dev/null 2>&1 || true
+          fi
+
+      - name: Write non-mutating acceptance summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Licensed Spine Editor local fixture acceptance"
+            echo
+            echo "- OIDC credential retrieval: ${{ steps.credentials.outcome }}"
+            echo "- Official Spine Editor download: ${{ steps.editor_install.outcome }}"
+            echo "- Local Spineboy export and JSON/atlas/texture validation: ${{ steps.fixture_export.outcome }}"
+            echo "- Production library/API writes: none"
+            echo "- Source fixture: official Spine 4.3 Spineboy"
+            echo "- Editor version: 4.3.26"
+          } >> "$GITHUB_STEP_SUMMARY"
